@@ -8,6 +8,9 @@ namespace Nightpost.EditorTools
     {
         const string Audio = "Assets/_Project/Resources/Audio/", Sky = "Assets/_Project/Resources/Sky/", Models = "Assets/_Project/Resources/", Downloaded = "Assets/_Project/Art/Downloaded/";
 
+        /// <summary>Raise this with every change here, or files that are already imported keep their old settings.</summary>
+        public override uint GetVersion() => 2;
+
         void OnPreprocessAudio()
         {
             if (!assetPath.StartsWith(Audio)) return;
@@ -42,7 +45,8 @@ namespace Nightpost.EditorTools
 
         void OnPreprocessTexture()
         {
-            if (!(assetImporter is TextureImporter t)) return;
+            if (!assetPath.StartsWith("Assets/_Project/") || !(assetImporter is TextureImporter t)) return;
+            t.textureShape = TextureImporterShape.Texture2D; // a .meta with only an id, as Tools/meta.py writes, otherwise gives a cube map
             if (assetPath.StartsWith(Downloaded))
             {
                 if (assetPath.Contains("_normal")) t.textureType = TextureImporterType.NormalMap;
