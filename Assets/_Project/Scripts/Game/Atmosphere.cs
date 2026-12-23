@@ -9,6 +9,7 @@ namespace Nightpost.Game
     /// </summary>
     public interface IAtmosphere
     {
+        void Without(string part);
         void Build(Transform parent);
         void SetSky(SkyPhase phase, float blendSeconds);
         void Configure(Camera camera, QualitySettingsPlan quality);

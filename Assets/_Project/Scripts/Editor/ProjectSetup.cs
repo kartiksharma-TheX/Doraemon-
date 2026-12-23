@@ -153,6 +153,7 @@ namespace Nightpost.EditorTools
             {
                 var m = new Material(Need(urp ? "Universal Render Pipeline/Terrain/Lit" : "HDRP/TerrainLit")) { enableInstancing = true };
                 if (set.layers.Length > 0) { m.EnableKeyword("_NORMALMAP"); m.EnableKeyword("_MASKMAP"); }
+                if (!urp) HDMaterial.ValidateMaterial(m);
                 return m;
             });
             if (set.layers.Length == 0) Debug.LogWarning("The downloaded textures are missing, so the town will have plain colours. Run Tools/get-assets.py.");

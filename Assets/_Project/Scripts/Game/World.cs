@@ -505,6 +505,27 @@ namespace Nightpost.Game
             return new TerrainLayer { diffuseTexture = tex, tileSize = Vector2.one * tile, metallic = 0, smoothness = 0.1f };
         }
 
+        /// <summary>One cherry petal a unit long: narrow at the stem, notched at the tip, cupped, and seen from both sides.</summary>
+        static Mesh PetalShape()
+        {
+            float[] x = { 0, 0.24f, 0.40f, 0.34f, 0.12f, 0, -0.12f, -0.34f, -0.40f, -0.24f }, y = { -0.5f, -0.24f, 0.08f, 0.38f, 0.5f, 0.36f, 0.5f, 0.38f, 0.08f, -0.24f };
+            var v = new List<Vector3>(); var tri = new List<int>();
+            for (int side = 0; side < 2; side++)
+            {
+                int first = v.Count;
+                v.Add(new Vector3(0, 0.05f, 0.14f));
+                for (int i = 0; i < x.Length; i++) v.Add(new Vector3(x[i], y[i], 0));
+                for (int i = 0; i < x.Length; i++)
+                {
+                    int a = first + 1 + i, b = first + 1 + (i + 1) % x.Length;
+                    tri.Add(first); tri.Add(side == 0 ? a : b); tri.Add(side == 0 ? b : a);
+                }
+            }
+            var mesh = new Mesh { name = "Petal" };
+            mesh.SetVertices(v); mesh.SetTriangles(tri, 0); mesh.RecalculateNormals(); mesh.RecalculateBounds();
+            return mesh;
+        }
+
         void Water()
         {
             var v = new List<Vector3>();
@@ -538,15 +559,17 @@ namespace Nightpost.Game
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             main.startLifetime = 9; main.startSpeed = 0; main.gravityModifier = 0.012f;
             main.startSize = new ParticleSystem.MinMaxCurve(0.03f, 0.07f);
-            main.startRotation = new ParticleSystem.MinMaxCurve(0, 6.28f);
+            main.startRotation3D = true; main.startRotationX = main.startRotationY = main.startRotationZ = new ParticleSystem.MinMaxCurve(0, 6.28f);
             var shape = petals.shape;
             shape.shapeType = ParticleSystemShapeType.Box; shape.scale = new Vector3(44, 9, 44);
             var drift = petals.velocityOverLifetime;
             drift.enabled = true; drift.space = ParticleSystemSimulationSpace.World;
             drift.x = new ParticleSystem.MinMaxCurve(0.4f, 1.1f); drift.y = new ParticleSystem.MinMaxCurve(-0.6f, -0.2f); drift.z = new ParticleSystem.MinMaxCurve(-0.3f, 0.3f);
             var spin = petals.rotationOverLifetime;
-            spin.enabled = true; spin.z = new ParticleSystem.MinMaxCurve(-2, 2);
-            go.GetComponent<ParticleSystemRenderer>().sharedMaterial = Paint("Petal");
+            spin.enabled = true; spin.separateAxes = true; spin.x = spin.y = spin.z = new ParticleSystem.MinMaxCurve(-2, 2);
+            var look = go.GetComponent<ParticleSystemRenderer>();
+            look.sharedMaterial = Paint("Petal");
+            look.renderMode = ParticleSystemRenderMode.Mesh; look.mesh = PetalShape(); look.enableGPUInstancing = false;
             ApplyQuality(Quality);
             petals.Play();
         }

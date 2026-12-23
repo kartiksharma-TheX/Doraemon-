@@ -37,6 +37,7 @@ namespace Nightpost.Game
         public abstract void Build(Transform parent);
         public abstract void Configure(Camera camera, QualitySettingsPlan quality);
         public abstract float MoonLux { get; }
+        public virtual void Without(string part) { } // for the picture tour: turns one part of the picture off
         public abstract Light AddLight(GameObject on, LightType type, float lumens, float range, Color colour);
 
         public void SetSky(SkyPhase phase, float seconds)
