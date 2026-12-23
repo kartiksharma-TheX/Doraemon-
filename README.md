@@ -18,7 +18,7 @@ The story, town, characters and look are original. Nightpost is a working title.
 
 Every push builds both versions on GitHub: **Actions > Build**. The APK is the `android-apk` artifact and the PC version is `pc-windows`. A tag that starts with `v` also publishes a GitHub Release.
 
-The workflow needs three repository secrets: `UNITY_LICENSE`, `UNITY_EMAIL` and `UNITY_PASSWORD`. Without them it stops at once and says "secrets missing".
+The workflow needs two repository secrets: `UNITY_EMAIL` and `UNITY_PASSWORD`, for a free Unity account with two-step sign-in turned off. Without them it stops at once and says "secrets missing".
 
 ## Change the names or the story
 

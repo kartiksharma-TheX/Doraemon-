@@ -25,14 +25,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Check that all three are set
+      # No licence file: free accounts can no longer make one that works here. The build signs in and gives the seat back.
+      - name: Check that both are set
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         run: |
           missing=""
-          for name in UNITY_LICENSE UNITY_EMAIL UNITY_PASSWORD; do
+          for name in UNITY_EMAIL UNITY_PASSWORD; do
             [ -n "${!name}" ] || missing="$missing $name"
           done
           if [ -n "$missing" ]; then
@@ -82,12 +82,12 @@ jobs:
 
       # The build method picks the pipeline asset, makes the materials and the Boot scene, builds, and writes Builds/sizes.txt.
       - name: Build
-        uses: game-ci/unity-builder@v4
+        uses: game-ci/unity-builder@v6
         env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
+          cliVersion: v0.1.85
           unityVersion: ${{ env.UNITY_VERSION }}
           targetPlatform: ${{ env.TARGET }}
           buildMethod: ${{ env.METHOD }}
