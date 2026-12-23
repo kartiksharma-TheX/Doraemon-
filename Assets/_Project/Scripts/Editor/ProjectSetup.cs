@@ -148,7 +148,7 @@ namespace Nightpost.EditorTools
             string folder = Art + (urp ? "/URP/" : "/HDRP/");
             set.paints = Array.ConvertAll(Palette.Names, name => Keep(folder + name + ".mat", () => urp ? UrpPaint(name) : HdrpPaint(name)));
             set.land = Keep(folder + "Terrain.mat", () => new Material(Need(urp ? "Universal Render Pipeline/Terrain/Lit" : "HDRP/TerrainLit")) { enableInstancing = true });
-            set.sky = urp ? Keep(folder + "Sky.mat", () => new Material(Need("Nightpost/Night Sky"))) : null;
+            set.sky = Keep(folder + "Sky.mat", () => new Material(Need(urp ? "Nightpost/Night Sky" : "Nightpost/HD Night Sky")));
             EditorUtility.SetDirty(set);
         }
 

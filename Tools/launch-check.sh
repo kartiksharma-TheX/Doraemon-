@@ -8,13 +8,19 @@ mkdir -p "$out"
 
 finish() {
   adb logcat -d > "$out/logcat.txt"
-  grep -E " Unity |CRASH|FATAL|libc  *:|Vulkan" "$out/logcat.txt" | grep -v "Access denied" | cut -c1-300 | tail -170 | tee "$out/unity.txt"
+  grep -E " Unity |CRASH|FATAL|libc  *:|Vulkan|ActivityManager.*nightpost" "$out/logcat.txt" | grep -v "Access denied" | cut -c1-300 | tail -170 | tee "$out/unity.txt"
   echo "$2" | tee "$out/result.txt"
   [ "$1" = 0 ] || echo "::error title=The APK did not launch::$2"
   exit "$1"
 }
 shot() { adb exec-out screencap -p > "$out/$1.png"; }
 alive() { [ -n "$(adb shell pidof $id)" ]; }
+# "am start" returns before Android has made the process, so wait for it. Otherwise the first check calls a game that is still starting dead.
+start() {
+  adb shell am start -n "$activity" "$@"
+  for _ in $(seq 30); do alive && return; sleep 1; done
+  finish 1 "Android never started the app. am start $*"
+}
 # Places are fractions of the screen. A long press, because a software renderer may draw only a few frames a second.
 press() { adb shell input swipe $((W * $1 / 1000)) $((H * $2 / 1000)) $((W * $3 / 1000)) $((H * $4 / 1000)) "$5"; }
 
@@ -22,7 +28,7 @@ echo "device ABIs: $(adb shell getprop ro.product.cpu.abilist)"
 adb install -r "$apk" || finish 1 "The APK would not install."
 adb logcat -G 16M; adb logcat -c
 activity=$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER $id | tail -1 | tr -d '\r')
-adb shell am start -n "$activity"
+start
 sleep 10
 
 for _ in $(seq 120); do
@@ -53,7 +59,7 @@ title=$(adb logcat -d | grep -o 'NIGHTPOST READY.*' | head -1)
 # The tour: a second start, where the game walks through every sky by itself and logs each stop.
 adb logcat -d > "$out/logcat-play.txt"
 adb shell am force-stop $id; adb logcat -c
-adb shell am start -n "$activity" -e tour 1
+start -e tour 1
 seen=0
 for _ in $(seq 400); do
   stops=$(adb logcat -d | grep -o 'NIGHTPOST TOUR .*' | tr -d '\r')
