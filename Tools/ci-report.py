@@ -48,10 +48,13 @@ for job in api(f"actions/runs/{RUN}/attempts/1/jobs?per_page=50")["jobs"]:
     post(f"Log: {job['name']}", f"{len(lines)} lines, {len(errors)} different error lines", "ERRORS\n" + "\n".join(l[:600] for l in errors)[:20000] + "\n\nBEFORE IT STOPPED\n" + "\n".join(l[:400] for l in lines[max(0, stop - 400):stop + 15])[-39000:])
 
 sizes = "\n".join(open(f).read().strip() for f in glob.glob("in/*/sizes.txt")) or "Nothing was built."
-result = "\n".join(open(f).read().strip() for f in glob.glob("in/launch-evidence/result.txt")) or "The APK was not launched."
-picture = ""
-if os.path.exists("in/launch-evidence/screen.png"):
-    subprocess.run("sudo apt-get -qq install -y imagemagick >/dev/null; convert in/launch-evidence/screen.png -resize 960x960 -quality 60 -define jpeg:extent=40KB screen.jpg", shell=True)
-    if os.path.exists("screen.jpg"):
-        picture = base64.b64encode(open("screen.jpg", "rb").read()).decode()
-post("Build report", f"{sizes}\n\n{result}", picture)
+results = [f"{f.split('/')[1]}: {open(f, encoding='utf-8-sig').read().strip()}" for f in sorted(glob.glob("in/launch-*/result.txt"))]
+post("Build report", f"{sizes}\n\n" + ("\n".join(results) or "Nothing was launched."), "")
+for f in sorted(glob.glob("in/launch-*/unity.txt")):
+    post(f"Player log: {f.split('/')[1]}", "What the game logged", open(f, encoding="utf-8", errors="replace").read())
+subprocess.run("sudo apt-get -qq install -y imagemagick >/dev/null", shell=True)
+for f in sorted(glob.glob("in/launch-*/*.png")):
+    subprocess.run(["convert", f, "-resize", "1280x1280", "-quality", "75", "-define", "jpeg:extent=45KB", "shot.jpg"])
+    if os.path.exists("shot.jpg"):
+        post(f"Picture: {f[10:-4]}", "JPEG in base64", base64.b64encode(open("shot.jpg", "rb").read()).decode())
+        os.remove("shot.jpg")

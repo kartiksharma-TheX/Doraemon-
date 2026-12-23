@@ -878,16 +878,16 @@ PlayerSettings:
   apiCompatibilityLevelPerPlatform: {}
   m_RenderingPath: 1
   m_MobileRenderingPath: 1
-  metroPackageName: Template3D
+  metroPackageName: Nightpost
   metroPackageVersion: 1.0.0.0
   metroCertificatePath: C:\Users\david\Documents\GitHub\unity-builder\test-project\Assets\WSATestCertificate.pfx
   metroCertificatePassword: 
-  metroCertificateSubject: GameCI
-  metroCertificateIssuer: GameCI
+  metroCertificateSubject: 
+  metroCertificateIssuer: 
   metroCertificateNotAfter: 00b8ac9241f7dc01
-  metroApplicationDescription: Template_3D
+  metroApplicationDescription: Nightpost
   wsaImages: {}
-  metroTileShortName: TestProject
+  metroTileShortName: Nightpost
   metroTileShowName: 0
   metroMediumTileShowName: 0
   metroLargeTileShowName: 0

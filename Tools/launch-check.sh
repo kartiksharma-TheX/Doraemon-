@@ -1,37 +1,49 @@
 #!/bin/bash
-# Installs an APK on the connected Android device, starts it, and waits for the title screen.
-# Fails if the app dies, never gets there, or draws one flat colour.
-# Usage: launch-check.sh game.apk output-folder
+# Installs an APK on the connected Android device, starts it, waits for the title screen, then starts a new game and walks.
+# Fails if the app dies, never gets there, or draws one flat colour. It cannot judge whether the picture is right: look at the screenshots.
+# Usage: launch-check.sh game.apk output-folder [Unity argument, such as -force-vulkan]
 set -u
-apk=$1 out=$2 id=com.nightpost.game
+apk=$1 out=$2 extra=${3:-} id=com.nightpost.game
 mkdir -p "$out"
 
 finish() {
   adb logcat -d > "$out/logcat.txt"
-  adb exec-out screencap -p > "$out/screen.png"
-  grep -E "Unity|CRASH|FATAL|libc  *:" "$out/logcat.txt" | tail -60
+  grep -E " Unity |CRASH|FATAL|libc  *:|Vulkan" "$out/logcat.txt" | cut -c1-400 | tail -150 | tee "$out/unity.txt"
   echo "$2" | tee "$out/result.txt"
   [ "$1" = 0 ] || echo "::error title=The APK did not launch::$2"
   exit "$1"
 }
+shot() { adb exec-out screencap -p > "$out/$1.png"; }
+alive() { [ -n "$(adb shell pidof $id)" ]; }
+# Places are fractions of the screen. A long press, because a software renderer may draw only a few frames a second.
+press() { adb shell input swipe $((W * $1 / 1000)) $((H * $2 / 1000)) $((W * $3 / 1000)) $((H * $4 / 1000)) "$5"; }
 
 echo "device ABIs: $(adb shell getprop ro.product.cpu.abilist)"
 adb install -r "$apk" || finish 1 "The APK would not install."
 adb logcat -G 16M; adb logcat -c
-adb shell monkey -p $id -c android.intent.category.LAUNCHER 1 > /dev/null
+activity=$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER $id | tail -1 | tr -d '\r')
+if [ -n "$extra" ]; then adb shell am start -n "$activity" -e unity "$extra"; else adb shell am start -n "$activity"; fi
 sleep 10
 
 for _ in $(seq 120); do
   adb logcat -d | grep -q "NIGHTPOST READY" && break
-  [ -n "$(adb shell pidof $id)" ] || finish 1 "The app closed before the title screen."
+  alive || finish 1 "The app closed before the title screen."
   sleep 5
 done
-adb logcat -d | grep -q "NIGHTPOST READY" || finish 1 "No title screen after 10 minutes."
+adb logcat -d | grep -q "NIGHTPOST READY" || { shot 1-title; finish 1 "No title screen after 10 minutes."; }
 
 sleep 20
-[ -n "$(adb shell pidof $id)" ] || finish 1 "The app reached the title screen and then closed."
+shot 1-title
+alive || finish 1 "The app reached the title screen and then closed."
 # Raw pixels, 4 bytes each after a short header. A real title screen has text on it, so more than one colour.
-colours=$(adb exec-out screencap | python3 -c "import sys; d = sys.stdin.buffer.read()[16:]; print(len({d[i:i+3] for i in range(0, len(d) - 3, 4 * 97)}))")
-echo "colours on screen: $colours"
+adb exec-out screencap > /tmp/raw
+read -r W H colours <<< "$(python3 -c "import struct; d = open('/tmp/raw','rb').read(); w, h = struct.unpack('<II', d[:8]); d = d[16:]; print(w, h, len({d[i:i+3] for i in range(0, len(d) - 3, 4 * 97)}))")"
+echo "screen: $W x $H, colours: $colours"
 [ "$colours" -gt 8 ] || finish 1 "The screen is blank."
+
+press 100 519 100 519 700 # New game
+sleep 60; shot 2-new-game
+press 120 700 120 450 6000; sleep 5; shot 3-walk
+press 600 400 750 400 1500; sleep 5; shot 4-turn
+alive || finish 1 "The app reached the title screen and closed after New game was pressed."
 finish 0 "Launched. $(adb logcat -d | grep -o 'NIGHTPOST READY.*' | head -1)"

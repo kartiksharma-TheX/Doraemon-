@@ -5,12 +5,16 @@ on:
   push:
     branches: [main, "arena/**"]
     tags: ["v*"]
-    paths-ignore: ["**.md", "Docs/**", "Tools/OfflineCheck/**", "Tools/ci-report.py"]
+    paths-ignore: ["**.md", "Docs/**", "Tools/OfflineCheck/**", "Tools/ci-report.py", "Tools/launch-check.*"]
   workflow_dispatch:
     inputs:
       read_run:
-        description: Leave empty to build. Give the id of an earlier run to only report its errors.
+        description: Leave empty to build. Give the id of an earlier run to report on it without building.
         default: ""
+      relaunch:
+        description: With an earlier run, also start its APK and PC version again, on every graphics option.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -145,16 +149,23 @@ jobs:
     steps: *build-steps
 
   launch:
-    name: Launch the APK on an emulator
+    name: Launch the APK (${{ matrix.name }})
     needs: android
+    if: ${{ !cancelled() && (inputs.relaunch || needs.android.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(inputs.relaunch && '[{"name":"gles","gpu":"swiftshader_indirect"},{"name":"angle","gpu":"swangle_indirect"},{"name":"vulkan","gpu":"swiftshader_indirect","extra":"-force-vulkan"}]' || '[{"name":"gles","gpu":"swiftshader_indirect"}]') }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           name: android-apk
           path: apk
+          run-id: ${{ inputs.read_run || github.run_id }}
+          github-token: ${{ github.token }}
       - name: Let the emulator use hardware virtualisation
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -168,19 +179,41 @@ jobs:
           arch: x86_64
           ram-size: 4096M
           cores: 4
-          emulator-options: -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim -no-snapshot
-          script: bash Tools/launch-check.sh "$(find apk -name '*.apk' | head -1)" launch
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-audio -no-boot-anim -no-snapshot
+          script: bash Tools/launch-check.sh "$(find apk -name '*.apk' | head -1)" launch ${{ matrix.extra }}
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: launch-evidence
+          name: launch-${{ matrix.name }}
+          path: launch
+          retention-days: 14
+
+  launch-pc:
+    name: Launch the PC version
+    needs: pc
+    if: ${{ !cancelled() && (inputs.relaunch || needs.pc.result == 'success') }}
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: pc-windows
+          path: pc
+          run-id: ${{ inputs.read_run || github.run_id }}
+          github-token: ${{ github.token }}
+      - run: ./Tools/launch-check.ps1 pc/Windows/Nightpost.exe launch
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: launch-pc
           path: launch
           retention-days: 14
 
   # Copies the errors, sizes and screenshot into a check on the commit, where they can be read without downloading logs.
   report:
     name: Report
-    needs: [secrets, android, pc, launch]
+    needs: [secrets, android, pc, launch, launch-pc]
     if: ${{ !cancelled() && (inputs.read_run || needs.secrets.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -196,6 +229,12 @@ jobs:
           path: in
           run-id: ${{ inputs.read_run || github.run_id }}
           github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v8
+        if: inputs.relaunch
+        continue-on-error: true
+        with:
+          path: in
+          pattern: launch-*
       - run: python3 Tools/ci-report.py
         env:
           GH_TOKEN: ${{ github.token }}
