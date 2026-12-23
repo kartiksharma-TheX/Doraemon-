@@ -10,6 +10,7 @@ Add-Type 'using System; using System.Runtime.InteropServices; public static clas
   [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint x, uint y, uint d, IntPtr e);
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
   [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr h, ref P p);
+  [DllImport("user32.dll")] public static extern void keybd_event(byte key, byte scan, uint f, IntPtr e);
   public struct P { public int X, Y; } }'
 
 function Shot($name) {
@@ -40,10 +41,16 @@ $game.Refresh()
 $p = New-Object Win+P
 [Win]::SetForegroundWindow($game.MainWindowHandle) | Out-Null
 [Win]::ClientToScreen($game.MainWindowHandle, [ref]$p) | Out-Null
-[Win]::SetCursorPos($p.X + 100, $p.Y + 268) | Out-Null # New game
-Start-Sleep 5
-[Win]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); Start-Sleep 5; [Win]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero)
-Start-Sleep 120
-Shot '2-new-game'
+function Click($x, $y) {
+  [Win]::SetCursorPos($p.X + $x, $p.Y + $y) | Out-Null; Start-Sleep 5
+  [Win]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); Start-Sleep 5; [Win]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero)
+}
+function Turn($by) { foreach ($i in 1..20) { [Win]::mouse_event(1, [uint32]$by, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 300 } }
+Click 100 268; Start-Sleep 90; Shot '2-new-game'
+Click 90 346; Start-Sleep 30; Shot '3-street' # Go on
+Turn 25; Start-Sleep 20; Shot '4-turned'
+[Win]::keybd_event(0x57, 0x11, 0, [IntPtr]::Zero); Start-Sleep 20; [Win]::keybd_event(0x57, 0x11, 2, [IntPtr]::Zero) # W
+Start-Sleep 20; Shot '5-walked'
+Turn 40; Start-Sleep 20; Shot '6-turned-again'
 if ($game.HasExited) { Finish 1 'The game reached the title screen and then closed.' }
 Finish 0 ("Launched. " + (Select-String 'NIGHTPOST READY.*' $log | Select-Object -First 1).Matches[0].Value)

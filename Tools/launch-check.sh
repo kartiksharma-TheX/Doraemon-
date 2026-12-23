@@ -1,9 +1,9 @@
 #!/bin/bash
 # Installs an APK on the connected Android device, starts it, waits for the title screen, then starts a new game and walks.
 # Fails if the app dies, never gets there, or draws one flat colour. It cannot judge whether the picture is right: look at the screenshots.
-# Usage: launch-check.sh game.apk output-folder [Unity argument, such as -force-vulkan]
+# Usage: launch-check.sh game.apk output-folder
 set -u
-apk=$1 out=$2 extra=${3:-} id=com.nightpost.game
+apk=$1 out=$2 id=com.nightpost.game
 mkdir -p "$out"
 
 finish() {
@@ -22,7 +22,8 @@ echo "device ABIs: $(adb shell getprop ro.product.cpu.abilist)"
 adb install -r "$apk" || finish 1 "The APK would not install."
 adb logcat -G 16M; adb logcat -c
 activity=$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER $id | tail -1 | tr -d '\r')
-if [ -n "$extra" ]; then adb shell am start -n "$activity" -e unity "$extra"; else adb shell am start -n "$activity"; fi
+adb shell settings put secure immersive_mode_confirmations confirmed # no "Viewing full screen" box over the game
+adb shell am start -n "$activity"
 sleep 10
 
 for _ in $(seq 120); do
@@ -41,9 +42,10 @@ read -r W H colours <<< "$(python3 -c "import struct; d = open('/tmp/raw','rb').
 echo "screen: $W x $H, colours: $colours"
 [ "$colours" -gt 8 ] || finish 1 "The screen is blank."
 
-press 100 519 100 519 700 # New game
-sleep 60; shot 2-new-game
-press 120 700 120 450 6000; sleep 5; shot 3-walk
-press 600 400 750 400 1500; sleep 5; shot 4-turn
+press 100 519 100 519 700; sleep 60; shot 2-new-game
+press 90 640 90 640 700; sleep 25; shot 3-street          # Go on
+press 750 400 550 400 1500; sleep 10; shot 4-turned
+press 140 740 140 560 12000; sleep 10; shot 5-walked
+press 750 400 450 400 1500; sleep 10; shot 6-turned-again
 alive || finish 1 "The app reached the title screen and closed after New game was pressed."
 finish 0 "Launched. $(adb logcat -d | grep -o 'NIGHTPOST READY.*' | head -1)"
