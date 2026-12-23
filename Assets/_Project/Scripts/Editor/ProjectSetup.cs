@@ -148,7 +148,7 @@ namespace Nightpost.EditorTools
             string folder = Art + (urp ? "/URP/" : "/HDRP/");
             set.paints = Array.ConvertAll(Palette.Names, name => Keep(folder + name + ".mat", () => urp ? UrpPaint(name) : HdrpPaint(name)));
             set.land = Keep(folder + "Terrain.mat", () => new Material(Need(urp ? "Universal Render Pipeline/Terrain/Lit" : "HDRP/TerrainLit")) { enableInstancing = true });
-            set.sky = urp ? Keep(folder + "Sky.mat", () => new Material(Need("Nightpost/Gradient Sky"))) : null;
+            set.sky = urp ? Keep(folder + "Sky.mat", () => new Material(Need("Nightpost/Night Sky"))) : null;
             EditorUtility.SetDirty(set);
         }
 
@@ -253,13 +253,14 @@ namespace Nightpost.EditorTools
                 throw new BuildFailedException("Unity could not switch to " + target + ". Add its build support module in Unity Hub.");
             SetUp(target);
             SetVersion();
+            string rules = RuleCheck.Run();
             string folder = Path.GetDirectoryName(output);
             if (Directory.Exists(folder)) Directory.Delete(folder, true);
             Directory.CreateDirectory(folder);
             var summary = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { BootScene }, target = target, targetGroup = group, locationPathName = output }).summary;
             if (summary.result != BuildResult.Succeeded) throw new BuildFailedException("Build failed: " + summary.totalErrors + " errors.");
-            string line = string.Format("{0:yyyy-MM-dd HH:mm}  {1}  {2}  {3:0.0} MB  built in {4:0} s",
-                DateTime.UtcNow, target, GraphicsSettings.defaultRenderPipeline.GetType().Name, SizeOnDisk(folder) / 1048576.0, summary.totalTime.TotalSeconds);
+            string line = string.Format("{0:yyyy-MM-dd HH:mm}  {1}  {2}  {3:0.0} MB  built in {4:0} s  {5}",
+                DateTime.UtcNow, target, GraphicsSettings.defaultRenderPipeline.GetType().Name, SizeOnDisk(folder) / 1048576.0, summary.totalTime.TotalSeconds, rules);
             File.AppendAllText("Builds/sizes.txt", line + "\n");
             Debug.Log("Built " + output + ". " + line);
         }

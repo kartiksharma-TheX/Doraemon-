@@ -1,6 +1,6 @@
 # Third-party notes
 
-No third-party code, art or audio is in this repository. Unity packages are fetched by the Package Manager under Unity's own licences.
+No third-party code runs in the game. Real-world sounds are CC0 recordings, listed in `CREDITS_ASSETS.csv`; music and invented sounds are our own (`Docs/SOUND.md`). `.claude/skills` holds agent instructions under their own licences (`.claude/licences`) and is not part of the game. Unity packages are fetched by the Package Manager under Unity's own licences.
 
 | Project | Licence | Plan |
 |---|---|---|

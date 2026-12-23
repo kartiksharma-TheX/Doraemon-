@@ -48,4 +48,24 @@ press 750 400 550 400 1500; sleep 10; shot 4-turned
 press 140 740 140 560 12000; sleep 10; shot 5-walked
 press 750 400 450 400 1500; sleep 10; shot 6-turned-again
 alive || finish 1 "The app reached the title screen and closed after New game was pressed."
-finish 0 "Launched. $(adb logcat -d | grep -o 'NIGHTPOST READY.*' | head -1)"
+title=$(adb logcat -d | grep -o 'NIGHTPOST READY.*' | head -1)
+
+# The tour: a second start, where the game walks through every sky by itself and logs each stop.
+adb logcat -d > "$out/logcat-play.txt"
+adb shell am force-stop $id; adb logcat -c
+adb shell am start -n "$activity" -e tour 1
+seen=0
+for _ in $(seq 400); do
+  stops=$(adb logcat -d | grep -o 'NIGHTPOST TOUR .*' | tr -d '\r')
+  now=$(echo "$stops" | grep -c 'NIGHTPOST TOUR')
+  if [ "$now" -gt "$seen" ]; then
+    name=$(echo "$stops" | tail -1 | cut -d' ' -f3)
+    seen=$now
+    [ "$name" = END ] && break
+    sleep 2; shot "tour-$(printf %02d "$now")-$name"
+  fi
+  alive || finish 1 "The app closed during the tour, after: $(echo "$stops" | tail -1)"
+  sleep 1
+done
+[ "${name:-}" = END ] || finish 1 "The tour did not finish. Last stop: ${name:-none}"
+finish 0 "Launched. $title. Tour finished, $((seen - 1)) stops. $(echo "$stops" | grep -o '[^ ]* sound .*' | tr '\n' ',')"

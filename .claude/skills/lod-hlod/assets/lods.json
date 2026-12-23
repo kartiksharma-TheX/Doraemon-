@@ -1,0 +1,17 @@
+{
+  "_about": "LOD table for two meshes. screen_size is the share of screen height covered when that LOD starts. Copy to docs/lods.json; checked by scripts/lod_check.py at each device's base height.",
+  "min_pixels_per_tri": 10,
+  "max_ratio": 0.6,
+  "meshes": [
+    {"name": "townhouse", "cull_screen_size": 0.03, "lods": [
+      {"tris": 20000, "screen_size": 1.0},
+      {"tris": 9000, "screen_size": 0.6},
+      {"tris": 3500, "screen_size": 0.35},
+      {"tris": 1200, "screen_size": 0.2}
+    ]},
+    {"name": "crate", "cull_screen_size": 0.02, "lods": [
+      {"tris": 800, "screen_size": 1.0},
+      {"tris": 300, "screen_size": 0.15}
+    ]}
+  ]
+}

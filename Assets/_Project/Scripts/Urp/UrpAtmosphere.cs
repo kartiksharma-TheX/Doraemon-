@@ -10,7 +10,7 @@ using UnityEngine.Scripting;
 namespace Nightpost.Urp
 {
     /// <summary>
-    /// The Android version of the night: gradient sky, distance fog, trilight ambient and URP post effects.
+    /// The Android version of the night: night sky shader, distance fog, trilight ambient and URP post effects.
     /// URP has no automatic exposure, so these colours are already at display brightness.
     /// </summary>
     public sealed class UrpAtmosphere : NightSky
@@ -18,14 +18,15 @@ namespace Nightpost.Urp
         // Fog does not cover the skybox in URP, so Bottom (the horizon) matches Fog to hide the seam.
         static readonly NightLook[] Looks =
         {
-            new NightLook { Top = new Color(0.36f, 0.28f, 0.44f), Middle = new Color(0.60f, 0.43f, 0.51f), Bottom = new Color(0.50f, 0.36f, 0.42f), Fog = new Color(0.50f, 0.36f, 0.42f), Moon = new Color(1.0f, 0.78f, 0.80f), MoonPower = 1.0f, FogMetres = 170 },
-            new NightLook { Top = new Color(0.03f, 0.045f, 0.12f), Middle = new Color(0.11f, 0.15f, 0.28f), Bottom = new Color(0.08f, 0.11f, 0.20f), Fog = new Color(0.08f, 0.11f, 0.20f), Moon = new Color(0.66f, 0.76f, 1.0f), MoonPower = 0.7f, FogMetres = 120 },
-            new NightLook { Top = new Color(0.07f, 0.02f, 0.04f), Middle = new Color(0.36f, 0.09f, 0.08f), Bottom = new Color(0.20f, 0.06f, 0.06f), Fog = new Color(0.20f, 0.06f, 0.06f), Moon = new Color(1.0f, 0.42f, 0.34f), MoonPower = 0.6f, FogMetres = 75 }
+            new NightLook { Top = new Color(0.36f, 0.28f, 0.44f), Middle = new Color(0.60f, 0.43f, 0.51f), Bottom = new Color(0.50f, 0.36f, 0.42f), Fog = new Color(0.50f, 0.36f, 0.42f), Moon = new Color(1.0f, 0.78f, 0.80f), MoonPower = 1.0f, FogMetres = 170, Glow = new Color(0.62f, 0.30f, 0.28f), Stars = 0.3f },
+            new NightLook { Top = new Color(0.03f, 0.045f, 0.12f), Middle = new Color(0.11f, 0.15f, 0.28f), Bottom = new Color(0.08f, 0.11f, 0.20f), Fog = new Color(0.08f, 0.11f, 0.20f), Moon = new Color(0.66f, 0.76f, 1.0f), MoonPower = 0.7f, FogMetres = 120, Glow = new Color(0.05f, 0.09f, 0.20f), Stars = 1.1f },
+            new NightLook { Top = new Color(0.07f, 0.02f, 0.04f), Middle = new Color(0.36f, 0.09f, 0.08f), Bottom = new Color(0.20f, 0.06f, 0.06f), Fog = new Color(0.20f, 0.06f, 0.06f), Moon = new Color(1.0f, 0.42f, 0.34f), MoonPower = 0.6f, FogMetres = 75, Glow = new Color(0.55f, 0.07f, 0.04f), Stars = 0.12f }
         };
 
         const float CandelaToUrp = 0.2f; // URP lights have no real unit; this puts a street lamp near 1 on the ground below it
 
-        static readonly int TopId = Shader.PropertyToID("_Top"), MiddleId = Shader.PropertyToID("_Middle"), BottomId = Shader.PropertyToID("_Bottom");
+        static readonly int TopId = Shader.PropertyToID("_Top"), MiddleId = Shader.PropertyToID("_Middle"), BottomId = Shader.PropertyToID("_Bottom"),
+            GlowId = Shader.PropertyToID("_Glow"), MoonId = Shader.PropertyToID("_MoonColor"), StarsId = Shader.PropertyToID("_Stars");
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Register()
@@ -55,7 +56,14 @@ namespace Nightpost.Urp
             moon.shadows = LightShadows.Soft;
 
             var set = MaterialSet.Active;
-            if (set != null && set.sky != null) RenderSettings.skybox = sky = new Material(set.sky);
+            if (set != null && set.sky != null)
+            {
+                RenderSettings.skybox = sky = new Material(set.sky);
+                sky.SetVector("_MoonDir", -(MoonAngle * Vector3.forward));
+                sky.SetVector("_GlowDir", Quaternion.Euler(0, GlowYaw, 0) * Vector3.forward);
+                sky.SetTexture("_MoonTex", MoonFace);
+                sky.SetTexture("_StarMap", StarField.Map);
+            }
             RenderSettings.sun = moon;
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.fog = true;
@@ -74,7 +82,7 @@ namespace Nightpost.Urp
 
         protected override void Apply(NightLook l)
         {
-            if (sky != null) { sky.SetColor(TopId, l.Top); sky.SetColor(MiddleId, l.Middle); sky.SetColor(BottomId, l.Bottom); }
+            if (sky != null) { sky.SetColor(TopId, l.Top); sky.SetColor(MiddleId, l.Middle); sky.SetColor(BottomId, l.Bottom); sky.SetColor(GlowId, l.Glow); sky.SetColor(MoonId, l.Moon); sky.SetFloat(StarsId, l.Stars); }
             RenderSettings.ambientSkyColor = l.Middle * 1.2f;
             RenderSettings.ambientEquatorColor = l.Middle;
             RenderSettings.ambientGroundColor = l.Bottom * 0.6f;

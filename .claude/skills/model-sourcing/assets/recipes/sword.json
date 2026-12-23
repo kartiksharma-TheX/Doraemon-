@@ -1,0 +1,10 @@
+{"name": "Sword", "about": "One-handed sword; grip at the origin, blade up (use with rot [90, 0, 0] in a hand).", "height": 1.0,
+ "palette": {"steel": "#b9c4cf"},
+ "materials": {"accent": "metal", "hair": "leather"},
+ "parts": [
+  {"note": "blade", "shape": "extrude", "colour": "steel", "at": [0, 0.09, 0], "depth": 0.026, "bevel": 0.013,
+   "points": [[-0.034, 0], [0.034, 0], [0.028, 0.6], [0, 0.72], [-0.028, 0.6]]},
+  {"note": "fuller", "shape": "box", "colour": "steel-", "size": [0.012, 0.42, 0.028], "at": [0, 0.31, 0]},
+  {"note": "guard", "shape": "tube", "colour": "accent", "sides": 6, "path": [[-0.13, 0.1, 0, 0.014], [-0.06, 0.08, 0, 0.02], [0.06, 0.08, 0, 0.02], [0.13, 0.1, 0, 0.014]]},
+  {"note": "grip", "shape": "tube", "colour": "hair", "sides": 6, "caps": "flat", "path": [[0, -0.09, 0, 0.018], [0, 0, 0, 0.021], [0, 0.08, 0, 0.018]]},
+  {"note": "pommel", "shape": "blob", "colour": "accent", "radii": [0.032, 0.03, 0.032], "at": [0, -0.11, 0]}]}

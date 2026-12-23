@@ -1,0 +1,12 @@
+{
+  "_about": "Terrain plan for a 4 km valley in Unreal. Copy to docs/terrain.json; checked by scripts/terrain_plan.py.",
+  "engine": "unreal",
+  "size_m": 4032,
+  "heightmap_px": 4033,
+  "height_range_m": 512,
+  "bits": 16,
+  "layers": 6,
+  "layers_per_component": 4,
+  "splat_px": 4096,
+  "memory_budget_mb": 256
+}

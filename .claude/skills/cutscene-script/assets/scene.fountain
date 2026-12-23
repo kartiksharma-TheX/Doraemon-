@@ -1,0 +1,30 @@
+Title: <GAME> - <act or chapter>
+Credit: cutscene script
+
+INT. OR EXT. <PLACE> - <TIME OF DAY>
+
+[[goal: <what each speaker wants from the other in this scene>]]
+[[skip: yes]]
+[[control: walk]]
+
+<What the player sees, in the present tense: only what a camera or a microphone can catch.>
+
+<CHARACTER>
+<A line that carries a want.> [[line: <scene>.<part>.001]]
+
+[[interactive: <what the player can do meanwhile>]]
+
+PLAYER
+<The choice as the player says it.> [[line: <scene>.<part>.002]]
+
+INT. OR EXT. <SECOND PLACE> - <TIME OF DAY>
+
+[[goal: <what this scene shows without a word>]]
+[[skip: yes]]
+[[control: none]]
+
+<The image the scene exists for.>
+
+[[hold: 4s]]
+
+[[control: full]]

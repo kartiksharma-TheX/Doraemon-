@@ -1,0 +1,13 @@
+{ "name": "Woman",
+ "about": "A plain woman in casual clothes: the start for most female characters.",
+ "height": 1.68,
+ "male": 0,
+ "age": 27,
+ "muscle": 0.5,
+ "weight": 0.45,
+ "origin": "caucasian",
+ "shape": {"mouth/mouth-scale-horiz": 0.2, "cheek/cheek-bones": 0.3},
+ "eyes": "green",
+ "hair": "ponytail01",
+ "outfit": "female_casualsuit01",
+ "shoes": "shoes05"}

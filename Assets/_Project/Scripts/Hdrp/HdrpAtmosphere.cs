@@ -9,16 +9,19 @@ using UnityEngine.Scripting;
 
 namespace Nightpost.Hdrp
 {
-    /// <summary>Night sky, fog, exposure and physically based lights for the PC build.</summary>
+    /// <summary>Physically based night sky, moon, clouds, fog, exposure and lights for the PC build.</summary>
     public sealed class HdrpAtmosphere : NightSky
     {
-        // Sky colours are HDR and in the same scale as the moonlight, so exposure treats them together.
+        // The sky is worked out from the air and these lights. Powers are in lux.
         static readonly NightLook[] Looks =
         {
-            new NightLook { Top = new Color(0.10f, 0.08f, 0.20f), Middle = new Color(0.62f, 0.30f, 0.36f), Bottom = new Color(0.30f, 0.17f, 0.20f), Moon = new Color(1.0f, 0.78f, 0.80f), Fog = new Color(0.85f, 0.66f, 0.72f), MoonPower = 2.4f, FogMetres = 170 },
-            new NightLook { Top = new Color(0.02f, 0.03f, 0.09f), Middle = new Color(0.08f, 0.12f, 0.26f), Bottom = new Color(0.04f, 0.06f, 0.12f), Moon = new Color(0.66f, 0.76f, 1.0f), Fog = new Color(0.55f, 0.64f, 0.85f), MoonPower = 1.5f, FogMetres = 120 },
-            new NightLook { Top = new Color(0.05f, 0.01f, 0.03f), Middle = new Color(0.34f, 0.07f, 0.06f), Bottom = new Color(0.16f, 0.03f, 0.03f), Moon = new Color(1.0f, 0.42f, 0.34f), Fog = new Color(0.80f, 0.42f, 0.38f), MoonPower = 1.5f, FogMetres = 75 }
+            new NightLook { Glow = new Color(1.0f, 0.74f, 0.84f), GlowPower = 320, Air = new Color(0.95f, 0.70f, 1.0f), AirPower = 5, Moon = new Color(1.0f, 0.78f, 0.80f), MoonPower = 2.4f, Fog = new Color(0.85f, 0.66f, 0.72f), FogMetres = 170, Stars = 0.25f },
+            new NightLook { Glow = new Color(0.45f, 0.60f, 1.0f), GlowPower = 26, Air = new Color(0.72f, 0.82f, 1.0f), AirPower = 9, Moon = new Color(0.66f, 0.76f, 1.0f), MoonPower = 1.5f, Fog = new Color(0.55f, 0.64f, 0.85f), FogMetres = 120, Stars = 1 },
+            new NightLook { Glow = new Color(1.0f, 0.16f, 0.11f), GlowPower = 210, Air = new Color(1.0f, 0.20f, 0.12f), AirPower = 7, Moon = new Color(1.0f, 0.42f, 0.34f), MoonPower = 1.5f, Fog = new Color(0.80f, 0.42f, 0.38f), FogMetres = 75, Stars = 0.1f }
         };
+
+        const float MoonDegrees = 2.4f; // about five times life size, so it reads as a moon on a screen
+        const float MoonNits = 7, HaloNits = 0.5f, StarNits = 1.6f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Register()
@@ -29,8 +32,9 @@ namespace Nightpost.Hdrp
             Atmosphere.Current = go.AddComponent<HdrpAtmosphere>();
         }
 
-        Light moon;
-        GradientSky sky;
+        Light moon, glow, air;
+        HDAdditionalLightData moonData;
+        PhysicallyBasedSky sky;
         Fog fog;
 
         protected override NightLook LookOf(SkyPhase phase) => Looks[(int)phase];
@@ -44,6 +48,16 @@ namespace Nightpost.Hdrp
             go.AddHDLight(LightType.Directional);
             moon = go.GetComponent<Light>();
             moon.shadows = LightShadows.Soft;
+            moonData = go.GetComponent<HDAdditionalLightData>();
+            moonData.interactsWithSky = true;
+            moonData.angularDiameter = 1;
+            moonData.diameterMultiplerMode = false;
+            moonData.diameterOverride = MoonDegrees;
+            moonData.surfaceTexture = MoonFace;
+            moonData.flareSize = 9; moonData.flareFalloff = 6;
+            // These two light only the air. With one below the horizon and one above, no phase change has to rebuild the sky's tables.
+            glow = SkyOnly("Light under the horizon", Quaternion.Euler(-2.5f, GlowYaw + 180, 0));
+            air = SkyOnly("Moonlight in the air", MoonAngle);
 
             var volume = gameObject.AddComponent<Volume>();
             volume.isGlobal = true;
@@ -51,10 +65,17 @@ namespace Nightpost.Hdrp
             volume.sharedProfile = profile;
 
             var env = profile.Add<VisualEnvironment>();
-            env.skyType.Override((int)SkyType.Gradient);
+            env.skyType.Override((int)SkyType.PhysicallyBased);
             env.skyAmbientMode.Override(SkyAmbientMode.Dynamic);
-            sky = profile.Add<GradientSky>();
-            sky.gradientDiffusion.Override(1.4f);
+            env.cloudType.Override((int)CloudType.CloudLayer);
+            sky = profile.Add<PhysicallyBasedSky>();
+            sky.groundTint.Override(new Color(0.05f, 0.05f, 0.06f));
+            sky.spaceEmissionTexture.Override(StarField.Map);
+            var clouds = profile.Add<CloudLayer>();
+            clouds.opacity.Override(0.55f);
+            clouds.layerA.opacityR.Override(0.15f); clouds.layerA.opacityB.Override(0.7f); clouds.layerA.opacityA.Override(0.5f); // mostly thin, high cloud
+            clouds.layerA.altitude.Override(5000);
+            clouds.layerA.tint.Override(new Color(0.6f, 0.6f, 0.65f));
             fog = profile.Add<Fog>();
             fog.enabled.Override(true);
             fog.baseHeight.Override(8);
@@ -74,10 +95,33 @@ namespace Nightpost.Hdrp
 
         protected override void Apply(NightLook l)
         {
-            sky.top.Override(l.Top); sky.middle.Override(l.Middle); sky.bottom.Override(l.Bottom);
+            glow.color = l.Glow; glow.intensity = l.GlowPower;
+            air.color = l.Air; air.intensity = l.AirPower;
+            sky.spaceEmissionMultiplier.Override(l.Stars * StarNits);
             fog.meanFreePath.Override(l.FogMetres); fog.albedo.Override(l.Fog); fog.tint.Override(l.Fog);
             moon.color = l.Moon;
             moon.intensity = l.MoonPower; // a directional light's own unit is lux
+            // HDRP spreads the light's whole power over the disc, which is thousands of times too bright to look at in this exposure.
+            float disc = 2 * Mathf.PI * (1 - Mathf.Cos(MoonDegrees / 2 * Mathf.Deg2Rad)) / Mathf.Max(0.01f, l.MoonPower);
+            moonData.surfaceTint = new Color(MoonNits * disc, MoonNits * disc, MoonNits * disc).gamma;
+            moonData.flareTint = Color.white; moonData.flareMultiplier = HaloNits * disc;
+        }
+
+        Light SkyOnly(string name, Quaternion angle)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(transform, false);
+            go.transform.rotation = angle;
+            go.AddHDLight(LightType.Directional);
+            var data = go.GetComponent<HDAdditionalLightData>();
+            data.interactsWithSky = true;
+            data.affectDiffuse = data.affectSpecular = false;
+            data.volumetricDimmer = 0;
+            data.diameterMultiplerMode = false; data.diameterOverride = 0; // no disc of its own
+            data.flareMultiplier = 0;
+            var l = go.GetComponent<Light>();
+            l.shadows = LightShadows.None;
+            return l;
         }
 
         public override void Configure(Camera camera, QualitySettingsPlan q)

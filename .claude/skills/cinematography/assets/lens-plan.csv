@@ -1,0 +1,11 @@
+moment,scene,shot,focal_mm,fstop,focus_m,shutter_angle,fps,notes
+title,title,1,35,4,6,180,60,<the first view; the ending can repeat it changed>
+explore,play,1,24,11,5,180,60,Third person; low behind the player; all sharp
+action,play,2,20,11,5,90,60,Wider and further back; no handheld
+dialogue,play,3,65,4,2.5,180,60,Same lens on both speakers
+intro,c01,1,24,8,20,180,60,Wide establishing; deep focus; slow crane down
+intro,c01,2,50,2.8,2.5,180,60,Over the shoulder; natural lens; master in focus
+intro,c01,3,85,4,2.2,180,60,Medium close-up; long lens isolates them from the place
+intro,c01,4,35,5.6,4,180,60,Tracks with them; dolly at walking pace
+intro,c01,5,24,11,5,180,60,Lands on the gameplay camera before the blend
+ending,ending,1,35,4,6,180,60,The title's view and lens; <what changed>

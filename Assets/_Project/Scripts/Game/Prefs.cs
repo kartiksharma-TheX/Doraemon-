@@ -9,7 +9,7 @@ namespace Nightpost.Game
     {
         const string Key = "nightpost.prefs";
 
-        public float lookSpeed = 1, fieldOfView = 70, volume = 0.8f, textScale = 1;
+        public float lookSpeed = 1, fieldOfView = 70, volume = 1, textScale = 1;
         public bool invertX, invertY, runToggles;
         public int quality = -1; // -1 picks from hardware
         public string bindings = "";

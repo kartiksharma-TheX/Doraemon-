@@ -1,0 +1,5 @@
+scene,panel,shot,duration_s,image,dialogue,transition,audio,cut_reason,notes
+<scene id>,1,1,<seconds>,<panels/scene_01.png>,,dissolve,<ambience>,,<the place; what it says before anyone speaks>
+<scene id>,2,2,3.5,<panels/scene_02.png>,<line>,cut,,<what makes the eye want this cut>,<framing>
+<scene id>,3,3,2.5,<panels/scene_03.png>,<answer>,l-cut,,<reason>,<note>
+<scene id>,4,4,1.0,<panels/scene_04.png>,,hold,<sound>,,<note>

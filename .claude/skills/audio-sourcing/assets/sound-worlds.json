@@ -1,0 +1,16 @@
+{
+ "_about": "The sound world of each art style family, and what each world is made with. A starting point (common practice): the style bible's Sound and Music sections win, and --world overrides it.",
+ "families": {
+  "pixel-art": "chip", "retro-console": "chip", "retro-3d": "retro",
+  "illustrated-2d": "designed", "low-poly": "designed", "cartoon": "designed", "toon": "designed",
+  "hand-painted": "designed", "voxel": "designed", "anime-3d": "designed", "hd-2d": "designed",
+  "vector-flat": "designed", "silhouette": "designed", "painterly-3d": "designed", "papercraft": "designed",
+  "noir": "realistic", "stylized-realism": "realistic", "realistic": "realistic"
+ },
+ "worlds": {
+  "chip": {"traits": "pulse waves, noise and few volume levels; dry, mono, short; silence is part of the style", "ambience": "none or one quiet loop", "voice": "babble", "ai_from": null},
+  "retro": {"traits": "short samples at a low rate, darker and grainy, a little room", "ambience": "one loop per area", "voice": "babble", "ai_from": null},
+  "designed": {"traits": "clean, readable, a little exaggerated; every sound has a clear shape", "ambience": "one or two loops per area", "voice": "babble or text to speech", "ai_from": "aa"},
+  "realistic": {"traits": "recorded or physically plausible sources in real rooms, layered ambience, distance and materials heard", "ambience": "a bed, a mid layer and random one-shots per area", "voice": "actors or text to speech", "ai_from": "indie"}
+ }
+}

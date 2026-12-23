@@ -1,0 +1,13 @@
+{"name": "Torch", "about": "Standing brazier with a flickering flame (clip burn).", "height": 1.4,
+ "palette": {"flame": "#ff9a3c", "core": "#ffe08a"},
+ "materials": {"accent": "metal", "dark": "metal"},
+ "joints": {"root": [0, 0, 0], "flame": {"at": [0, 1.0, 0], "parent": "root"}},
+ "parts": [
+  {"note": "legs", "shape": "tube", "colour": "dark", "sides": 5, "ring": {"count": 3}, "path": [[0, 0, 0.26, 0.022], [0, 0.35, 0.09, 0.02], [0, 0.75, 0.05, 0.02], [0, 0.95, 0.15, 0.018]]},
+  {"note": "bowl", "shape": "lathe", "colour": "dark+", "sides": 8, "at": [0, 0.8, 0], "profile": [[0, 0.06], [0.07, 0.16], [0.18, 0.22], [0.2, 0.2], [0.16, 0.05]]},
+  {"note": "band", "shape": "torus", "colour": "accent", "radius": 0.085, "thickness": 0.018, "sides": 8, "at": [0, 0.5, 0]},
+  {"note": "coals", "shape": "blob", "colour": "accent-", "radii": [0.17, 0.05, 0.17], "rough": 0.3, "at": [0, 0.98, 0]},
+  {"note": "outer flame", "shape": "lathe", "colour": "flame", "glow": true, "joint": "flame", "sides": 6, "at": [0, 0.97, 0], "profile": [[0, 0.1], [0.1, 0.15], [0.24, 0.09], [0.42, 0.004]]},
+  {"note": "tongues", "shape": "lathe", "colour": "core", "glow": true, "joint": "flame", "sides": 5, "at": [0, 0.98, 0], "rot": [14, 0, 0], "ring": {"count": 3, "radius": 0.09}, "profile": [[0, 0.03], [0.08, 0.06], [0.24, 0.003]]}],
+ "clips": {"burn": {"length": 0.9, "loop": true, "scale": {"flame": [[0, 1, 1, 1], [0.2, 0.92, 1.18, 0.92], [0.45, 1.06, 0.88, 1.06], [0.7, 0.95, 1.12, 0.95], [1, 1, 1, 1]]},
+  "rot": {"flame": [[0, 0, 0, 0], [0.3, 4, 40, -5], [0.65, -3, 80, 5], [1, 0, 120, 0]]}}}}

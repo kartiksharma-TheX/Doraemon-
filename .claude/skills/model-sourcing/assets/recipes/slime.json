@@ -1,0 +1,12 @@
+{"name": "Slime", "about": "Jelly blob that squashes and hops; the simplest enemy.", "height": 0.7, "rig": "blob",
+ "palette": {"main": "#4fb06a", "light": "#f4f1e4", "dark": "#1d2b24"},
+ "materials": {"main": "gem", "dark": "plain", "light": "plain"},
+ "joints": {"root": [0, 0, 0]},
+ "parts": [
+  {"note": "body", "shape": "blend", "smooth": 0.18, "detail": 16, "colour": "main", "items": [
+    {"ball": [0.46, 0.4, 0.44], "at": [0, 0.33, 0]}, {"ball": [0.24, 0.24, 0.24], "at": [0.05, 0.66, -0.04]},
+    {"limb": [[0.08, 0.8, -0.06, 0.08], [0.17, 0.93, -0.1, 0.03]]}, {"block": [2, 0.4, 2], "at": [0, -0.2, 0], "cut": true}],
+   "paint": [{"below": 0.14, "colour": "main-"}, {"above": 0.62, "colour": "main+"}]},
+  {"note": "eyes", "shape": "blob", "colour": "light", "radii": [0.085, 0.1, 0.05], "at": [0.15, 0.42, 0.395], "rot": [-6, 18, 0], "mirror": true, "shading": "smooth"},
+  {"note": "pupils", "shape": "blob", "colour": "dark", "radii": [0.042, 0.06, 0.03], "at": [0.145, 0.415, 0.435], "mirror": true, "shading": "smooth"},
+  {"note": "mouth", "shape": "torus", "colour": "dark", "radius": 0.075, "thickness": 0.014, "arc": 140, "sides": 7, "rot": [90, 0, 0], "at": [0, 0.33, 0.42]}]}

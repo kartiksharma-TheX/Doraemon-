@@ -1,0 +1,16 @@
+{"name": "Cart", "about": "Two-wheeled wooden cart with hay; wheels spin in the clip drive.", "height": 1.5, "rig": "vehicle",
+ "palette": {"hair": "#7d5233", "hay": "#d9b45a"},
+ "materials": {"hair": "wood", "accent": "metal"},
+ "joints": {"body": [0, 0.5, 0], "wheel_L": {"at": [0.72, 0.5, 0], "parent": "body"}, "wheel_R": {"at": [-0.72, 0.5, 0], "parent": "body"}},
+ "parts": [
+  {"note": "bed", "shape": "box", "colour": "hair", "size": [1.1, 0.1, 1.8], "at": [0, 0.68, 0]},
+  {"note": "sides", "shape": "box", "colour": "hair+", "size": [0.07, 0.16, 1.8], "at": [0.53, 0.82, 0], "mirror": true, "repeat": {"count": 2, "step": [0, 0.21, 0]}},
+  {"note": "posts", "shape": "box", "colour": "hair-", "size": [0.09, 0.5, 0.09], "at": [0.55, 0.88, 0.84], "mirror": true, "repeat": {"count": 3, "step": [0, 0, -0.84]}},
+  {"note": "end board", "shape": "box", "colour": "hair+", "size": [1.05, 0.36, 0.07], "at": [0, 0.9, -0.87]},
+  {"note": "hay", "shape": "blob", "colour": "hay", "radii": [0.5, 0.42, 0.78], "rough": 0.12, "at": [0, 0.92, -0.03]},
+  {"note": "shafts", "shape": "tube", "colour": "hair", "sides": 5, "mirror": true, "path": [[0.4, 0.66, 0.6, 0.045], [0.4, 0.68, 1.4, 0.04], [0.34, 0.8, 2.1, 0.035]]},
+  {"note": "axle", "shape": "tube", "colour": "dark", "sides": 6, "path": [[-0.82, 0.5, 0, 0.05], [0.82, 0.5, 0, 0.05]]},
+  {"note": "axle blocks", "shape": "box", "colour": "hair-", "size": [0.12, 0.2, 0.2], "at": [0.4, 0.57, 0], "mirror": true},
+  {"note": "rim", "shape": "torus", "colour": "hair-", "joint": "wheel_L", "anchor": "wheel_L", "mirror": true, "radius": 0.45, "thickness": 0.05, "tube_sides": 4, "rot": [0, 0, 90]},
+  {"note": "spokes", "shape": "tube", "colour": "hair", "joint": "wheel_L", "anchor": "wheel_L", "mirror": true, "sides": 4, "ring": {"count": 8, "axis": "x"}, "path": [[0, 0, 0, 0.028], [0, 0, 0.44, 0.022]]},
+  {"note": "hub", "shape": "blob", "colour": "accent", "joint": "wheel_L", "anchor": "wheel_L", "mirror": true, "radii": [0.1, 0.09, 0.09]}]}

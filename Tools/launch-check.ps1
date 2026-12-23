@@ -53,4 +53,23 @@ Turn 25; Start-Sleep 20; Shot '4-turned'
 Start-Sleep 20; Shot '5-walked'
 Turn 40; Start-Sleep 20; Shot '6-turned-again'
 if ($game.HasExited) { Finish 1 'The game reached the title screen and then closed.' }
-Finish 0 ("Launched. " + (Select-String 'NIGHTPOST READY.*' $log | Select-Object -First 1).Matches[0].Value)
+$title = (Select-String 'NIGHTPOST READY.*' $log | Select-Object -First 1).Matches[0].Value
+
+# The tour: a second start, where the game walks through every sky by itself and logs each stop.
+$game.Kill(); Start-Sleep 5
+Copy-Item $log "$Out/play.log"; Remove-Item $log
+$game = Start-Process $Exe -PassThru -ArgumentList '-tour', '-screen-fullscreen', '0', '-screen-width', '960', '-screen-height', '540', '-logFile', "`"$log`""
+$seen = 0; $name = ''; $stops = @()
+foreach ($i in 1..1200) {
+  Start-Sleep 1
+  if ($game.HasExited) { Finish 1 "The game closed during the tour, after: $name" }
+  if (!(Test-Path $log)) { continue }
+  $stops = @(Select-String 'NIGHTPOST TOUR (\S+)(.*)' $log)
+  if ($stops.Count -le $seen) { continue }
+  $seen = $stops.Count; $name = $stops[-1].Matches[0].Groups[1].Value
+  if ($name -eq 'END') { break }
+  Start-Sleep 2; Shot ('tour-{0:00}-{1}' -f $seen, $name)
+}
+if ($name -ne 'END') { Finish 1 "The tour did not finish. Last stop: $name" }
+$sound = ($stops | Where-Object { $_.Matches[0].Groups[2].Value } | ForEach-Object { $_.Matches[0].Groups[1].Value + $_.Matches[0].Groups[2].Value }) -join ', '
+Finish 0 "Launched. $title. Tour finished, $($seen - 1) stops. $sound"

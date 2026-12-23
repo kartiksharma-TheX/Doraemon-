@@ -1,0 +1,16 @@
+{"name": "Chest", "about": "Treasure chest with a hinged lid; clips open and close.", "height": 0.62,
+ "palette": {"hair": "#7d4f2e", "accent": "#e5b84a", "gold": "#e5b84a"},
+ "materials": {"hair": "wood", "accent": "metal"},
+ "joints": {"root": [0, 0, 0], "lid": {"at": [0, 0.36, -0.24], "parent": "root"}},
+ "parts": [
+  {"note": "body", "shape": "box", "colour": "hair", "size": [0.8, 0.36, 0.5], "bevel": 0.02, "at": [0, 0.2, 0]},
+  {"note": "coins", "shape": "blob", "colour": "gold", "radii": [0.34, 0.1, 0.2], "rough": 0.18, "seed": 3, "at": [0, 0.35, 0]},
+  {"note": "lid", "shape": "extrude", "colour": "hair+", "joint": "lid", "depth": 0.8, "bevel": 0.015, "rot": [0, 90, 0], "at": [0, 0.38, 0],
+   "points": [[-0.25, 0], [0.25, 0], [0.25, 0.06], [0.18, 0.17], [0.07, 0.22], [-0.07, 0.22], [-0.18, 0.17], [-0.25, 0.06]]},
+  {"note": "lid bands", "shape": "extrude", "colour": "dark", "joint": "lid", "depth": 0.07, "rot": [0, 90, 0], "at": [0.27, 0.38, 0], "mirror": true,
+   "points": [[-0.265, 0.012], [0.265, 0.012], [0.265, 0.065], [0.19, 0.185], [0.075, 0.237], [-0.075, 0.237], [-0.19, 0.185], [-0.265, 0.065]]},
+  {"note": "body bands", "shape": "box", "colour": "dark", "size": [0.07, 0.37, 0.53], "at": [0.27, 0.195, 0], "mirror": true},
+  {"note": "lock", "shape": "box", "colour": "accent", "joint": "lid", "size": [0.12, 0.13, 0.05], "at": [0, 0.39, 0.26]},
+  {"note": "feet", "shape": "box", "colour": "dark", "size": [0.1, 0.06, 0.1], "at": [0.34, 0.02, 0.19], "mirror": true, "repeat": {"count": 2, "step": [0, 0, -0.38]}}],
+ "clips": {"open": {"length": 0.8, "rot": {"lid": [[0, 0, 0, 0], [0.15, 4, 0, 0], [0.7, -112, 0, 0], [0.85, -102, 0, 0], [1, -106, 0, 0]]}},
+  "close": {"length": 0.5, "rot": {"lid": [[0, -106, 0, 0], [0.7, 0, 0, 0], [0.85, -7, 0, 0], [1, 0, 0, 0]]}}}}

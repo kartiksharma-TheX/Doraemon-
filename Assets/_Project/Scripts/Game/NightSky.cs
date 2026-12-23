@@ -7,25 +7,32 @@ namespace Nightpost.Game
     /// <summary>One sky phase. Each pipeline has its own table, because the units differ.</summary>
     public struct NightLook
     {
-        public Color Top, Middle, Bottom, Moon, Fog;
-        public float MoonPower, FogMetres;
+        public Color Top, Middle, Bottom; // URP only: HDRP works its sky out from the lights below
+        public Color Glow;                // the light still under the horizon
+        public Color Air;                 // moonlight in the air, HDRP only
+        public Color Moon, Fog;
+        public float GlowPower, AirPower, MoonPower, FogMetres, Stars;
 
         public static NightLook Lerp(NightLook a, NightLook b, float t) => new NightLook
         {
             Top = Color.Lerp(a.Top, b.Top, t), Middle = Color.Lerp(a.Middle, b.Middle, t), Bottom = Color.Lerp(a.Bottom, b.Bottom, t),
+            Glow = Color.Lerp(a.Glow, b.Glow, t), Air = Color.Lerp(a.Air, b.Air, t),
             Moon = Color.Lerp(a.Moon, b.Moon, t), Fog = Color.Lerp(a.Fog, b.Fog, t),
-            MoonPower = Mathf.Lerp(a.MoonPower, b.MoonPower, t), FogMetres = Mathf.Lerp(a.FogMetres, b.FogMetres, t)
+            GlowPower = Mathf.Lerp(a.GlowPower, b.GlowPower, t), AirPower = Mathf.Lerp(a.AirPower, b.AirPower, t),
+            MoonPower = Mathf.Lerp(a.MoonPower, b.MoonPower, t), FogMetres = Mathf.Lerp(a.FogMetres, b.FogMetres, t), Stars = Mathf.Lerp(a.Stars, b.Stars, t)
         };
     }
 
-    /// <summary>What the HDRP and URP atmospheres share: the moon's direction and blending between sky phases.</summary>
+    /// <summary>What the HDRP and URP atmospheres share: where the moon and the last daylight are, and blending between sky phases.</summary>
     public abstract class NightSky : MonoBehaviour, IAtmosphere
     {
-        protected static readonly Quaternion MoonAngle = Quaternion.Euler(38, 205, 0);
+        public const float MoonYaw = 25, MoonHeight = 38, GlowYaw = 98; // compass degrees and degrees up, as seen by the player
+        protected static readonly Quaternion MoonAngle = Quaternion.Euler(MoonHeight, MoonYaw + 180, 0);
 
         NightLook now;
         Coroutine blend;
 
+        protected static Texture2D MoonFace => Resources.Load<Texture2D>("Sky/Moon");
         protected abstract NightLook LookOf(SkyPhase phase);
         protected abstract void Apply(NightLook look);
         public abstract void Build(Transform parent);

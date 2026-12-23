@@ -1,0 +1,8 @@
+{"name": "Staff", "about": "Wizard staff with a glowing crystal held by roots; grip at the origin.", "height": 1.6,
+ "palette": {"light": "#9ff0d8"},
+ "materials": {"hair": "wood", "accent": "metal"},
+ "parts": [
+  {"note": "shaft", "shape": "tube", "colour": "hair", "sides": 6, "path": [[0, -0.75, 0, 0.018], [0.015, -0.3, 0, 0.023], [-0.01, 0.2, 0.01, 0.022], [0, 0.55, 0, 0.032]]},
+  {"note": "claws", "shape": "tube", "colour": "hair-", "sides": 5, "ring": {"count": 4}, "path": [[0, 0.52, 0, 0.02], [0, 0.6, 0.075, 0.018], [0, 0.72, 0.09, 0.013], [0, 0.8, 0.045, 0.005]]},
+  {"note": "crystal", "shape": "lathe", "colour": "light", "glow": true, "sides": 6, "at": [0, 0.56, 0], "profile": [[0, 0.01], [0.09, 0.055], [0.15, 0.05], [0.27, 0.003]]},
+  {"note": "ring", "shape": "torus", "colour": "accent", "radius": 0.03, "thickness": 0.011, "sides": 8, "at": [0, 0.5, 0]}]}

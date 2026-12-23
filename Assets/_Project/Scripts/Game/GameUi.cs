@@ -89,6 +89,7 @@ namespace Nightpost.Game
             if (game == null) return;
             if (toast.visible && Time.unscaledTime > toastUntil) toast.visible = false;
             if (game.Mode != GameMode.Playing) return;
+            hud.style.opacity = game.Touring ? 0 : 1;
             var v = game.Story.Vitals;
             clock.text = StoryClock.Label(game.Story.Minute);
             objective.text = game.Objective();
@@ -345,6 +346,7 @@ namespace Nightpost.Game
 
         public void Card(StoryEvent e)
         {
+            Sfx.Play("letter", 0.8f);
             game.SetMode(GameMode.Card);
             var c = Blank(true);
             c.style.justifyContent = Justify.Center;
@@ -433,7 +435,7 @@ namespace Nightpost.Game
 
         Button Button(VisualElement to, string text, Action act)
         {
-            var b = new Button(act) { text = text };
+            var b = new Button(() => { Sfx.Play("ui_click", 0.6f); act(); }) { text = text };
             Plain(b, 30);
             b.style.unityTextAlign = TextAnchor.MiddleLeft; b.style.minHeight = 58; b.style.width = 520; b.style.flexShrink = 0;
             b.style.marginTop = 4; b.style.paddingLeft = 16; b.style.whiteSpace = WhiteSpace.Normal;

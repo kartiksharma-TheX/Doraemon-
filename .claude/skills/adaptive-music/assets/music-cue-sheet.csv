@@ -1,0 +1,7 @@
+cue,state,technique,segment,bars,bpm,beats_per_bar,exit_points,next,intensity_layer,notes
+explore_a,explore,horizontal,explore_a_01.wav,8,90,4,every bar,explore_a|explore_b|combat_in,1,Randomised order with explore_b
+explore_b,explore,horizontal,explore_b_01.wav,8,90,4,every bar,explore_a|explore_b|combat_in,1,
+combat_in,combat,transition,combat_in.wav,2,90,4,end,combat_loop,2,Plays on the next bar after combat starts
+combat_loop,combat,vertical,combat_loop.wav,16,90,4,every beat,combat_out|combat_loop,2-4,Drums layer 3 and brass layer 4 by threat level
+combat_out,explore,transition,combat_out.wav,2,90,4,end,explore_a,1,
+victory,stinger,stinger,victory_stinger.wav,1,90,4,next beat,,,Overlaid on top of the current cue

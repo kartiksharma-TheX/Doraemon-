@@ -1,0 +1,55 @@
+{
+  "game": "Your Game",
+  "mode": "3d",
+  "camera_view": "third_person",
+  "output": {"default": "speakers", "hrtf_option": true, "mono_option": true},
+  "listener": {
+    "placement": "between",
+    "notes": "position at the character's head, rotation from the camera"
+  },
+  "doppler": {"enabled": true, "factor": 1.0, "categories": ["vehicles"]},
+  "occlusion": {
+    "mode": "raycast",
+    "low_pass_hz": 1500,
+    "volume_db": -9,
+    "obstruction_low_pass_hz": 4000,
+    "obstruction_volume_db": -3,
+    "update_hz": 10,
+    "fade_seconds": 0.15
+  },
+  "reverb": {
+    "mode": "per_area",
+    "zones": [
+      {"id": "outdoors", "default": true, "preset": "open field", "fade_seconds": 1.0},
+      {"id": "stairwell", "preset": "stone stairwell", "fade_seconds": 0.5},
+      {"id": "cave", "preset": "large cave", "fade_seconds": 1.5}
+    ]
+  },
+  "voices": {"max_voices": 48, "max_virtual": 256},
+  "categories": [
+    {"id": "player_footsteps", "space": "3d", "curve": "logarithmic", "min_distance": 1,
+     "max_distance": 15, "mono_source": true, "max_voices": 4, "priority": 40,
+     "steal": "oldest"},
+    {"id": "enemy_footsteps", "space": "3d", "curve": "logarithmic", "min_distance": 2,
+     "max_distance": 30, "mono_source": true, "max_voices": 6, "priority": 20,
+     "steal": "farthest", "gameplay_critical": true,
+     "visual_indicator": "directional arc at the screen edge while an enemy walks nearby"},
+    {"id": "weapons", "space": "3d", "curve": "logarithmic", "min_distance": 3,
+     "max_distance": 80, "mono_source": true, "max_voices": 10, "priority": 10,
+     "steal": "farthest"},
+    {"id": "vehicles", "space": "3d", "curve": "inverse", "min_distance": 5,
+     "max_distance": 120, "mono_source": true, "max_voices": 3, "priority": 30,
+     "steal": "farthest"},
+    {"id": "ambience_spots", "space": "3d", "curve": "linear", "min_distance": 2,
+     "max_distance": 25, "mono_source": true, "max_voices": 8, "priority": 120,
+     "steal": "quietest"},
+    {"id": "ambience_beds", "space": "2d", "max_voices": 3, "priority": 60,
+     "steal": "prevent_new"},
+    {"id": "dialogue", "space": "3d", "curve": "inverse", "min_distance": 2,
+     "max_distance": 40, "mono_source": true, "max_voices": 2, "priority": 0,
+     "steal": "prevent_new", "gameplay_critical": true,
+     "accessibility_fallback": "subtitles with speaker name and direction arrow"},
+    {"id": "ui", "space": "2d", "max_voices": 4, "priority": 5, "steal": "oldest"},
+    {"id": "music", "space": "2d", "max_voices": 2, "priority": 0, "steal": "prevent_new"}
+  ]
+}

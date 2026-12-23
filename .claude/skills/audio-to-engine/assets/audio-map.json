@@ -1,0 +1,51 @@
+{
+ "_comment": "docs/audio-map.json: the music of every game state and the sound of every event. Paths are relative to the repository root (game content under the engine's content folder). kind: title, play, menu, cutscene, ending or other; title and play states always have music; 'silence' needs the reason from the bible. instruments come from the bible's Music section. Check: python <skills>/audio-to-engine/scripts/check_audio_map.py plan|files|play",
+ "states": [
+  {
+   "state": "title",
+   "kind": "title",
+   "music": "audio/music/mus_title.ogg",
+   "instruments": [
+    "<an instrument of the bible>",
+    "<another of the bible>"
+   ]
+  },
+  {
+   "state": "level-01",
+   "kind": "play",
+   "music": "audio/music/mus_level_01.ogg",
+   "instruments": [
+    "<another of the bible>",
+    "<a sound of this place>"
+   ]
+  },
+  {
+   "state": "pause",
+   "kind": "menu",
+   "music": "audio/music/mus_title.ogg",
+   "instruments": [
+    "<an instrument of the bible>",
+    "<another of the bible>"
+   ]
+  },
+  {
+   "state": "ending",
+   "kind": "ending",
+   "silence": "<why the bible asks for silence here>"
+  }
+ ],
+ "events": [
+  {
+   "event": "jump",
+   "sound": "audio/sfx/sfx_jump.wav"
+  },
+  {
+   "event": "main-verb",
+   "sound": "audio/sfx/sfx_main_verb.wav"
+  },
+  {
+   "event": "ui-confirm",
+   "sound": "audio/sfx/ui_confirm.wav"
+  }
+ ]
+}

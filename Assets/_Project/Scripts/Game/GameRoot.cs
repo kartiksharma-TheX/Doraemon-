@@ -33,10 +33,15 @@ namespace Nightpost.Game
         public PlayerRig Player { get; private set; }
         public Tallyman Tallyman { get; private set; }
         public GameUi Ui { get; private set; }
+        public AudioDirector Sound { get; private set; }
 
         /// <summary>He may not hunt during cards, travel, or the grace period after either.</summary>
         public bool Truce => Mode != GameMode.Playing || Time.time < truceUntil;
         public bool IsTouch => Application.isMobilePlatform;
+        /// <summary>The launch check is showing the town. Nothing may happen on its own.</summary>
+        public bool Touring;
+        /// <summary>Music and town sounds stop, for cutscenes that bring their own.</summary>
+        public bool Silent;
 
         readonly Queue<StoryEvent> toShow = new Queue<StoryEvent>();
         float truceUntil, nextAutosave, nextPoll, nextTravel, slowTime, frameSum;
@@ -74,8 +79,8 @@ namespace Nightpost.Game
             Tallyman.Setup(this);
             Ui = gameObject.AddComponent<GameUi>();
             Ui.Setup(this);
-            var wind = gameObject.AddComponent<AudioSource>();
-            wind.clip = Sfx.Wind; wind.loop = true; wind.volume = 0.25f; wind.Play();
+            Sound = new GameObject("Sound").AddComponent<AudioDirector>();
+            Sound.Setup(this);
             ApplyPrefs();
             Ui.Loading(GameData.Line("waking"));
 
@@ -85,6 +90,7 @@ namespace Nightpost.Game
             Atmosphere.Current.SetSky(SkyPhase.RoseDusk, 0);
             SetMode(GameMode.Title);
             Debug.Log("NIGHTPOST READY after " + Time.realtimeSinceStartup.ToString("0") + " s on " + SystemInfo.graphicsDeviceType + ", " + PlanQuality().Tier); // Tools/launch-check.sh waits for this
+            if (Tour.Wanted) gameObject.AddComponent<Tour>().Run(this);
         }
 
         void Fresh()
@@ -101,7 +107,7 @@ namespace Nightpost.Game
 
         public void ApplyPrefs()
         {
-            AudioListener.volume = Prefs.volume;
+            AudioListener.volume = Prefs.volume * (IsTouch ? 1 : 0.5f); // the mix is made for -18 LUFS on a phone; PC is played 6 dB lower, at -24
             var q = PlanQuality();
             World.ApplyQuality(q);
             Atmosphere.Current.Configure(Player.View, q);
@@ -194,8 +200,16 @@ namespace Nightpost.Game
             string no = TravelBlocker(d);
             if (no != null) { Ui.Toast(no); return; }
             nextTravel = Time.time + TravelRest;
-            AudioSource.PlayClipAtPoint(Sfx.Bell, Player.transform.position);
+            Sfx.Play("phone_ring", 0.8f);
             StartCoroutine(Arrive(World.StopAt(d.Id), Player.Yaw, true));
+        }
+
+        /// <summary>For the launch check: stand at a place under a given sky.</summary>
+        public IEnumerator Visit(Vector3 at, float yaw, SkyPhase phase)
+        {
+            yield return Arrive(at, yaw, false);
+            sky = phase;
+            Atmosphere.Current.SetSky(phase, 0);
         }
 
         IEnumerator Arrive(Vector3 at, float yaw, bool save)
@@ -228,6 +242,7 @@ namespace Nightpost.Game
             }
             if (Mode == GameMode.Title) { World.Follow(Player.transform.position); return; }
             if (Mode != GameMode.Playing) return;
+            if (Touring) { World.Follow(Player.transform.position); return; }
 
             Story.Tick(Time.deltaTime);
             World.Follow(Player.transform.position);

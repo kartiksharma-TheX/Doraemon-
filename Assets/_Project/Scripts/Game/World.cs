@@ -52,6 +52,15 @@ namespace Nightpost.Game
             return y;
         }
 
+        /// <summary>What a foot would land on here: wood on bridges, stone on roads, dirt beside them, grass elsewhere.</summary>
+        public string GroundUnder(Vector3 p)
+        {
+            if (Surface(p.x, p.z) > TownPlan.Height(p.x, p.z) + 0.1f) return "wood";
+            float best = 1e9f;
+            foreach (var r in TownPlan.Roads) best = Mathf.Min(best, TownPlan.RoadDistance(r, p.x, p.z, out _));
+            return best < 4 ? "stone" : best < 6 ? "dirt" : "grass";
+        }
+
         public Vector3 StopAt(string district)
         {
             TownPlan.Stop(TownPlan.Get(district), out float x, out float z);

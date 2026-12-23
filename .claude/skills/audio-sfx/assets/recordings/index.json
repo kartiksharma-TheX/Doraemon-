@@ -1,0 +1,944 @@
+{
+ "_about": "ForjIA's own library of real recordings, all CC0 1.0. Taken from the collections named in `from`, then cut, high-passed at 28 Hz, brought to -1 dBFS (loops -3) and encoded in Ogg Vorbis at 48 kHz.",
+ "licence": "CC0-1.0",
+ "collection": "https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds",
+ "takes": {
+  "step_wet": {
+   "group": "steps",
+   "about": "bare or soft sole on a wet floor",
+   "loop": false,
+   "author": "rubberduck (OpenGameArt)",
+   "files": [
+    {"file": "step_wet_01.ogg", "seconds": 0.25},
+    {"file": "step_wet_02.ogg", "seconds": 0.32},
+    {"file": "step_wet_03.ogg", "seconds": 0.35}
+   ],
+   "from": [
+    "lavender-cc0-sounds/100-cc0-sfx-2/sfx100v2_footstep_wet_01.ogg",
+    "lavender-cc0-sounds/100-cc0-sfx-2/sfx100v2_footstep_wet_02.ogg",
+    "lavender-cc0-sounds/100-cc0-sfx-2/sfx100v2_footstep_wet_03.ogg"
+   ]
+  },
+  "step_shoe": {
+   "group": "steps",
+   "about": "shoe on a dirty hard floor",
+   "loop": false,
+   "author": "rubberduck (OpenGameArt)",
+   "files": [
+    {"file": "step_shoe_01.ogg", "seconds": 0.17},
+    {"file": "step_shoe_02.ogg", "seconds": 0.23}
+   ],
+   "from": [
+    "lavender-cc0-sounds/100-cc0-sfx-2/sfx100v2_footstep_01.ogg",
+    "lavender-cc0-sounds/100-cc0-sfx-2/sfx100v2_footstep_02.ogg"
+   ]
+  },
+  "step_stone": {
+   "group": "steps",
+   "about": "boot on stone, with a little of the place",
+   "loop": false,
+   "author": "Team Forbidden (Warfork)",
+   "files": [
+    {"file": "step_stone_01.ogg", "seconds": 0.35},
+    {"file": "step_stone_02.ogg", "seconds": 0.56},
+    {"file": "step_stone_03.ogg", "seconds": 0.25}
+   ],
+   "from": [
+    "lavender-cc0-sounds/warfork-cc0/sounds/world/ft_step1.ogg",
+    "lavender-cc0-sounds/warfork-cc0/sounds/world/ft_step2.ogg",
+    "lavender-cc0-sounds/warfork-cc0/sounds/world/ft_step3.ogg"
+   ]
+  },
+  "step_metal": {
+   "group": "steps",
+   "about": "boot on a metal floor",
+   "loop": false,
+   "author": "Team Forbidden (Warfork)",
+   "files": [
+    {"file": "step_metal_01.ogg", "seconds": 0.56},
+    {"file": "step_metal_02.ogg", "seconds": 0.49},
+    {"file": "step_metal_03.ogg", "seconds": 0.49}
+   ],
+   "from": [
+    "lavender-cc0-sounds/warfork-cc0/sounds/world/ft_step_met1.ogg",
+    "lavender-cc0-sounds/warfork-cc0/sounds/world/ft_step_met2.ogg",
+    "lavender-cc0-sounds/warfork-cc0/sounds/world/ft_step_met3.ogg"
+   ]
+  },
+  "step_wood": {
+   "group": "steps",
+   "about": "shoe on boards",
+   "loop": false,
+   "author": "rubberduck (OpenGameArt)",
+   "files": [
+    {"file": "step_wood_01.ogg", "seconds": 0.17},
+    {"file": "step_wood_02.ogg", "seconds": 0.17},
+    {"file": "step_wood_03.ogg", "seconds": 0.11},
+    {"file": "step_wood_04.ogg", "seconds": 0.23}
+   ],
+   "from": [
+    "lavender-cc0-sounds/100-cc0-sfx-2/sfx100v2_footstep_wood_01.ogg",
+    "lavender-cc0-sounds/100-cc0-sfx-2/sfx100v2_footstep_wood_02.ogg",
+    "lavender-cc0-sounds/100-cc0-sfx-2/sfx100v2_footstep_wood_03.ogg",
+    "lavender-cc0-sounds/100-cc0-sfx-2/sfx100v2_footstep_wood_04.ogg"
+   ]
+  },
+  "step_concrete": {
+   "group": "steps",
+   "about": "short dry heel on concrete",
+   "loop": false,
+   "author": "Kenney (kenney.nl)",
+   "files": [
+    {"file": "step_concrete_01.ogg", "seconds": 0.1},
+    {"file": "step_concrete_02.ogg", "seconds": 0.1},
+    {"file": "step_concrete_03.ogg", "seconds": 0.11},
+    {"file": "step_concrete_04.ogg", "seconds": 0.11},
+    {"file": "step_concrete_05.ogg", "seconds": 0.11}
+   ],
+   "from": [
+    "lavender-cc0-sounds/kenney_impactsounds/Audio/footstep_concrete_000.ogg",
+    "lavender-cc0-sounds/kenney_impactsounds/Audio/footstep_concrete_001.ogg",
+    "lavender-cc0-sounds/kenney_impactsounds/Audio/footstep_concrete_002.ogg",
+    "lavender-cc0-sounds/kenney_impactsounds/Audio/footstep_concrete_003.ogg",
+    "lavender-cc0-sounds/kenney_impactsounds/Audio/footstep_concrete_004.ogg"
+   ]
+  },
+  "step_dirt": {
+   "group": "steps",
+   "about": "shoe on earth and grit",
+   "loop": false,
+   "author": "Kenney (kenney.nl)",
+   "files": [
+    {"file": "step_dirt_01.ogg", "seconds": 0.22},
+    {"file": "step_dirt_02.ogg", "seconds": 0.23},
+    {"file": "step_dirt_03.ogg", "seconds": 0.22},
+    {"file": "step_dirt_04.ogg", "seconds": 0.26},
+    {"file": "step_dirt_05.ogg", "seconds": 0.26}
+   ],
+   "from": [
+    "lavender-cc0-sounds/kenney_rpgaudio/Audio/footstep00.ogg",
+    "lavender-cc0-sounds/kenney_rpgaudio/Audio/footstep01.ogg",
+    "lavender-cc0-sounds/kenney_rpgaudio/Audio/footstep02.ogg",
+    "lavender-cc0-sounds/kenney_rpgaudio/Audio/footstep03.ogg",
+    "lavender-cc0-sounds/kenney_rpgaudio/Audio/footstep04.ogg"
+   ]
+  },
+  "step_grass": {
+   "group": "steps",
+   "about": "step in grass",
+   "loop": false,
+   "author": "Kenney (kenney.nl)",
+   "files": [
+    {"file": "step_grass_01.ogg", "seconds": 0.17},
+    {"file": "step_grass_02.ogg", "seconds": 0.15},
+    {"file": "step_grass_03.ogg", "seconds": 0.16},
+    {"file": "step_grass_04.ogg", "seconds": 0.14},
+    {"file": "step_grass_05.ogg", "seconds": 0.12}
+   ],
+   "from": [
+    "lavender-cc0-sounds/kenney_impactsounds/Audio/footstep_grass_000.ogg",
+    "lavender-cc0-sounds/kenney_impactsounds/Audio/footstep_grass_001.ogg",
+    "lavender-cc0-sounds/kenney_impactsounds/Audio/footstep_grass_002.ogg",
+    "lavender-cc0-sounds/kenney_impactsounds/Audio/footstep_grass_003.ogg",
+    "lavender-cc0-sounds/kenney_impactsounds/Audio/footstep_grass_004.ogg"
+   ]
+  },
+  "step_snow": {
+   "group": "steps",
+   "about": "step in snow",
+   "loop": false,
+   "author": "Kenney (kenney.nl)",
+   "files": [
+    {"file": "step_snow_01.ogg", "seconds": 0.18},
+    {"file": "step_snow_02.ogg", "seconds": 0.18},
+    {"file": "step_snow_03.ogg", "seconds": 0.18},
+    {"file": "step_snow_04.ogg", "seconds": 0.19},
+    {"file": "step_snow_05.ogg", "seconds": 0.18}
+   ],
+   "from": [
+    "lavender-cc0-sounds/kenney_impactsounds/Audio/footstep_snow_000.ogg",
+    "lavender-cc0-sounds/kenney_impactsounds/Audio/footstep_snow_001.ogg",
+    "lavender-cc0-sounds/kenney_impactsounds/Audio/footstep_snow_002.ogg",
+    "lavender-cc0-sounds/kenney_impactsounds/Audio/footstep_snow_003.ogg",
+    "lavender-cc0-sounds/kenney_impactsounds/Audio/footstep_snow_004.ogg"
+   ]
+  },
+  "step_carpet": {
+   "group": "steps",
+   "about": "step on carpet",
+   "loop": false,
+   "author": "Kenney (kenney.nl)",
+   "files": [
+    {"file": "step_carpet_01.ogg", "seconds": 0.08},
+    {"file": "step_carpet_02.ogg", "seconds": 0.08},
+    {"file": "step_carpet_03.ogg", "seconds": 0.08}
+   ],
+   "from": [
+    "lavender-cc0-sounds/kenney_impactsounds/Audio/footstep_carpet_000.ogg",
+    "lavender-cc0-sounds/kenney_impactsounds/Audio/footstep_carpet_001.ogg",
+    "lavender-cc0-sounds/kenney_impactsounds/Audio/footstep_carpet_003.ogg"
+   ]
+  },
+  "cloth": {
+   "group": "body",
+   "about": "clothes moving",
+   "loop": false,
+   "author": "Kenney (kenney.nl)",
+   "files": [
+    {"file": "cloth_01.ogg", "seconds": 0.6},
+    {"file": "cloth_02.ogg", "seconds": 0.36},
+    {"file": "cloth_03.ogg", "seconds": 0.47},
+    {"file": "cloth_04.ogg", "seconds": 0.38}
+   ],
+   "from": [
+    "lavender-cc0-sounds/kenney_rpgaudio/Audio/cloth1.ogg",
+    "lavender-cc0-sounds/kenney_rpgaudio/Audio/cloth2.ogg",
+    "lavender-cc0-sounds/kenney_rpgaudio/Audio/cloth3.ogg",
+    "lavender-cc0-sounds/kenney_rpgaudio/Audio/cloth4.ogg"
+   ]
+  },
+  "punch": {
+   "group": "body",
+   "about": "fist or weapon on a body",
+   "loop": false,
+   "author": "Kenney (kenney.nl)",
+   "files": [
+    {"file": "punch_01.ogg", "seconds": 0.45},
+    {"file": "punch_02.ogg", "seconds": 0.4},
+    {"file": "punch_03.ogg", "seconds": 0.35},
+    {"file": "punch_04.ogg", "seconds": 0.36},
+    {"file": "punch_05.ogg", "seconds": 0.4}
+   ],
+   "from": [
+    "lavender-cc0-sounds/kenney_impactsounds/Audio/impactPunch_heavy_000.ogg",
+    "lavender-cc0-sounds/kenney_impactsounds/Audio/impactPunch_heavy_001.ogg",
+    "lavender-cc0-sounds/kenney_impactsounds/Audio/impactPunch_heavy_002.ogg",
+    "lavender-cc0-sounds/kenney_impactsounds/Audio/impactPunch_heavy_003.ogg",
+    "lavender-cc0-sounds/kenney_impactsounds/Audio/impactPunch_heavy_004.ogg"
+   ]
+  },
+  "breath_in": {
+   "group": "body",
+   "about": "breath in through the mouth",
+   "loop": false,
+   "author": "rubberduck (OpenGameArt)",
+   "files": [
+    {"file": "breath_in_01.ogg", "seconds": 0.28}
+   ],
+   "from": [
+    "lavender-cc0-sounds/80-CC0-creature-sfx-2/breath_02.ogg"
+   ]
+  },
+  "breath_out": {
+   "group": "body",
+   "about": "breath out through the mouth",
+   "loop": false,
+   "author": "rubberduck (OpenGameArt)",
+   "files": [
+    {"file": "breath_out_01.ogg", "seconds": 0.49}
+   ],
+   "from": [
+    "lavender-cc0-sounds/80-CC0-creature-SFX/breath.ogg"
+   ]
+  },
+  "gasp_man": {
+   "group": "body",
+   "about": "man gasping for air",
+   "loop": false,
+   "author": "Team Forbidden (Warfork)",
+   "files": [
+    {"file": "gasp_man_01.ogg", "seconds": 1.52}
+   ],
+   "from": [
+    "lavender-cc0-sounds/warfork-cc0/sounds/players/male/gasp.ogg"
+   ]
+  },
+  "gasp_woman": {
+   "group": "body",
+   "about": "woman gasping for air",
+   "loop": false,
+   "author": "Team Forbidden (Warfork)",
+   "files": [
+    {"file": "gasp_woman_01.ogg", "seconds": 1.0}
+   ],
+   "from": [
+    "lavender-cc0-sounds/warfork-cc0/sounds/players/female/gasp.ogg"
+   ]
+  },
+  "scream_man": {
+   "group": "body",
+   "about": "man screaming as he falls",
+   "loop": false,
+   "author": "Team Forbidden (Warfork)",
+   "files": [
+    {"file": "scream_man_01.ogg", "seconds": 1.61}
+   ],
+   "from": [
+    "lavender-cc0-sounds/warfork-cc0/sounds/players/male/falldeath.ogg"
+   ]
+  },
+  "scream_woman": {
+   "group": "body",
+   "about": "woman screaming as she falls",
+   "loop": false,
+   "author": "Team Forbidden (Warfork)",
+   "files": [
+    {"file": "scream_woman_01.ogg", "seconds": 1.63}
+   ],
+   "from": [
+    "lavender-cc0-sounds/warfork-cc0/sounds/players/female/falldeath.ogg"
+   ]
+  },
+  "pain_man": {
+   "group": "body",
+   "about": "man hurt",
+   "loop": false,
+   "author": "Team Forbidden (Warfork)",
+   "files": [
+    {"file": "pain_man_01.ogg", "seconds": 0.7},
+    {"file": "pain_man_02.ogg", "seconds": 0.49},
+    {"file": "pain_man_03.ogg", "seconds": 0.44},
+    {"file": "pain_man_04.ogg", "seconds": 0.36}
+   ],
+   "from": [
+    "lavender-cc0-sounds/warfork-cc0/sounds/players/male/pain100.ogg",
+    "lavender-cc0-sounds/warfork-cc0/sounds/players/male/pain25.ogg",
+    "lavender-cc0-sounds/warfork-cc0/sounds/players/male/pain50.ogg",
+    "lavender-cc0-sounds/warfork-cc0/sounds/players/male/pain75.ogg"
+   ]
+  },
+  "pain_woman": {
+   "group": "body",
+   "about": "woman hurt",
+   "loop": false,
+   "author": "Team Forbidden (Warfork)",
+   "files": [
+    {"file": "pain_woman_01.ogg", "seconds": 0.43},
+    {"file": "pain_woman_02.ogg", "seconds": 0.25},
+    {"file": "pain_woman_03.ogg", "seconds": 0.29},
+    {"file": "pain_woman_04.ogg", "seconds": 0.26}
+   ],
+   "from": [
+    "lavender-cc0-sounds/warfork-cc0/sounds/players/female/pain100.ogg",
+    "lavender-cc0-sounds/warfork-cc0/sounds/players/female/pain25.ogg",
+    "lavender-cc0-sounds/warfork-cc0/sounds/players/female/pain50.ogg",
+    "lavender-cc0-sounds/warfork-cc0/sounds/players/female/pain75.ogg"
+   ]
+  },
+  "scream_creature": {
+   "group": "creatures",
+   "about": "torn, hoarse scream",
+   "loop": false,
+   "author": "rubberduck (OpenGameArt)",
+   "files": [
+    {"file": "scream_creature_01.ogg", "seconds": 0.85},
+    {"file": "scream_creature_02.ogg", "seconds": 0.86}
+   ],
+   "from": [
+    "lavender-cc0-sounds/80-CC0-creature-SFX/scream_01.ogg",
+    "lavender-cc0-sounds/80-CC0-creature-SFX/scream_02.ogg"
+   ]
+  },
+  "roar": {
+   "group": "creatures",
+   "about": "creature attacking",
+   "loop": false,
+   "author": "The Motion Monkey",
+   "files": [
+    {"file": "roar_01.ogg", "seconds": 2.08},
+    {"file": "roar_02.ogg", "seconds": 1.08},
+    {"file": "roar_03.ogg", "seconds": 0.87},
+    {"file": "roar_04.ogg", "seconds": 1.01}
+   ],
+   "from": [
+    "lavender-cc0-sounds/MMRetroArcadeSoundsPack1_0_5/Vocal/ogg/InhumanAttack1.ogg",
+    "lavender-cc0-sounds/MMRetroArcadeSoundsPack1_0_5/Vocal/ogg/InhumanAttack2.ogg",
+    "lavender-cc0-sounds/MMRetroArcadeSoundsPack1_0_5/Vocal/ogg/InhumanAttack3.ogg",
+    "lavender-cc0-sounds/MMRetroArcadeSoundsPack1_0_5/Vocal/ogg/InhumanAttack4.ogg"
+   ]
+  },
+  "moan": {
+   "group": "creatures",
+   "about": "long inhuman moan",
+   "loop": false,
+   "author": "The Motion Monkey",
+   "files": [
+    {"file": "moan_01.ogg", "seconds": 1.1},
+    {"file": "moan_02.ogg", "seconds": 2.55}
+   ],
+   "from": [
+    "lavender-cc0-sounds/MMRetroArcadeSoundsPack1_0_5/Vocal/ogg/InhumanMoan.ogg",
+    "lavender-cc0-sounds/MMRetroArcadeSoundsPack1_0_5/Vocal/ogg/InhumanMoan2.ogg"
+   ]
+  },
+  "growl": {
+   "group": "creatures",
+   "about": "low growl",
+   "loop": false,
+   "author": "lavender.pet (collector)",
+   "files": [
+    {"file": "growl_01.ogg", "seconds": 2.95},
+    {"file": "growl_02.ogg", "seconds": 2.87},
+    {"file": "growl_03.ogg", "seconds": 2.74}
+   ],
+   "from": [
+    "lavender-cc0-sounds/beast_or_animal/Growl 1.wav",
+    "lavender-cc0-sounds/beast_or_animal/Growl 2.wav",
+    "lavender-cc0-sounds/beast_or_animal/Growl.wav"
+   ]
+  },
+  "door_creak": {
+   "group": "doors",
+   "about": "old wooden door creaking open",
+   "loop": false,
+   "author": "rubberduck (OpenGameArt)",
+   "files": [
+    {"file": "door_creak_01.ogg", "seconds": 2.53},
+    {"file": "door_creak_02.ogg", "seconds": 2.39}
+   ],
+   "from": [
+    "lavender-cc0-sounds/100-CC0-SFX/door_01.ogg",
+    "lavender-cc0-sounds/100-CC0-SFX/door_02.ogg"
+   ]
+  },
+  "door_open": {
+   "group": "doors",
+   "about": "latch and wooden door opening",
+   "loop": false,
+   "author": "Kenney (kenney.nl)",
+   "files": [
+    {"file": "door_open_01.ogg", "seconds": 0.9},
+    {"file": "door_open_02.ogg", "seconds": 1.37}
+   ],
+   "from": [
+    "lavender-cc0-sounds/kenney_rpgaudio/Audio/doorOpen_1.ogg",
+    "lavender-cc0-sounds/kenney_rpgaudio/Audio/doorOpen_2.ogg"
+   ]
+  },
+  "door_close": {
+   "group": "doors",
+   "about": "wooden door closing",
+   "loop": false,
+   "author": "Kenney (kenney.nl)",
+   "files": [
+    {"file": "door_close_01.ogg", "seconds": 0.64},
+    {"file": "door_close_02.ogg", "seconds": 0.51},
+    {"file": "door_close_03.ogg", "seconds": 0.69},
+    {"file": "door_close_04.ogg", "seconds": 0.47}
+   ],
+   "from": [
+    "lavender-cc0-sounds/kenney_rpgaudio/Audio/doorClose_1.ogg",
+    "lavender-cc0-sounds/kenney_rpgaudio/Audio/doorClose_2.ogg",
+    "lavender-cc0-sounds/kenney_rpgaudio/Audio/doorClose_3.ogg",
+    "lavender-cc0-sounds/kenney_rpgaudio/Audio/doorClose_4.ogg"
+   ]
+  },
+  "door_metal": {
+   "group": "doors",
+   "about": "heavy metal door moving",
+   "loop": false,
+   "author": "Team Forbidden (Warfork)",
+   "files": [
+    {"file": "door_metal_01.ogg", "seconds": 1.56},
+    {"file": "door_metal_02.ogg", "seconds": 0.95}
+   ],
+   "from": [
+    "lavender-cc0-sounds/warfork-cc0/sounds/movers/door_start.ogg",
+    "lavender-cc0-sounds/warfork-cc0/sounds/movers/door_stop.ogg"
+   ]
+  },
+  "hinge_metal": {
+   "group": "doors",
+   "about": "dry metal hinge turning slowly",
+   "loop": false,
+   "author": "Ben Burnes (Abstraction)",
+   "files": [
+    {"file": "hinge_metal_01.ogg", "seconds": 4.85},
+    {"file": "hinge_metal_02.ogg", "seconds": 2.42}
+   ],
+   "from": [
+    "lavender-cc0-sounds/bb - Toolbox Rummaging (Sept 2021)/Metal Hinge 1.wav",
+    "lavender-cc0-sounds/bb - Toolbox Rummaging (Sept 2021)/Metal Hinge 2.wav"
+   ]
+  },
+  "squeak": {
+   "group": "doors",
+   "about": "short squeak of a hinge or a board",
+   "loop": false,
+   "author": "Kenney (kenney.nl)",
+   "files": [
+    {"file": "squeak_01.ogg", "seconds": 0.6},
+    {"file": "squeak_02.ogg", "seconds": 0.75},
+    {"file": "squeak_03.ogg", "seconds": 0.28}
+   ],
+   "from": [
+    "lavender-cc0-sounds/kenney_rpgaudio/Audio/creak1.ogg",
+    "lavender-cc0-sounds/kenney_rpgaudio/Audio/creak2.ogg",
+    "lavender-cc0-sounds/kenney_rpgaudio/Audio/creak3.ogg"
+   ]
+  },
+  "slam_metal": {
+   "group": "doors",
+   "about": "metal hatch slamming",
+   "loop": false,
+   "author": "rubberduck (OpenGameArt)",
+   "files": [
+    {"file": "slam_metal_01.ogg", "seconds": 0.33},
+    {"file": "slam_metal_02.ogg", "seconds": 0.49}
+   ],
+   "from": [
+    "lavender-cc0-sounds/100-CC0-wood-metal-SFX/metal_slam_01.ogg",
+    "lavender-cc0-sounds/100-CC0-wood-metal-SFX/metal_close_01.ogg"
+   ]
+  },
+  "slam_wood": {
+   "group": "doors",
+   "about": "wooden door slamming",
+   "loop": false,
+   "author": "rubberduck (OpenGameArt)",
+   "files": [
+    {"file": "slam_wood_01.ogg", "seconds": 0.2},
+    {"file": "slam_wood_02.ogg", "seconds": 0.36},
+    {"file": "slam_wood_03.ogg", "seconds": 0.4},
+    {"file": "slam_wood_04.ogg", "seconds": 0.28}
+   ],
+   "from": [
+    "lavender-cc0-sounds/100-CC0-wood-metal-SFX/wood_slam_01.ogg",
+    "lavender-cc0-sounds/100-CC0-wood-metal-SFX/wood_slam_02.ogg",
+    "lavender-cc0-sounds/100-CC0-wood-metal-SFX/wood_slam_03.ogg",
+    "lavender-cc0-sounds/100-CC0-wood-metal-SFX/wood_slam_04.ogg"
+   ]
+  },
+  "latch": {
+   "group": "doors",
+   "about": "metal latch or bolt",
+   "loop": false,
+   "author": "rubberduck (OpenGameArt)",
+   "files": [
+    {"file": "latch_01.ogg", "seconds": 0.48},
+    {"file": "latch_02.ogg", "seconds": 0.62}
+   ],
+   "from": [
+    "lavender-cc0-sounds/100-CC0-wood-metal-SFX/metal_open_01.ogg",
+    "lavender-cc0-sounds/100-CC0-wood-metal-SFX/lock_open_01.ogg"
+   ]
+  },
+  "metal_fall": {
+   "group": "objects",
+   "about": "metal things falling on the floor",
+   "loop": false,
+   "author": "rubberduck (OpenGameArt)",
+   "files": [
+    {"file": "metal_fall_01.ogg", "seconds": 1.47},
+    {"file": "metal_fall_02.ogg", "seconds": 0.75},
+    {"file": "metal_fall_03.ogg", "seconds": 0.8},
+    {"file": "metal_fall_04.ogg", "seconds": 0.62}
+   ],
+   "from": [
+    "lavender-cc0-sounds/100-CC0-wood-metal-SFX/metal_falling_01.ogg",
+    "lavender-cc0-sounds/100-CC0-wood-metal-SFX/metal_falling_02.ogg",
+    "lavender-cc0-sounds/75-cc0-breaking-falling-hit-sfx/bfh1_metal_falling_01.ogg",
+    "lavender-cc0-sounds/75-cc0-breaking-falling-hit-sfx/bfh1_metal_falling_02.ogg"
+   ]
+  },
+  "metal_hit": {
+   "group": "objects",
+   "about": "blow on metal",
+   "loop": false,
+   "author": "rubberduck (OpenGameArt)",
+   "files": [
+    {"file": "metal_hit_01.ogg", "seconds": 0.16},
+    {"file": "metal_hit_02.ogg", "seconds": 0.34},
+    {"file": "metal_hit_03.ogg", "seconds": 0.3},
+    {"file": "metal_hit_04.ogg", "seconds": 0.23},
+    {"file": "metal_hit_05.ogg", "seconds": 0.27},
+    {"file": "metal_hit_06.ogg", "seconds": 0.21}
+   ],
+   "from": [
+    "lavender-cc0-sounds/75-cc0-breaking-falling-hit-sfx/bfh1_metal_hit_01.ogg",
+    "lavender-cc0-sounds/75-cc0-breaking-falling-hit-sfx/bfh1_metal_hit_02.ogg",
+    "lavender-cc0-sounds/75-cc0-breaking-falling-hit-sfx/bfh1_metal_hit_03.ogg",
+    "lavender-cc0-sounds/75-cc0-breaking-falling-hit-sfx/bfh1_metal_hit_04.ogg",
+    "lavender-cc0-sounds/75-cc0-breaking-falling-hit-sfx/bfh1_metal_hit_05.ogg",
+    "lavender-cc0-sounds/75-cc0-breaking-falling-hit-sfx/bfh1_metal_hit_06.ogg"
+   ]
+  },
+  "metal_sheet": {
+   "group": "objects",
+   "about": "metal sheet shaking",
+   "loop": false,
+   "author": "rubberduck (OpenGameArt)",
+   "files": [
+    {"file": "metal_sheet_01.ogg", "seconds": 0.34},
+    {"file": "metal_sheet_02.ogg", "seconds": 0.39},
+    {"file": "metal_sheet_03.ogg", "seconds": 0.5},
+    {"file": "metal_sheet_04.ogg", "seconds": 0.33}
+   ],
+   "from": [
+    "lavender-cc0-sounds/100-CC0-wood-metal-SFX/metal_sheet_01.ogg",
+    "lavender-cc0-sounds/100-CC0-wood-metal-SFX/metal_sheet_02.ogg",
+    "lavender-cc0-sounds/100-CC0-wood-metal-SFX/metal_sheet_03.ogg",
+    "lavender-cc0-sounds/100-CC0-wood-metal-SFX/metal_sheet_04.ogg"
+   ]
+  },
+  "metal_clang": {
+   "group": "objects",
+   "about": "metal bars and chains, long ring",
+   "loop": false,
+   "author": "Karoryfer Samples",
+   "files": [
+    {"file": "metal_clang_01.ogg", "seconds": 0.46},
+    {"file": "metal_clang_02.ogg", "seconds": 0.49},
+    {"file": "metal_clang_03.ogg", "seconds": 0.28},
+    {"file": "metal_clang_04.ogg", "seconds": 0.43}
+   ],
+   "from": [
+    "stargate-sample-pack/karoryfer/percussion/big_metal_rods.wav",
+    "stargate-sample-pack/karoryfer/percussion/chain_drop.wav",
+    "stargate-sample-pack/karoryfer/percussion/jewelers_anvil.wav",
+    "stargate-sample-pack/karoryfer/percussion/sword.wav"
+   ]
+  },
+  "wood_crack": {
+   "group": "objects",
+   "about": "wood cracking under weight",
+   "loop": false,
+   "author": "rubberduck (OpenGameArt)",
+   "files": [
+    {"file": "wood_crack_01.ogg", "seconds": 0.15},
+    {"file": "wood_crack_02.ogg", "seconds": 0.17},
+    {"file": "wood_crack_03.ogg", "seconds": 0.17},
+    {"file": "wood_crack_04.ogg", "seconds": 0.17}
+   ],
+   "from": [
+    "lavender-cc0-sounds/100-CC0-wood-metal-SFX/wood_cracking_01.ogg",
+    "lavender-cc0-sounds/100-CC0-wood-metal-SFX/wood_cracking_02.ogg",
+    "lavender-cc0-sounds/100-CC0-wood-metal-SFX/wood_cracking_03.ogg",
+    "lavender-cc0-sounds/100-CC0-wood-metal-SFX/wood_cracking_04.ogg"
+   ]
+  },
+  "wood_break": {
+   "group": "objects",
+   "about": "boards breaking",
+   "loop": false,
+   "author": "rubberduck (OpenGameArt)",
+   "files": [
+    {"file": "wood_break_01.ogg", "seconds": 0.4},
+    {"file": "wood_break_02.ogg", "seconds": 0.49},
+    {"file": "wood_break_03.ogg", "seconds": 0.15},
+    {"file": "wood_break_04.ogg", "seconds": 0.14},
+    {"file": "wood_break_05.ogg", "seconds": 0.29}
+   ],
+   "from": [
+    "lavender-cc0-sounds/100-CC0-wood-metal-SFX/wood_breaking_01.ogg",
+    "lavender-cc0-sounds/100-CC0-wood-metal-SFX/wood_breaking_02.ogg",
+    "lavender-cc0-sounds/75-cc0-breaking-falling-hit-sfx/bfh1_wood_breaking_01.ogg",
+    "lavender-cc0-sounds/75-cc0-breaking-falling-hit-sfx/bfh1_wood_breaking_02.ogg",
+    "lavender-cc0-sounds/75-cc0-breaking-falling-hit-sfx/bfh1_wood_breaking_03.ogg"
+   ]
+  },
+  "wood_hit": {
+   "group": "objects",
+   "about": "blow on wood",
+   "loop": false,
+   "author": "rubberduck (OpenGameArt)",
+   "files": [
+    {"file": "wood_hit_01.ogg", "seconds": 0.21},
+    {"file": "wood_hit_02.ogg", "seconds": 0.28},
+    {"file": "wood_hit_03.ogg", "seconds": 0.27},
+    {"file": "wood_hit_04.ogg", "seconds": 0.29},
+    {"file": "wood_hit_05.ogg", "seconds": 0.13}
+   ],
+   "from": [
+    "lavender-cc0-sounds/100-CC0-wood-metal-SFX/wood_hit_01.ogg",
+    "lavender-cc0-sounds/100-CC0-wood-metal-SFX/wood_hit_02.ogg",
+    "lavender-cc0-sounds/100-CC0-wood-metal-SFX/wood_hit_03.ogg",
+    "lavender-cc0-sounds/100-CC0-wood-metal-SFX/wood_hit_04.ogg",
+    "lavender-cc0-sounds/100-CC0-wood-metal-SFX/wood_hit_05.ogg"
+   ]
+  },
+  "glass_break": {
+   "group": "objects",
+   "about": "glass breaking",
+   "loop": false,
+   "author": "rubberduck (OpenGameArt)",
+   "files": [
+    {"file": "glass_break_01.ogg", "seconds": 0.43},
+    {"file": "glass_break_02.ogg", "seconds": 0.35},
+    {"file": "glass_break_03.ogg", "seconds": 0.63},
+    {"file": "glass_break_04.ogg", "seconds": 0.6},
+    {"file": "glass_break_05.ogg", "seconds": 0.4},
+    {"file": "glass_break_06.ogg", "seconds": 0.77}
+   ],
+   "from": [
+    "lavender-cc0-sounds/75-cc0-breaking-falling-hit-sfx/bfh1_glass_breaking_01.ogg",
+    "lavender-cc0-sounds/75-cc0-breaking-falling-hit-sfx/bfh1_glass_breaking_02.ogg",
+    "lavender-cc0-sounds/75-cc0-breaking-falling-hit-sfx/bfh1_glass_breaking_03.ogg",
+    "lavender-cc0-sounds/75-cc0-breaking-falling-hit-sfx/bfh1_glass_breaking_04.ogg",
+    "lavender-cc0-sounds/75-cc0-breaking-falling-hit-sfx/bfh1_glass_breaking_05.ogg",
+    "lavender-cc0-sounds/75-cc0-breaking-falling-hit-sfx/bfh1_glass_breaking_06.ogg"
+   ]
+  },
+  "glass_fall": {
+   "group": "objects",
+   "about": "glass pieces falling",
+   "loop": false,
+   "author": "rubberduck (OpenGameArt)",
+   "files": [
+    {"file": "glass_fall_01.ogg", "seconds": 0.32},
+    {"file": "glass_fall_02.ogg", "seconds": 0.81},
+    {"file": "glass_fall_03.ogg", "seconds": 0.48},
+    {"file": "glass_fall_04.ogg", "seconds": 0.51}
+   ],
+   "from": [
+    "lavender-cc0-sounds/75-cc0-breaking-falling-hit-sfx/bfh1_glass_falling_01.ogg",
+    "lavender-cc0-sounds/75-cc0-breaking-falling-hit-sfx/bfh1_glass_falling_02.ogg",
+    "lavender-cc0-sounds/75-cc0-breaking-falling-hit-sfx/bfh1_glass_falling_03.ogg",
+    "lavender-cc0-sounds/75-cc0-breaking-falling-hit-sfx/bfh1_glass_falling_04.ogg"
+   ]
+  },
+  "rubble": {
+   "group": "objects",
+   "about": "stones falling",
+   "loop": false,
+   "author": "rubberduck (OpenGameArt)",
+   "files": [
+    {"file": "rubble_01.ogg", "seconds": 0.78},
+    {"file": "rubble_02.ogg", "seconds": 0.31},
+    {"file": "rubble_03.ogg", "seconds": 0.69},
+    {"file": "rubble_04.ogg", "seconds": 0.22},
+    {"file": "rubble_05.ogg", "seconds": 0.28},
+    {"file": "rubble_06.ogg", "seconds": 0.19}
+   ],
+   "from": [
+    "lavender-cc0-sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_01.ogg",
+    "lavender-cc0-sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_02.ogg",
+    "lavender-cc0-sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_03.ogg",
+    "lavender-cc0-sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_04.ogg",
+    "lavender-cc0-sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_05.ogg",
+    "lavender-cc0-sounds/75-cc0-breaking-falling-hit-sfx/bfh1_rock_falling_06.ogg"
+   ]
+  },
+  "electric": {
+   "group": "objects",
+   "about": "electric discharge",
+   "loop": false,
+   "author": "The Motion Monkey",
+   "files": [
+    {"file": "electric_01.ogg", "seconds": 0.81},
+    {"file": "electric_02.ogg", "seconds": 0.35}
+   ],
+   "from": [
+    "lavender-cc0-sounds/MMRetroArcadeSoundsPack1_0_5/Misc/ogg/Electric2.ogg",
+    "lavender-cc0-sounds/MMRetroArcadeSoundsPack1_0_5/Misc/ogg/Electric3.ogg"
+   ]
+  },
+  "splash": {
+   "group": "water",
+   "about": "something falling or stepping in water",
+   "loop": false,
+   "author": "rubberduck (OpenGameArt)",
+   "files": [
+    {"file": "splash_01.ogg", "seconds": 1.17},
+    {"file": "splash_02.ogg", "seconds": 0.59},
+    {"file": "splash_03.ogg", "seconds": 0.54},
+    {"file": "splash_04.ogg", "seconds": 0.84},
+    {"file": "splash_05.ogg", "seconds": 1.0},
+    {"file": "splash_06.ogg", "seconds": 0.38},
+    {"file": "splash_07.ogg", "seconds": 1.22},
+    {"file": "splash_08.ogg", "seconds": 0.55}
+   ],
+   "from": [
+    "lavender-cc0-sounds/40-cc0-water-splash-slime-sfx/splash_01.ogg",
+    "lavender-cc0-sounds/40-cc0-water-splash-slime-sfx/splash_02.ogg",
+    "lavender-cc0-sounds/40-cc0-water-splash-slime-sfx/splash_03.ogg",
+    "lavender-cc0-sounds/40-cc0-water-splash-slime-sfx/splash_04.ogg",
+    "lavender-cc0-sounds/40-cc0-water-splash-slime-sfx/splash_05.ogg",
+    "lavender-cc0-sounds/40-cc0-water-splash-slime-sfx/splash_06.ogg",
+    "lavender-cc0-sounds/40-cc0-water-splash-slime-sfx/splash_07.ogg",
+    "lavender-cc0-sounds/40-cc0-water-splash-slime-sfx/splash_08.ogg"
+   ]
+  },
+  "drop": {
+   "group": "water",
+   "about": "single drop in a big empty room",
+   "loop": false,
+   "author": "garsipal",
+   "files": [
+    {"file": "drop_01.ogg", "seconds": 0.74},
+    {"file": "drop_02.ogg", "seconds": 1.42},
+    {"file": "drop_03.ogg", "seconds": 1.3},
+    {"file": "drop_04.ogg", "seconds": 1.98},
+    {"file": "drop_05.ogg", "seconds": 1.01},
+    {"file": "drop_06.ogg", "seconds": 0.92}
+   ],
+   "from": [
+    "redeclipse-ambience/water_drops.ogg"
+   ]
+  },
+  "water_flow": {
+   "group": "water",
+   "about": "water running, loop",
+   "loop": true,
+   "author": "rubberduck (OpenGameArt)",
+   "files": [
+    {"file": "water_flow_01.ogg", "seconds": 2.67},
+    {"file": "water_flow_02.ogg", "seconds": 5.58}
+   ],
+   "from": [
+    "lavender-cc0-sounds/40-cc0-water-splash-slime-sfx/loop_water_01.ogg",
+    "lavender-cc0-sounds/40-cc0-water-splash-slime-sfx/loop_water_02.ogg"
+   ]
+  },
+  "rain": {
+   "group": "places",
+   "about": "rain, loop",
+   "loop": true,
+   "author": "rubberduck (OpenGameArt)",
+   "files": [
+    {"file": "rain_01.ogg", "seconds": 5.43}
+   ],
+   "from": [
+    "lavender-cc0-sounds/40-cc0-water-splash-slime-sfx/loop_rain.ogg"
+   ]
+  },
+  "thunder": {
+   "group": "places",
+   "about": "thunder rolling away",
+   "loop": false,
+   "author": "Fugue State Audio",
+   "files": [
+    {"file": "thunder_01.ogg", "seconds": 16.25}
+   ],
+   "from": [
+    "stargate-sample-pack/fugue-state-audio/found-sounds/thunder.wav"
+   ]
+  },
+  "air_vent": {
+   "group": "places",
+   "about": "air through a large vent, loop",
+   "loop": true,
+   "author": "Ben Burnes (Abstraction)",
+   "files": [
+    {"file": "air_vent_01.ogg", "seconds": 34.5}
+   ],
+   "from": [
+    "lavender-cc0-sounds/bb - Fans and Drones (Jul 2021)/Air Vent.wav"
+   ]
+  },
+  "machine": {
+   "group": "places",
+   "about": "machine running in another room, loop",
+   "loop": true,
+   "author": "rubberduck (OpenGameArt)",
+   "files": [
+    {"file": "machine_01.ogg", "seconds": 9.11}
+   ],
+   "from": [
+    "lavender-cc0-sounds/100-cc0-sfx-2/sfx100v2_loop_machine_02.ogg"
+   ]
+  },
+  "room_tone": {
+   "group": "places",
+   "about": "air of an empty room, loop",
+   "loop": true,
+   "author": "Freesound recordists 329533, 426767",
+   "files": [
+    {"file": "room_tone_01.ogg", "seconds": 15.77},
+    {"file": "room_tone_02.ogg", "seconds": 18.46}
+   ],
+   "from": [
+    "barty-motion-graphics/ambience/fs-329533-room-tone-in-an-apartment-livi.ogg",
+    "barty-motion-graphics/ambience/fs-426767-apartment-room-tone-wav.ogg"
+   ]
+  },
+  "eerie_wind": {
+   "group": "places",
+   "about": "wind in a building, with a voice-like note, loop",
+   "loop": true,
+   "author": "garsipal",
+   "files": [
+    {"file": "eerie_wind_01.ogg", "seconds": 34.5}
+   ],
+   "from": [
+    "redeclipse-ambience/eerie_wind.ogg"
+   ]
+  },
+  "eerie_bed": {
+   "group": "places",
+   "about": "unquiet distant drone, loop",
+   "loop": true,
+   "author": "garsipal",
+   "files": [
+    {"file": "eerie_bed_01.ogg", "seconds": 34.5}
+   ],
+   "from": [
+    "redeclipse-ambience/eerie_ambience.ogg"
+   ]
+  },
+  "ominous_bed": {
+   "group": "places",
+   "about": "dark low rumble, loop",
+   "loop": true,
+   "author": "garsipal",
+   "files": [
+    {"file": "ominous_bed_01.ogg", "seconds": 32.74}
+   ],
+   "from": [
+    "redeclipse-ambience/ominous.ogg"
+   ]
+  },
+  "gong": {
+   "group": "music",
+   "about": "gong, long",
+   "loop": false,
+   "author": "Versilian Studios (Sam Gossner)",
+   "files": [
+    {"file": "gong_01.ogg", "seconds": 25.16}
+   ],
+   "from": [
+    "stargate-sample-pack/sgossner/VCSO-2-CE/Percussion/gongHit_f.wav"
+   ]
+  },
+  "cymbal_swell": {
+   "group": "music",
+   "about": "cymbal growing, for the seconds before a fright",
+   "loop": false,
+   "author": "Versilian Studios (Sam Gossner)",
+   "files": [
+    {"file": "cymbal_swell_01.ogg", "seconds": 14.5}
+   ],
+   "from": [
+    "stargate-sample-pack/sgossner/VCSO-2-CE/Percussion/susCymb1-cresc-Long_v1.wav"
+   ]
+  },
+  "drum_rub": {
+   "group": "music",
+   "about": "rubbed bass drum: a groan",
+   "loop": false,
+   "author": "Versilian Studios (Sam Gossner)",
+   "files": [
+    {"file": "drum_rub_01.ogg", "seconds": 3.51},
+    {"file": "drum_rub_02.ogg", "seconds": 5.11}
+   ],
+   "from": [
+    "stargate-sample-pack/sgossner/VCSO-2-CE/Percussion/bassdrum_rub1_v1.wav",
+    "stargate-sample-pack/sgossner/VCSO-2-CE/Percussion/bassdrum_rub2_v1.wav"
+   ]
+  },
+  "drum_deep": {
+   "group": "music",
+   "about": "big low drum",
+   "loop": false,
+   "author": "Karoryfer Samples",
+   "files": [
+    {"file": "drum_deep_01.ogg", "seconds": 1.64},
+    {"file": "drum_deep_02.ogg", "seconds": 4.17}
+   ],
+   "from": [
+    "stargate-sample-pack/karoryfer/percussion/medieval_drum_20.wav",
+    "stargate-sample-pack/karoryfer/percussion/medieval_drum_24.wav"
+   ]
+  }
+ }
+}

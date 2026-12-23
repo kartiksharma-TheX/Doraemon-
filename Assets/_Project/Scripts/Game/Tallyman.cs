@@ -13,6 +13,8 @@ namespace Nightpost.Game
         public readonly TallymanBrain Brain = new TallymanBrain();
         public bool Hunting => Brain.State == TallyState.Pursuing || Brain.State == TallyState.Claiming;
 
+        public bool Present => figure != null && figure.activeSelf;
+
         GameRoot game;
         NavMeshAgent agent;
         AudioSource voice;
@@ -34,9 +36,8 @@ namespace Nightpost.Game
             Part(PrimitiveType.Cube, new Vector3(-0.42f, 0.95f, 0.1f), new Vector3(0.09f, 1.3f, 0.09f), "Coat"); // arms reach his knees
             Part(PrimitiveType.Cube, new Vector3(0.42f, 0.95f, 0.1f), new Vector3(0.09f, 1.3f, 0.09f), "Coat");
 
-            voice = gameObject.AddComponent<AudioSource>();
-            voice.spatialBlend = 1; voice.minDistance = 4; voice.maxDistance = 60;
-            Brain.Warned += () => voice.PlayOneShot(Sfx.Chalk);
+            voice = Sfx.Speaker(gameObject, 5, 70);
+            Brain.Warned += () => voice.PlayOneShot(Sfx.Clip("chalk_warn"));
             figure.SetActive(false);
         }
 
@@ -86,7 +87,7 @@ namespace Nightpost.Game
                 if (present && (!clear || Vector3.Dot(player.View.transform.forward, -toPlayer) < 0.5f)) figure.SetActive(false);
                 return;
             }
-            if (state == TallyState.Claiming) { if (!claimed) { claimed = true; game.Claimed(); } return; }
+            if (state == TallyState.Claiming) { if (!claimed) { claimed = true; Sfx.Play("sting_claim"); game.Claimed(); } return; }
             if (!present || distance > 85 || agent == null || !agent.isOnNavMesh) { TryAppear(player); return; }
 
             agent.isStopped = false;

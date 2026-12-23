@@ -1,0 +1,39 @@
+{
+ "_about": "Open audio models that ai_audio.py can run on the person's computer. Checked 2026-12-22 against each project's README, model card and licence page; none was run by ForjIA with its weights yet (debt D52).",
+ "stable-audio-sfx": {
+  "part": "sfx", "label": "Stable Audio 3 Small SFX", "how": "repository", "repository": "https://github.com/Stability-AI/stable-audio-3.git", "model": "small-sfx",
+  "min_ram_gb": 8, "min_vram_gb": 0, "max_seconds": 120,
+  "licence": "Stability AI Community License", "licence_url": "https://stability.ai/license",
+  "terms": "Free under USD 1M of yearly revenue; above it an Enterprise License. Commercial use asks for a registration with Stability AI. You own the outputs.",
+  "training": "AudioSparx (licensed) and Freesound (CC0, CC BY, CC Sampling+), per its model card",
+  "account": "A free Hugging Face account that accepted the model's terms, with its token in HF_TOKEN"
+ },
+ "stable-audio-music": {
+  "part": "music", "label": "Stable Audio 3 Small Music", "how": "repository", "repository": "https://github.com/Stability-AI/stable-audio-3.git", "model": "small-music",
+  "min_ram_gb": 8, "min_vram_gb": 0, "max_seconds": 120,
+  "licence": "Stability AI Community License", "licence_url": "https://stability.ai/license",
+  "terms": "Free under USD 1M of yearly revenue; above it an Enterprise License. Commercial use asks for a registration with Stability AI. You own the outputs.",
+  "training": "AudioSparx (licensed) and Freesound (CC0, CC BY, CC Sampling+), per its prompt guide",
+  "account": "A free Hugging Face account that accepted the model's terms, with its token in HF_TOKEN"
+ },
+ "ace-step": {
+  "part": "music", "label": "ACE-Step 1.5", "how": "repository", "repository": "https://github.com/ACE-Step/ACE-Step-1.5.git", "model": "acestep-v15-turbo",
+  "min_ram_gb": 16, "min_vram_gb": 6, "max_seconds": 600,
+  "licence": "MIT (code and weights)", "licence_url": "https://github.com/ACE-Step/ACE-Step-1.5/blob/main/LICENSE",
+  "terms": "Commercial use allowed. Its README asks to check that results are original and to say that AI was used; the authors take no responsibility for copyright claims.",
+  "training": "Its model card says licensed, royalty-free, public-domain and synthetic music; the sources are not named, and an independent review found no list",
+  "account": null
+ },
+ "kokoro": {
+  "part": "voice", "label": "Kokoro-82M", "how": "packages", "packages": ["kokoro>=0.9.4", "soundfile"], "model": "hexgrad/Kokoro-82M",
+  "min_ram_gb": 4, "min_vram_gb": 0, "python": "3.12",
+  "licence": "Apache-2.0 (code and weights)", "licence_url": "https://huggingface.co/hexgrad/Kokoro-82M",
+  "terms": "Commercial use allowed. Preset voices; needs the espeak-ng tool.", "training": "See its model card", "account": null
+ },
+ "qwen3-tts": {
+  "part": "voice", "label": "Qwen3-TTS 1.7B", "how": "packages", "packages": ["qwen-tts>=0.1.1", "soundfile"], "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign and -Base",
+  "min_ram_gb": 16, "min_vram_gb": 8, "python": "3.12",
+  "licence": "Apache-2.0 (code and weights)", "licence_url": "https://github.com/QwenLM/Qwen3-TTS",
+  "terms": "Commercial use allowed. Makes a new voice from a description; Spanish and nine more languages. The memory need is not published: 8 GB is an estimate.", "training": "Not listed in the README", "account": null
+ }
+}

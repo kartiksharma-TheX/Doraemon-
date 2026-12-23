@@ -1,0 +1,21 @@
+{"name": "Hacker",
+ "about": "A cyberpunk street hacker: dyed hair, field jacket, chrome arm, glowing visor.",
+ "height": 1.72,
+ "male": 0,
+ "age": 25,
+ "muscle": 0.55,
+ "weight": 0.4,
+ "origin": {"asian": 0.7, "african": 0.3},
+ "skin": "young_asian_female",
+ "eyes": "ice",
+ "hair": "toigo_blunt_bob_with_bangs",
+ "hair_colour": "neon",
+ "outfit": "male_casualsuit05",
+ "outfit_colour": "cloth",
+ "shoes": "shoes03",
+ "palette": {"cloth": "#3d3b46", "neon": "#e0218a", "chrome": "#9aa3ad", "cyan": "#19e3ff", "dark": "#15161a"},
+ "covers": [
+  {"area": "gloves", "colour": "chrome", "surface": "metal", "out": 0.004}],
+ "gear": [
+  {"note": "visor", "shape": "tube", "colour": "cyan", "glow": true, "anchor": "head", "sides": 10, "at": [0, 0.047, 0.012], "path": [[-0.077, 0.012, -0.02, 0.005], [-0.068, 0.004, 0.05, 0.009], [-0.035, 0, 0.088, 0.011], [0, 0, 0.1, 0.011], [0.035, 0, 0.088, 0.011], [0.068, 0.004, 0.05, 0.009], [0.077, 0.012, -0.02, 0.005]]},
+  {"note": "pistol", "shape": "use", "model": "blaster", "hold": "R", "scale": 0.55, "rot": [-90, 0, 0]}]}

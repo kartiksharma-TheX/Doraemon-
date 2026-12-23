@@ -1,0 +1,58 @@
+{
+  "_comment": "Exporter settings per engine and asset kind, read by scripts/export_with_preset.py. Keys are Blender exporter operator arguments (bpy.ops.export_scene.gltf / .fbx), checked against the bpy 5.0.1 module. Static presets match `forjia export`; rigged presets add deform-only bones and every action as a clip.",
+  "godot-static": {
+    "exporter": "gltf", "extension": ".glb",
+    "args": {"export_format": "GLB", "export_apply": true, "export_yup": true,
+             "export_animations": false, "export_tangents": true}
+  },
+  "godot-rigged": {
+    "exporter": "gltf", "extension": ".glb",
+    "args": {"export_format": "GLB", "export_apply": true, "export_yup": true,
+             "export_animations": true, "export_animation_mode": "ACTIONS",
+             "export_def_bones": true, "export_force_sampling": true, "export_tangents": true}
+  },
+  "o3de-static": {
+    "exporter": "gltf", "extension": ".glb",
+    "args": {"export_format": "GLB", "export_apply": true, "export_yup": true,
+             "export_animations": false, "export_tangents": true}
+  },
+  "gltf-web": {
+    "exporter": "gltf", "extension": ".glb",
+    "args": {"export_format": "GLB", "export_apply": true, "export_yup": true,
+             "export_animations": true, "export_draco_mesh_compression_enable": true}
+  },
+  "unity-static": {
+    "exporter": "fbx", "extension": ".fbx",
+    "args": {"object_types": ["MESH", "EMPTY"], "use_mesh_modifiers": true,
+             "mesh_smooth_type": "FACE", "apply_unit_scale": true,
+             "apply_scale_options": "FBX_SCALE_ALL", "bake_space_transform": true,
+             "axis_forward": "-Z", "axis_up": "Y", "add_leaf_bones": false,
+             "bake_anim": false, "path_mode": "AUTO"}
+  },
+  "unity-rigged": {
+    "exporter": "fbx", "extension": ".fbx",
+    "args": {"object_types": ["MESH", "ARMATURE", "EMPTY"], "use_mesh_modifiers": true,
+             "mesh_smooth_type": "FACE", "apply_unit_scale": true,
+             "apply_scale_options": "FBX_SCALE_ALL", "bake_space_transform": false,
+             "axis_forward": "-Z", "axis_up": "Y", "add_leaf_bones": false,
+             "use_armature_deform_only": true, "bake_anim": true,
+             "bake_anim_use_all_actions": true, "bake_anim_use_nla_strips": false,
+             "bake_anim_simplify_factor": 0.0, "path_mode": "AUTO"}
+  },
+  "unreal-static": {
+    "exporter": "fbx", "extension": ".fbx",
+    "args": {"object_types": ["MESH", "EMPTY"], "use_mesh_modifiers": true,
+             "mesh_smooth_type": "FACE", "use_tspace": true, "apply_unit_scale": true,
+             "apply_scale_options": "FBX_SCALE_NONE", "axis_forward": "-Z", "axis_up": "Y",
+             "add_leaf_bones": false, "bake_anim": false, "path_mode": "AUTO"}
+  },
+  "unreal-rigged": {
+    "exporter": "fbx", "extension": ".fbx",
+    "args": {"object_types": ["MESH", "ARMATURE", "EMPTY"], "use_mesh_modifiers": true,
+             "mesh_smooth_type": "FACE", "use_tspace": true, "apply_unit_scale": true,
+             "apply_scale_options": "FBX_SCALE_NONE", "axis_forward": "-Z", "axis_up": "Y",
+             "add_leaf_bones": false, "use_armature_deform_only": true, "bake_anim": true,
+             "bake_anim_use_all_actions": true, "bake_anim_use_nla_strips": false,
+             "bake_anim_simplify_factor": 0.0, "path_mode": "AUTO"}
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "start": "intro",
+  "nodes": [
+    {"id": "intro"},
+    {"id": "choice_a", "sets": ["chose_a"]},
+    {"id": "choice_b"},
+    {"id": "bottleneck"},
+    {"id": "climax"},
+    {"id": "ending_a", "ending": true, "requires": ["chose_a"]},
+    {"id": "ending_b", "ending": true, "requires": ["!chose_a"]}
+  ],
+  "edges": [
+    ["intro", "choice_a"],
+    ["intro", "choice_b"],
+    ["choice_a", "bottleneck"],
+    ["choice_b", "bottleneck"],
+    ["bottleneck", "climax"],
+    ["climax", "ending_a"],
+    ["climax", "ending_b"]
+  ]
+}

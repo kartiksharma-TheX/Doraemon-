@@ -15,6 +15,7 @@ namespace Nightpost.Game
         public float Noise { get; private set; }
         public bool Hidden { get; private set; }
         public float Yaw => yaw;
+        public bool Winded => winded;
 
         CharacterController body;
         AudioSource feet;
@@ -57,6 +58,9 @@ namespace Nightpost.Game
             body.enabled = true;
             yaw = newYaw; pitch = 0; fall = 0; lastDry = at;
         }
+
+        /// <summary>For the launch check: turn the head to look up or down.</summary>
+        public void Tilt(float down) => pitch = down;
 
         public void Extinguish() => SetLamp(false);
 
@@ -105,8 +109,8 @@ namespace Nightpost.Game
                 if (stride > (running ? 1.9f : 1.3f))
                 {
                     stride = 0;
-                    feet.pitch = Random.Range(0.85f, 1.1f);
-                    feet.PlayOneShot(Sfx.Step, Crouched ? 0.12f : running ? 0.6f : 0.32f);
+                    feet.pitch = Random.Range(0.92f, 1.07f);
+                    feet.PlayOneShot(Sfx.Step(game.World.GroundUnder(transform.position)), Crouched ? 0.18f : running ? 0.8f : 0.5f);
                 }
             }
             bob = Mathf.MoveTowards(bob, moving ? 1 : 0, 4 * dt);

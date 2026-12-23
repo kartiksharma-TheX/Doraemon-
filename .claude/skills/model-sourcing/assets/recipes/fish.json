@@ -1,0 +1,13 @@
+{"name": "Fish", "about": "Swimming body: seg0 at the head, the wave grows towards the tail; clips idle, swim, attack, hit, death.", "height": 0.5, "rig": "swimmer",
+ "palette": {"main": "#2f8fa8", "accent": "#f08a3c", "light": "#f1ead2"},
+ "materials": {"main": "scales", "accent": "leather", "light": "scales", "dark": "plain"},
+ "joints": {"seg0": [0, 0.25, 0.2], "seg1": {"at": [0, 0.25, 0], "parent": "seg0"}, "seg2": {"at": [0, 0.25, -0.2], "parent": "seg1"}, "seg3": {"at": [0, 0.25, -0.38], "parent": "seg2"}},
+ "parts": [
+  {"note": "body", "shape": "tube", "colour": "main", "sides": 8, "shading": "smooth", "joints": ["seg0", "seg0", "seg0", "seg1", "seg2", "seg3"],
+   "path": [[0, 0.24, 0.5, 0.04, 0.045], [0, 0.25, 0.4, 0.085, 0.11], [0, 0.26, 0.2, 0.115, 0.17], [0, 0.26, -0.02, 0.1, 0.155], [0, 0.25, -0.24, 0.055, 0.085], [0, 0.25, -0.42, 0.022, 0.045]],
+   "paint": [{"below": 0.19, "colour": "light"}, {"axis": "z", "above": 0.02, "below": 0.12, "colour": "accent"}]},
+  {"note": "tail fin", "shape": "extrude", "colour": "accent", "joint": "seg3", "depth": 0.02, "bevel": 0.008, "rot": [0, -90, 0], "points": [[-0.4, 0.29], [-0.4, 0.21], [-0.55, 0.12], [-0.66, 0.06], [-0.58, 0.25], [-0.66, 0.44], [-0.55, 0.38]]},
+  {"note": "back fin", "shape": "extrude", "colour": "accent", "joint": "seg1", "depth": 0.02, "bevel": 0.008, "rot": [0, -90, 0], "points": [[0.2, 0.4], [0.05, 0.54], [-0.12, 0.5], [-0.1, 0.44], [-0.2, 0.42], [-0.16, 0.33]]},
+  {"note": "side fins", "shape": "extrude", "colour": "accent-", "joint": "seg0", "depth": 0.018, "rot": [60, 0, 20], "at": [0.09, 0.2, 0.18], "mirror": true, "points": [[0, 0.05], [0.14, -0.06], [0.16, -0.15], [0.08, -0.12], [0, -0.05]]},
+  {"note": "eyes", "shape": "blob", "colour": "light", "joint": "seg0", "radii": [0.02, 0.036, 0.036], "at": [0.088, 0.29, 0.36], "mirror": true},
+  {"note": "pupils", "shape": "blob", "colour": "dark", "joint": "seg0", "radii": [0.014, 0.02, 0.02], "at": [0.102, 0.29, 0.367], "mirror": true}]}
