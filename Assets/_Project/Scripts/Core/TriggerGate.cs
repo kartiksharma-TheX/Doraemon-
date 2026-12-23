@@ -109,6 +109,7 @@ namespace Nightpost.Core
     public sealed class StoryEvent
     {
         public string Id, Title, Objective, NotYetHint;
+        public string Card = ""; // main events only
         public EventKind Kind = EventKind.Main;
         public string District;
         public float X, Z;

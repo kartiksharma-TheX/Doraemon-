@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30bda3ce5e05164c69e685e928468184, type: 3}
+  m_Name: Names
+  m_EditorClassIdentifier: 
+  names:
+  - key: title
+    text: "Nightpost"
+  - key: town
+    text: "Hollowmere"
+  - key: tallyman
+    text: "Tallyman"
+  - key: odile
+    text: "Odile"
+  - key: corin
+    text: "Corin"
+  - key: wenna
+    text: "Wenna"
+  - key: tobit
+    text: "Tobit"
+  - key: sister_hale
+    text: "Sister Hale"
+  - key: bas
+    text: "Bas"
+  lines:
+  - key: tagline
+    text: "The last delivery to {town}"
+  - key: waking
+    text: "{town} is waking"
+  - key: loading_tip
+    text: "He counts what he can see. Crouch by a low wall with your lamp out."
+  - key: first_objective
+    text: "Look around the funicular halt"
+  - key: not_yet_main
+    text: "Nothing here will answer to you yet."
+  - key: not_yet_side
+    text: "Someone should be here. Not yet."
+  - key: arriving
+    text: "The last car is coming down"
+  - key: travelling
+    text: "Putting you through"
+  - key: use_call_box
+    text: "Ring the Exchange"
+  - key: map_help
+    text: "At a call box, choose a place you have already found and the Exchange will put you through. The next delivery is in orange."
+  - key: travel_line_dead
+    text: "The line is dead. Answer the telephone in {D02} first."
+  - key: travel_unknown
+    text: "You have not found the call box there yet."
+  - key: travel_hunted
+    text: "Not while he is after you."
+  - key: travel_no_box
+    text: "You need to be standing at a call box."
+  - key: travel_wait
+    text: "The Exchange is still clearing the line."
+  - key: caught
+    text: "Counted. Begin again from the last lamp."
+  - key: woken
+    text: "One stroke of chalk. You wake at the call box."
+  - key: river
+    text: "The river lets you go. This time."
+  - key: choice_deliver
+    text: "Read the names aloud"
+  - key: choice_burn
+    text: "Burn the ledger"
+  - key: howto_1
+    text: "You carry the night post. Four letters, one town, and until 03:30 to deliver them."
+  - key: howto_2
+    text: "Street lamps steady your nerve and mend you. Your own lamp helps you see, and helps him see you."
+  - key: howto_3
+    text: "When you hear chalk on slate, he has noticed something. You have a moment before he moves."
+  - key: howto_4
+    text: "To hide, put out your lamp and crouch beside a low wall. He gives up after a few seconds without sight of you."
+  - key: howto_5
+    text: "Watching him drives him off, but it wears your nerve down."
+  - key: howto_6
+    text: "Call boxes connect you to any other call box you have found."
+  - key: howto_7
+    text: "People will ask small favours. Some are promises, and promises count at the end."
+  - key: ending_delivered_title
+    text: "Delivered"
+  - key: ending_miscounted_title
+    text: "Miscounted"
+  - key: ending_counted_title
+    text: "Counted"
+  - key: ending_delivered
+    text: "You read every name, and after each one somebody answers. You say your own last. He makes the final stroke, looks at it for a long time, and takes off his hat. In the morning the reservoir is flat and bright, and four letters come back to your office, signed for."
+  - key: ending_miscounted
+    text: "The ledger burns quickly. He watches the pages go, and then looks at his empty hands. You get out. Some nights since, on quiet streets, you have heard chalk, and it always begins again from one."
+  - key: ending_counted
+    text: "The water comes back at half past three, exactly on time. He counts you in with the rest. In the spring, a new carrier steps off the last car with a letter in her satchel. It is addressed to you."

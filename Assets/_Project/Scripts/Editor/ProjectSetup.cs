@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using Nightpost.Core;
 using Nightpost.Game;
 using UnityEditor;
@@ -28,6 +29,7 @@ namespace Nightpost.EditorTools
         [InitializeOnLoadMethod]
         static void FirstOpen()
         {
+            GameData.Source = Tables.Read; // for the edit mode tests and the setup below
             if (!Application.isBatchMode && !File.Exists(BootScene)) EditorApplication.delayCall += Run;
         }
 
@@ -53,8 +55,7 @@ namespace Nightpost.EditorTools
             FillMaterials(android);
             KeepFogShaders();
             PlayerSettings.colorSpace = ColorSpace.Linear;
-            PlayerSettings.companyName = "Nightpost";
-            PlayerSettings.productName = "Nightpost";
+            PlayerSettings.companyName = PlayerSettings.productName = GameData.Name("title");
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, "com.nightpost.game");
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.nightpost.game");
             UseInputSystem();
@@ -121,11 +122,10 @@ namespace Nightpost.EditorTools
         // There is no public API for "Active Input Handling", so set it on the asset. 1 = Input System only.
         static void UseInputSystem()
         {
-            var all = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
-            if (all.Length == 0) return;
-            var settings = new SerializedObject(all[0]);
-            var handler = settings.FindProperty("activeInputHandler");
-            if (handler == null || handler.intValue == 1) return;
+            // Not loaded by path: on a first run the file may not have been written yet, and touch would silently not work.
+            var settings = new SerializedObject(Unsupported.GetSerializedAssetInterfaceSingleton("PlayerSettings"));
+            var handler = settings.FindProperty("activeInputHandler") ?? throw new InvalidOperationException("Unity has no activeInputHandler setting. Set Active Input Handling to Input System by hand.");
+            if (handler.intValue == 1) return;
             handler.intValue = 1;
             settings.ApplyModifiedProperties();
             Debug.LogWarning("The Input System was switched on. Restart Unity once before pressing Play.");
@@ -222,7 +222,11 @@ namespace Nightpost.EditorTools
         // ---- builds ----
 
         [MenuItem("Nightpost/Build PC (HDRP)")]
-        public static void BuildWindows() => Build(NamedBuildTarget.Standalone, BuildTargetGroup.Standalone, BuildTarget.StandaloneWindows64, "Builds/Windows/Nightpost.exe");
+        public static void BuildWindows()
+        {
+            PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x); // IL2CPP for Windows can only be built on Windows
+            Build(NamedBuildTarget.Standalone, BuildTargetGroup.Standalone, BuildTarget.StandaloneWindows64, "Builds/Windows/Nightpost.exe");
+        }
 
         [MenuItem("Nightpost/Build Android (URP)")]
         public static void BuildAndroid()
@@ -230,6 +234,7 @@ namespace Nightpost.EditorTools
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
+            PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevel36;
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
             PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.Vulkan, GraphicsDeviceType.OpenGLES3 });
             PlayerSettings.openGLRequireES31 = true;
@@ -245,11 +250,30 @@ namespace Nightpost.EditorTools
             if (EditorUserBuildSettings.activeBuildTarget != target && !EditorUserBuildSettings.SwitchActiveBuildTarget(named, target))
                 throw new BuildFailedException("Unity could not switch to " + target + ". Add its build support module in Unity Hub.");
             SetUp(target);
+            SetVersion();
+            string folder = Path.GetDirectoryName(output);
+            if (Directory.Exists(folder)) Directory.Delete(folder, true);
+            Directory.CreateDirectory(folder);
             var summary = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { BootScene }, target = target, targetGroup = group, locationPathName = output }).summary;
             if (summary.result != BuildResult.Succeeded) throw new BuildFailedException("Build failed: " + summary.totalErrors + " errors.");
-            string line = string.Format("{0:yyyy-MM-dd HH:mm}  {1}  {2:0.0} MB  built in {3:0} s", DateTime.Now, target, summary.totalSize / 1048576.0, summary.totalTime.TotalSeconds);
+            string line = string.Format("{0:yyyy-MM-dd HH:mm}  {1}  {2}  {3:0.0} MB  built in {4:0} s",
+                DateTime.UtcNow, target, GraphicsSettings.defaultRenderPipeline.GetType().Name, SizeOnDisk(folder) / 1048576.0, summary.totalTime.TotalSeconds);
             File.AppendAllText("Builds/sizes.txt", line + "\n");
             Debug.Log("Built " + output + ". " + line);
+        }
+
+        // Everything that ships. Unity marks its debug folders DoNotShip.
+        static long SizeOnDisk(string folder)
+            => new DirectoryInfo(folder).GetFiles("*", SearchOption.AllDirectories).Where(f => !f.FullName.Contains("DoNotShip")).Sum(f => f.Length);
+
+        // The cloud build passes its run number, so a phone always sees a newer version.
+        static void SetVersion()
+        {
+            var args = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(args, "-androidVersionCode");
+            if (i < 0 || i + 1 >= args.Length || !int.TryParse(args[i + 1], out int number) || number <= 0) return;
+            PlayerSettings.Android.bundleVersionCode = number;
+            PlayerSettings.bundleVersion = "0.2." + number;
         }
     }
 }

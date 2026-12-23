@@ -23,6 +23,15 @@ Forward+ is used on Android because plain Forward allows eight lights on one obj
 
 Android tiers: Low has render scale 0.7, 25 m shadows and FXAA. Medium has 0.85, 40 m and 2x MSAA. High has 1.0, 60 m and 4x MSAA. Phones with 4 GB start on Medium. Only one street lamp casts shadows on a phone, because each one costs six shadow passes.
 
+## Data tables
+Names, districts and events are ScriptableObjects in `Resources/Data`. `GameData` in Core holds the rows and fills in names, and `TownPlan` and `StoryCatalogue` read from it, so the rules did not change. Ids such as `M04`, `D01` and `odile` are keys used by code and saves, and must stay the same.
+
+## Cloud builds
+- GitHub Actions with `game-ci/unity-builder@v4`. The APK is IL2CPP ARM64. The PC build uses Mono, because Unity can only make IL2CPP builds for Windows on Windows.
+- The two builds run one after the other, because there is one Unity seat. If Unity refuses the licence, the second build is skipped so the account is not locked out.
+- Each APK is signed with a new debug key, so an older one has to be uninstalled first. A fixed key is needed before release.
+- A third job starts the APK on an emulator. It does not affect the two builds. Unity does not support emulators, so a crash there needs checking on a phone, but a pass is a real launch.
+
 ## World
 - The world is built from code at runtime. The scene list in the brief (one scene per area) becomes six streamed chunks. They can move to Addressables when real art replaces the greybox.
 - The NavMesh covers 180 m around the player and rebuilds as they move. One bake for the whole map would be too heavy for phones.

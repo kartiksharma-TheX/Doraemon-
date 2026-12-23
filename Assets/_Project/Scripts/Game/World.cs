@@ -173,7 +173,7 @@ namespace Nightpost.Game
                     Decor(parent, at + new Vector3(-b.SizeX * 0.24f, 1.05f, b.SizeZ / 2), new Vector3(1.1f, 2.1f, 0.12f), "Timber");
                     break;
                 case BlockKind.Landmark:
-                    if (b.Name == "Old Mother Tree") { Tree(b, at, parent, 1.3f); break; }
+                    if (b.IsTree) { Tree(b, at, parent, 1.3f); break; }
                     Box(b.Name, parent, at + up * (b.Height / 2 - 0.5f), new Vector3(b.SizeX, b.Height + 1, b.SizeZ), "Brick");
                     if (b.Height > 5 && b.SizeX > 9)
                         for (float x = -b.SizeX / 2 + 3; x < b.SizeX / 2 - 2; x += 6)

@@ -126,7 +126,7 @@ namespace Nightpost.Game
             bool wet = TownPlan.InWater(p.x, p.z) && p.y < World.WaterSurface(p.z) - 0.4f;
             if (!wet && p.y > -20) { if (body.isGrounded && !TownPlan.InWater(p.x, p.z)) lastDry = p; return; }
             game.Story.Vitals.Unnerve(15);
-            game.Ui.Toast("The river lets you go. This time.");
+            game.Ui.Toast(GameData.Line("river"));
             Place(lastDry, yaw);
         }
 

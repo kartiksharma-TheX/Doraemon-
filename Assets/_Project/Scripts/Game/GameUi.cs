@@ -135,15 +135,15 @@ namespace Nightpost.Game
             var c = Blank(true);
             c.style.justifyContent = Justify.Center;
             Text(c, text, 44);
-            var tip = Text(c, "He counts what he can see. Crouch by a low wall with your lamp out.", 24); tip.style.color = Faint;
+            var tip = Text(c, GameData.Line("loading_tip"), 24); tip.style.color = Faint;
         }
 
         void Title()
         {
             var c = Blank(true);
             c.style.justifyContent = Justify.Center;
-            Text(c, "NIGHTPOST", 104).style.letterSpacing = 14;
-            Text(c, "The last delivery to Hollowmere", 30).style.color = Faint;
+            Text(c, GameData.Name("title").ToUpperInvariant(), 104).style.letterSpacing = 14;
+            Text(c, GameData.Line("tagline"), 30).style.color = Faint;
             Gap(c, 40);
             var auto = game.Saves.Read(SaveStore.AutoSlot, out _);
             if (auto != null) Button(c, "Continue", () => game.Load(SaveStore.AutoSlot));
@@ -173,16 +173,7 @@ namespace Nightpost.Game
         {
             var c = Blank(true, true);
             Text(c, "How to play", 50);
-            foreach (var line in new[]
-            {
-                "You carry the night post. Four letters, one town, and until 03:30 to deliver them.",
-                "Street lamps steady your nerve and mend you. Your own lamp helps you see, and helps him see you.",
-                "When you hear chalk on slate, he has noticed something. You have a moment before he moves.",
-                "To hide, put out your lamp and crouch beside a low wall. He gives up after a few seconds without sight of you.",
-                "Watching him drives him off, but it wears your nerve down.",
-                "Call boxes connect you to any other call box you have found.",
-                "People will ask small favours. Some are promises, and promises count at the end."
-            }) { var t = Text(c, line, 27); t.style.marginTop = 16; t.style.maxWidth = 1100; }
+            for (int i = 1; i <= 7; i++) { var t = Text(c, GameData.Line("howto_" + i), 27); t.style.marginTop = 16; t.style.maxWidth = 1100; }
             Gap(c, 26);
             Button(c, "Back", back);
         }
@@ -340,10 +331,10 @@ namespace Nightpost.Game
             var side = new VisualElement();
             side.style.position = Position.Absolute; side.style.left = 1100; side.style.top = 60; side.style.right = 60;
             screen.Add(side);
-            Text(side, "Hollowmere", 50);
+            Text(side, GameData.Name("town"), 50);
             Text(side, game.Objective(), 28).style.whiteSpace = WhiteSpace.Normal;
             Gap(side, 18);
-            Text(side, "At a call box, choose a place you have already found and the Exchange will put you through. The next delivery is in orange.", 24).style.color = Faint;
+            Text(side, GameData.Line("map_help"), 24).style.color = Faint;
             Gap(side, 26);
             Button(side, "Close", () => game.SetMode(GameMode.Playing));
         }
@@ -372,12 +363,12 @@ namespace Nightpost.Game
                 });
                 return;
             }
-            Body(c, StoryText.Of(e.Id));
+            Body(c, e.Card);
             Gap(c, 20);
             if (e.Id == "M13")
             {
-                Button(c, "Read the names aloud", () => game.End(false, false));
-                Button(c, "Burn the ledger", () => game.End(true, false));
+                Button(c, GameData.Line("choice_deliver"), () => game.End(false, false));
+                Button(c, GameData.Line("choice_burn"), () => game.End(true, false));
             }
             else
             {
@@ -391,8 +382,9 @@ namespace Nightpost.Game
         {
             var c = Blank(true);
             c.style.justifyContent = Justify.Center;
-            Text(c, end.ToString(), 70);
-            Body(c, StoryText.Of(end));
+            string key = "ending_" + end.ToString().ToLowerInvariant();
+            Text(c, GameData.Line(key + "_title"), 70);
+            Body(c, GameData.Line(key));
             Gap(c, 26);
             Button(c, "Title", () => game.SetMode(GameMode.Title));
         }

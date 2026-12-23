@@ -6,8 +6,10 @@ namespace Nightpost.Core
     public sealed class District
     {
         public string Id, Name, Chunk;
-        public float X, Z, SizeX, SizeZ, Ground;
+        public float X, Z, SizeX, SizeZ, Ground, StopX, StopZ;
         public int Part;
+        public bool Orchard;
+        internal LandmarkRow[] Landmarks;
 
         public bool Contains(float x, float z) => Math.Abs(x - X) <= SizeX / 2 && Math.Abs(z - Z) <= SizeZ / 2;
         public float DistanceTo(float x, float z)
@@ -28,10 +30,11 @@ namespace Nightpost.Core
         public string Name;
         public BlockKind Kind;
         public float X, Z, SizeX, SizeZ, Height;
+        public bool IsTree; // a landmark that is grown, not built
     }
 
     /// <summary>
-    /// Hollowmere: 1400 x 1400 m, centred on the origin, +Z north. One hub and twelve districts.
+    /// The town: 1400 x 1400 m, centred on the origin, +Z north. One hub and twelve districts, read from the town table.
     /// The terrain, the greybox and the offline checks are all built from this one plan.
     /// </summary>
     public static class TownPlan
@@ -39,40 +42,29 @@ namespace Nightpost.Core
         public const float Size = 1400, Half = Size / 2, MaxHeight = 140;
         public const float RoadHalfWidth = 4.5f, RiverHalfWidth = 7, RiverBank = 26, RiverHeadZ = 555;
 
-        public static readonly District[] Districts =
-        {
-            D("D00", "Posting Square",    0,  -20, 150, 150, 12, 1, "Centre"),
-            D("D01", "Funicular Halt", -520, -380, 140, 120, 58, 1, "West"),
-            D("D02", "Weir Row",       -230, -210, 200, 130, 20, 1, "West"),
-            D("D03", "Cherry Terraces",-330,  150, 240, 210, 26, 1, "Terraces"),
-            D("D04", "Millrace",        170,  170, 160, 110, 13, 1, "Centre"),
-            D("D05", "Glass Market",    340,   10, 180, 150, 16, 1, "East"),
-            D("D06", "Ropeworks",       420, -230, 260, 100, 20, 2, "East"),
-            D("D07", "Bathhouse Lane",  270, -430, 170, 140, 11, 2, "South"),
-            D("D08", "Ferry Reeds",     -90, -560, 190, 130,  6, 1, "South"),
-            D("D09", "Listening Chapel",-110, 410, 150, 150, 26, 2, "North"),
-            D("D10", "Exchange Hill",  -440,  450, 150, 130, 64, 2, "North"),
-            D("D11", "Quarry Steps",    470,  360, 210, 190, 58, 2, "North"),
-            D("D12", "Dam Gate",        140,  610, 220,  80, 46, 2, "North"),
-        };
+        static District[] districts;
+        static Road[] roads;
 
-        static District D(string id, string name, float x, float z, float sx, float sz, float g, int part, string chunk)
-            => new District { Id = id, Name = name, X = x, Z = z, SizeX = sx, SizeZ = sz, Ground = g, Part = part, Chunk = chunk };
+        public static District[] Districts { get { if (districts == null) GameData.Ready(); return districts; } }
+        public static Road[] Roads { get { if (roads == null) GameData.Ready(); return roads; } }
 
-        public static District Get(string id)
+        internal static void Read(GameData data)
         {
-            foreach (var d in Districts) if (d.Id == id) return d;
-            throw new ArgumentException("Unknown district " + id);
+            districts = Array.ConvertAll(data.Districts, r => new District
+            {
+                Id = r.id, Name = r.name, Chunk = r.chunk, Part = r.part, X = r.x, Z = r.z, SizeX = r.sizeX, SizeZ = r.sizeZ,
+                Ground = r.ground, StopX = r.stopX, StopZ = r.stopZ, Orchard = r.orchard, Landmarks = r.landmarks
+            });
+            roads = Array.ConvertAll(data.Roads, r => new Road { A = Find(r.from), B = Find(r.to) });
         }
 
-        public static readonly Road[] Roads =
-        {
-            R("D01", "D02"), R("D02", "D00"), R("D00", "D03"), R("D00", "D04"), R("D04", "D05"), R("D00", "D05"),
-            R("D05", "D06"), R("D06", "D07"), R("D07", "D08"), R("D08", "D02"), R("D03", "D10"), R("D10", "D09"),
-            R("D09", "D12"), R("D12", "D11"), R("D11", "D05"), R("D03", "D09"), R("D04", "D09"),
-        };
+        public static District Get(string id) { GameData.Ready(); return Find(id); }
 
-        static Road R(string a, string b) => new Road { A = Get(a), B = Get(b) };
+        internal static District Find(string id)
+        {
+            foreach (var d in districts) if (d.Id == id) return d;
+            throw new ArgumentException("Unknown district " + id);
+        }
 
         public static float RiverX(float z) => 120 + 70 * (float)Math.Sin(z / 210);
         public static float WaterLevel(float z) => 1 + 12 * (z + Half) / Size;
@@ -137,9 +129,8 @@ namespace Nightpost.Core
         /// <summary>Where a district's call box stands and where travellers arrive. Always dry and on a road.</summary>
         public static void Stop(District d, out float x, out float z)
         {
-            // The Millrace centre is mid-river, so its stop is by the millhouse.
-            x = d.X + (d.Id == "D04" ? -24 : 0);
-            z = d.Z + (d.Id == "D04" ? 24 : 0);
+            x = d.X + d.StopX;
+            z = d.Z + d.StopZ;
         }
 
         /// <summary>A deck wherever a road passes over the river cut.</summary>
@@ -170,35 +161,15 @@ namespace Nightpost.Core
             return list;
         }
 
-        // name, offset x, offset z, size x, size z, height
-        static readonly Dictionary<string, object[][]> Landmarks = new Dictionary<string, object[][]>
-        {
-            ["D00"] = new[] { L("Post Office", 4, 44, 34, 20, 13), L("Sorting Clock", -20, 26, 5, 5, 19), L("Hatter's Arcade", -44, -66, 30, 16, 9), L("Fountain", 24, -36, 9, 9, 2) },
-            ["D01"] = new[] { L("Winding House", -34, 30, 24, 18, 11), L("Funicular Car", -40, -14, 7, 14, 4), L("Halt Shelter", 26, -32, 16, 7, 4) },
-            ["D02"] = new[] { L("Terrace A", -56, 40, 64, 12, 8), L("Terrace B", 12, 50, 60, 12, 8), L("Terrace C", -34, -56, 70, 12, 8), L("Wash House", 66, -44, 18, 14, 5) },
-            ["D03"] = new[] { L("Pruner's Hut", -90, 76, 12, 10, 5), L("Bandstand", 30, 62, 14, 14, 5), L("Old Mother Tree", -40, -10, 5, 5, 14) },
-            ["D04"] = new[] { L("Millhouse", -60, 22, 26, 18, 14), L("Lock-keeper's Cot", 62, -38, 12, 10, 5) },
-            ["D05"] = new[] { L("Great Glasshouse", 46, -42, 26, 66, 12), L("Weigh House", -80, 50, 18, 14, 7), L("Seed Hall", 52, 58, 40, 16, 8) },
-            ["D06"] = new[] { L("The Long Walk", 62, 34, 128, 11, 9), L("Tar Shed", -100, 34, 26, 16, 7), L("Loading Gantry", 96, -34, 10, 10, 15) },
-            ["D07"] = new[] { L("Bathhouse", 34, -36, 54, 30, 12), L("Boiler Stack", 74, -10, 7, 7, 26), L("Towel Lofts", 4, 54, 44, 14, 9) },
-            ["D08"] = new[] { L("Ferry Shed", -40, -34, 24, 16, 7), L("Net Racks", -70, 34, 30, 5, 3), L("Eel Smokery", 34, -46, 10, 10, 8) },
-            ["D09"] = new[] { L("Listening Chapel", -34, 44, 22, 36, 15), L("Tower Without a Bell", -58, -34, 9, 9, 30), L("Sexton's House", 44, 56, 14, 12, 7) },
-            ["D10"] = new[] { L("Telephone Exchange", -28, 30, 36, 22, 13), L("Wire Mast", -58, -40, 6, 6, 38) },
-            ["D11"] = new[] { L("Crane", 60, 56, 9, 9, 24), L("Powder Store", 78, -56, 14, 12, 5), L("Stone Stair", -10, 66, 24, 20, 12) },
-            ["D12"] = new[] { L("Gatehouse", -72, 22, 24, 16, 14), L("Valve Tower", 76, 22, 12, 12, 22) },
-        };
-
-        static object[] L(string n, float x, float z, float sx, float sz, float h) => new object[] { n, x, z, sx, sz, h };
-
         /// <summary>Greybox volumes for one district: landmarks first, then houses, lamps and trees.</summary>
         public static List<Block> Blocks(District d)
         {
             var list = new List<Block>();
-            foreach (var l in Landmarks[d.Id])
-                list.Add(new Block { Name = (string)l[0], Kind = BlockKind.Landmark, X = d.X + (float)l[1], Z = d.Z + (float)l[2], SizeX = (float)l[3], SizeZ = (float)l[4], Height = (float)l[5] });
+            foreach (var l in d.Landmarks)
+                list.Add(new Block { Name = l.name, Kind = BlockKind.Landmark, IsTree = l.isTree, X = d.X + l.x, Z = d.Z + l.z, SizeX = l.sizeX, SizeZ = l.sizeZ, Height = l.height });
 
             var rng = new Random(d.Id[1] * 31 + d.Id[2] * 977);
-            bool orchard = d.Id == "D03";
+            bool orchard = d.Orchard;
             float step = orchard ? 13 : 22;
             int n = 0;
             for (float x = -d.SizeX / 2 + 9; x <= d.SizeX / 2 - 9; x += step)

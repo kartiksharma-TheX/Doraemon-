@@ -14,6 +14,16 @@ The story, town, characters and look are original. Nightpost is a working title.
 4. Open `Boot.unity` and press Play.
 5. To build, use **Nightpost > Build PC (HDRP)** or **Nightpost > Build Android (URP)**. Output and sizes go to `Builds/`.
 
+## Build it without a PC
+
+Every push builds both versions on GitHub: **Actions > Build**. The APK is the `android-apk` artifact and the PC version is `pc-windows`. A tag that starts with `v` also publishes a GitHub Release.
+
+The workflow needs three repository secrets: `UNITY_LICENSE`, `UNITY_EMAIL` and `UNITY_PASSWORD`. Without them it stops at once and says "secrets missing".
+
+## Change the names or the story
+
+All of it is data, in `Assets/_Project/Resources/Data`: `Names` (title, town, people, story lines), `Town` (districts, landmarks, roads) and `Story` (events and their gates). Text refers to names as `{odile}`, `{town}` or `{D02}`, so a rename in the table reaches every line.
+
 ## Controls
 
 | Action | Keyboard | Gamepad |
@@ -27,7 +37,7 @@ Everything can be changed under Settings. On touch devices the on-screen control
 
 ## Status
 
-Milestones 0 and 1 (greybox) are written, and milestone 2 has started with the cherry trees. The rules, saves and town plan are covered by 31 automated tests. The Unity side has been type-checked but **has not yet been run in the Unity editor**.
+Milestones 0 and 1 (greybox) are written, and milestone 2 has started with the cherry trees. The rules, saves and town plan are covered by 34 automated tests. The Unity side has been type-checked but **has not yet been run in the Unity editor**.
 
 ## Layout
 
@@ -35,9 +45,11 @@ Milestones 0 and 1 (greybox) are written, and milestone 2 has started with the c
 |---|---|
 | `Assets/_Project/Scripts/Core` | Rules with no Unity code: gates, scares, saves, clock, stalker, town plan |
 | `Assets/_Project/Scripts/Game` | Player, world streaming, NavMesh, UI, touch controls |
+| `Assets/_Project/Resources/Data` | Names, districts and events, as ScriptableObject tables |
 | `Assets/_Project/Scripts/Hdrp`, `Urp` | Sky, fog, lights and post effects for PC and Android |
 | `Assets/_Project/Scripts/Editor` | Project setup and builds |
 | `Assets/_Project/Tests` | EditMode tests |
+| `Tools/launch-check.sh` | Starts an APK on a device and checks that the title screen appears |
 | `Tools/OfflineCheck` | Runs those tests without Unity and draws the map above |
 | `Docs` | Design, decisions, third-party notes |
 

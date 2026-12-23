@@ -1,0 +1,196 @@
+name: Build
+
+# One push makes one build. Changes to documents alone do not build.
+on:
+  push:
+    branches: [main, "arena/**"]
+    tags: ["v*"]
+    paths-ignore: ["**.md", "Docs/**", "Tools/OfflineCheck/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# There is one Unity seat, so builds wait for each other. A build is never cancelled half way, because it would keep the seat.
+concurrency:
+  group: unity-seat
+  cancel-in-progress: false
+
+env:
+  UNITY_VERSION: 6000.3.31f1
+
+jobs:
+  secrets:
+    name: Unity secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check that all three are set
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          missing=""
+          for name in UNITY_LICENSE UNITY_EMAIL UNITY_PASSWORD; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error title=secrets missing::Not set:$missing. Add them in Settings > Secrets and variables > Actions, then run this workflow again. Nothing was built."
+            { echo "## secrets missing"; echo; echo "Not set:$missing"; echo; echo "Nothing was built."; } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+  android:
+    name: Android (URP)
+    needs: secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    outputs:
+      unity-opened: ${{ steps.opened.outputs.yes }}
+    steps: &build-steps
+      - name: Pick the target
+        run: |
+          if [ "$GITHUB_JOB" = android ]; then
+            echo "TARGET=Android" >> "$GITHUB_ENV"
+            echo "METHOD=Nightpost.EditorTools.ProjectSetup.BuildAndroid" >> "$GITHUB_ENV"
+            echo "ARTIFACT=android-apk" >> "$GITHUB_ENV"
+            echo "FOLDER=Builds/Android" >> "$GITHUB_ENV"
+          else
+            echo "TARGET=StandaloneWindows64" >> "$GITHUB_ENV"
+            echo "METHOD=Nightpost.EditorTools.ProjectSetup.BuildWindows" >> "$GITHUB_ENV"
+            echo "ARTIFACT=pc-windows" >> "$GITHUB_ENV"
+            echo "FOLDER=Builds/Windows" >> "$GITHUB_ENV"
+          fi
+
+      - name: Make room for the Unity image
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h /
+          touch "$RUNNER_TEMP/started"
+
+      - uses: actions/checkout@v7
+        with:
+          lfs: true
+
+      - name: Restore Unity's import cache
+        uses: actions/cache/restore@v6
+        with:
+          path: Library
+          key: Library-${{ env.TARGET }}-${{ env.UNITY_VERSION }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: Library-${{ env.TARGET }}-${{ env.UNITY_VERSION }}-
+
+      # The build method picks the pipeline asset, makes the materials and the Boot scene, builds, and writes Builds/sizes.txt.
+      - name: Build
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: ${{ env.UNITY_VERSION }}
+          targetPlatform: ${{ env.TARGET }}
+          buildMethod: ${{ env.METHOD }}
+          buildName: Nightpost
+          versioning: None
+          androidVersionCode: ${{ github.run_number }}
+          androidTargetSdkVersion: AndroidApiLevel36
+
+      # If Unity never opened the project, the licence was refused. Trying again for the other platform risks a lockout.
+      - name: Did Unity open the project?
+        id: opened
+        if: always()
+        run: |
+          if [ -n "$(find Library -newer "$RUNNER_TEMP/started" -print -quit 2>/dev/null)" ]; then
+            echo "yes=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error title=Unity did not start::The project was never opened. Look for the licence message in the Build step."
+          fi
+
+      - name: Sizes
+        run: |
+          cat Builds/sizes.txt
+          { echo '```'; cat Builds/sizes.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the build
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.ARTIFACT }}
+          path: |
+            ${{ env.FOLDER }}
+            Builds/sizes.txt
+            !Builds/**/*DoNotShip*/**
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Save Unity's import cache
+        if: always() && steps.opened.outputs.yes == 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: Library
+          key: Library-${{ env.TARGET }}-${{ env.UNITY_VERSION }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+  # After Android, not beside it: one Unity seat. It still runs when the Android build itself fails.
+  pc:
+    name: PC Windows (HDRP)
+    needs: [secrets, android]
+    if: ${{ !cancelled() && needs.android.outputs.unity-opened == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps: *build-steps
+
+  launch:
+    name: Launch the APK on an emulator
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: android-apk
+          path: apk
+      - name: Let the emulator use hardware virtualisation
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      # This image translates ARM64 code, which is what the APK holds.
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          ram-size: 4096M
+          cores: 4
+          emulator-options: -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim -no-snapshot
+          script: bash Tools/launch-check.sh "$(find apk -name '*.apk' | head -1)" launch
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: launch-evidence
+          path: launch
+          retention-days: 14
+
+  release:
+    name: GitHub Release
+    needs: [android, pc]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: in
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          mkdir out
+          cat in/android-apk/sizes.txt in/pc-windows/sizes.txt > out/sizes.txt
+          mv in/android-apk/Android/*.apk "out/Nightpost-$TAG.apk"
+          (cd in/pc-windows/Windows && zip -qr "$GITHUB_WORKSPACE/out/Nightpost-$TAG-windows.zip" .)
+          gh release create "$TAG" out/* --repo "$GITHUB_REPOSITORY" --title "Nightpost $TAG" --notes-file out/sizes.txt

@@ -36,4 +36,4 @@ Story time runs from 22:40 to 03:30. Part 1 ends at 00:30. The sky goes from ros
 
 ## World
 
-1400 x 1400 m, one hub and twelve districts, all defined in `TownPlan.cs`. Part 1 uses seven of them. Street call boxes connect any two places the player has already found.
+1400 x 1400 m, one hub and twelve districts, all defined in the `Town` data table. Part 1 uses seven of them. Street call boxes connect any two places the player has already found.

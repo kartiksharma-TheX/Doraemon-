@@ -6,11 +6,13 @@ using Nightpost.Core;
 using Nightpost.Tests;
 using NUnit.Framework;
 
-// Runs the EditMode tests without Unity, then writes the town plan as raw data for plan.py.
+// Runs the EditMode tests without Unity, against the real data tables, then writes the town plan as raw data for plan.py.
 static class Program
 {
+    // Arguments: the Resources/Data folder, then where to write the plan (optional).
     static int Main(string[] args)
     {
+        GameData.Source = () => AssetReader.ReadAll(args[0]);
         int pass = 0, fail = 0;
         foreach (var t in typeof(GateTests).Assembly.GetTypes().OrderBy(t => t.Name))
             foreach (var m in t.GetMethods().Where(m => m.GetCustomAttributes(typeof(TestAttribute), true).Length > 0))
@@ -24,7 +26,7 @@ static class Program
                 Console.WriteLine((err == null ? "PASS " : "FAIL ") + t.Name + "." + m.Name + (err == null ? "" : "\n     " + err.Message.Trim()));
             }
         Console.WriteLine(pass + " passed, " + fail + " failed");
-        if (args.Length > 0) Dump(args[0]);
+        if (args.Length > 1) Dump(args[1]);
         return fail == 0 ? 0 : 1;
     }
 

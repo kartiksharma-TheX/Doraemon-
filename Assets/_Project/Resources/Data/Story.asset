@@ -1,0 +1,658 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d08986d93e29c22bc292641bc2ac1fcf, type: 3}
+  m_Name: Story
+  m_EditorClassIdentifier: 
+  events:
+  - id: M01
+    title: "The Last Car Down"
+    side: 0
+    district: D01
+    x: 0
+    z: 0
+    objective: "Find the lamp in the winding house"
+    card: "The funicular lets you off and climbs away empty. There are four letters in your satchel, all postmarked tonight. The town they are for has been under the reservoir since 1961."
+    play: ""
+    unease: ""
+    isPromise: 0
+    needsChapter: 1
+    needsMet: []
+    needsItems: []
+    needsFlags: []
+    needsSky: 
+    givesMet: []
+    givesItems:
+    - satchel
+    givesFlags: []
+    givesChapter: 0
+  - id: M02
+    title: "Carbide Lamp"
+    side: 0
+    district: D01
+    x: -16
+    z: 30
+    objective: "Follow the wires down to {D02}"
+    card: "A carbide lamp hangs on the brakeman's hook, already warm. Someone has scratched a line into the wall beside it. Then another. Then four more, crossed through."
+    play: ""
+    unease: ""
+    isPromise: 0
+    needsChapter: 1
+    needsMet: []
+    needsItems:
+    - satchel
+    needsFlags: []
+    needsSky: 
+    givesMet: []
+    givesItems:
+    - lamp
+    givesFlags: []
+    givesChapter: 0
+  - id: M03
+    title: "A Telephone in the Street"
+    side: 0
+    district: D02
+    x: 0
+    z: 0
+    objective: "Answer it. Then find {D00}"
+    card: "The telephone rings until you lift it. \"Exchange,\" says a tired voice. \"{odile}. You are the first post in a long time. If you hear chalk, love, stand still and put out your light.\""
+    play: ""
+    unease: ""
+    isPromise: 0
+    needsChapter: 1
+    needsMet: []
+    needsItems:
+    - lamp
+    needsFlags: []
+    needsSky: 
+    givesMet:
+    - odile
+    givesItems: []
+    givesFlags:
+    - line_open
+    givesChapter: 0
+  - id: M04
+    title: "He Is Counting"
+    side: 0
+    district: D00
+    x: 0
+    z: 0
+    objective: "Do not let him finish the count"
+    card: "He stands under the sorting clock with his back to you, very tall, marking a slate. He is counting windows. When he reaches yours he stops, wipes the slate clean, and starts again."
+    play: ""
+    unease: ""
+    isPromise: 0
+    needsChapter: 1
+    needsMet:
+    - odile
+    needsItems: []
+    needsFlags: []
+    needsSky: 
+    givesMet:
+    - tallyman
+    givesItems: []
+    givesFlags: []
+    givesChapter: 2
+  - id: M05
+    title: "First Letter: The Pruner"
+    side: 0
+    district: D03
+    x: 0
+    z: 0
+    objective: "Deliver the letter to the {D03}"
+    card: "{corin} reads his letter up in the branches. \"It is from my sister. She says she got out.\" He folds it small. \"The trees flowered that night too. In October. We should have known.\""
+    play: ""
+    unease: ""
+    isPromise: 0
+    needsChapter: 2
+    needsMet:
+    - tallyman
+    needsItems: []
+    needsFlags: []
+    needsSky: 
+    givesMet:
+    - corin
+    givesItems: []
+    givesFlags:
+    - letter_1
+    givesChapter: 0
+  - id: M06
+    title: "Three Lamps for the Ferry"
+    side: 0
+    district: D08
+    x: 0
+    z: 0
+    objective: "Light the ferry lamps"
+    card: "{wenna} will not cross without three lamps lit. \"One for whoever goes, one for whoever stays, one so he can see we are not hiding.\" She gives you the rest of her oil."
+    play: ""
+    unease: ""
+    isPromise: 0
+    needsChapter: 2
+    needsMet: []
+    needsItems: []
+    needsFlags:
+    - letter_1
+    needsSky: 
+    givesMet:
+    - wenna
+    givesItems:
+    - lamp_oil
+    givesFlags: []
+    givesChapter: 3
+  - id: M07
+    title: "Second Letter: The Miller's Son"
+    side: 0
+    district: D04
+    x: -24
+    z: 24
+    objective: "Deliver the letter to the {D04}"
+    card: "{tobit} does not open the letter. \"Father shut the sluice because the ledger told him to. Everyone accounted for, it said. He signed it.\" Behind him, the wheel begins to turn the wrong way."
+    play: ""
+    unease: ""
+    isPromise: 0
+    needsChapter: 3
+    needsMet: []
+    needsItems:
+    - lamp_oil
+    needsFlags: []
+    needsSky: 
+    givesMet:
+    - tobit
+    givesItems: []
+    givesFlags:
+    - letter_2
+    givesChapter: 0
+  - id: M08
+    title: "The Halt Is Gone"
+    side: 0
+    district: D01
+    x: 14
+    z: 14
+    objective: "Go back to the funicular"
+    card: "The halt is gone. The rails run up into the hill and stop, as neatly as a sentence. In the winding house a telephone is ringing. End of Part One."
+    play: ""
+    unease: ""
+    isPromise: 0
+    needsChapter: 3
+    needsMet: []
+    needsItems: []
+    needsFlags:
+    - letter_1
+    - letter_2
+    needsSky: 
+    givesMet: []
+    givesItems: []
+    givesFlags:
+    - part_one_done
+    givesChapter: 4
+  - id: M09
+    title: "What the Chapel Hears"
+    side: 0
+    district: D09
+    x: 0
+    z: 0
+    objective: "Ask who built the count"
+    card: "{sister_hale} puts the tuning fork to the wall and lets you listen. Under the stone, hundreds of people are quietly saying numbers. \"They built him to be sure nobody was left behind,\" she says. \"He is still not sure.\""
+    play: ""
+    unease: ""
+    isPromise: 0
+    needsChapter: 4
+    needsMet: []
+    needsItems: []
+    needsFlags:
+    - part_one_done
+    needsSky: 
+    givesMet:
+    - sister_hale
+    givesItems:
+    - tuning_fork
+    givesFlags: []
+    givesChapter: 0
+  - id: M10
+    title: "Third Letter: The Attendant"
+    side: 0
+    district: D07
+    x: 0
+    z: 0
+    objective: "Deliver the letter to {D07}"
+    card: "{bas} reads his letter through the steam, twice, laughing the second time. \"All these years I thought I left the tap on.\" He goes on wiping the same tile."
+    play: ""
+    unease: ""
+    isPromise: 0
+    needsChapter: 4
+    needsMet: []
+    needsItems:
+    - tuning_fork
+    needsFlags: []
+    needsSky: 
+    givesMet:
+    - bas
+    givesItems: []
+    givesFlags:
+    - letter_3
+    givesChapter: 5
+  - id: M11
+    title: "{odile}'s Chair"
+    side: 0
+    district: D10
+    x: 0
+    z: 0
+    objective: "Climb to the Exchange and find her"
+    card: "{odile}'s chair is empty and the headset is warm. Every line on the board is lit. Her voice comes out of all of them. \"I stayed to ring round, love. I rang everyone. One house never answered.\""
+    play: ""
+    unease: ""
+    isPromise: 0
+    needsChapter: 5
+    needsMet:
+    - odile
+    needsItems: []
+    needsFlags:
+    - letter_3
+    needsSky: 
+    givesMet: []
+    givesItems:
+    - exchange_key
+    givesFlags:
+    - odile_truth
+    givesChapter: 0
+  - id: M12
+    title: "Fourth Letter: No Address"
+    side: 0
+    district: D11
+    x: 0
+    z: 0
+    objective: "Read the name on the last envelope"
+    card: "The last envelope has no address, only a name, and the name is yours. The child who lived in that house was carried out asleep on the last car up. Nobody told the ledger."
+    play: ""
+    unease: ""
+    isPromise: 0
+    needsChapter: 5
+    needsMet: []
+    needsItems:
+    - exchange_key
+    needsFlags: []
+    needsSky: 
+    givesMet: []
+    givesItems: []
+    givesFlags:
+    - letter_4
+    givesChapter: 6
+  - id: M13
+    title: "The Water Comes Back"
+    side: 0
+    district: D12
+    x: 0
+    z: 0
+    objective: "Reach the {D12} before 03:30"
+    card: "The gate is weeping. The {tallyman} sets his slate down in front of you, one stroke short, and holds out the chalk. The ledger lies open beside him."
+    play: ""
+    unease: ""
+    isPromise: 0
+    needsChapter: 6
+    needsMet: []
+    needsItems: []
+    needsFlags:
+    - letter_1
+    - letter_2
+    - letter_3
+    - letter_4
+    needsSky: RedWater
+    givesMet: []
+    givesItems: []
+    givesFlags:
+    - finale
+    givesChapter: 0
+  - id: S01
+    title: "Paper Regatta"
+    side: 1
+    district: D04
+    x: 30
+    z: -30
+    objective: ""
+    card: ""
+    play: "Fold a boat from a blank telegram and race it down the millrace against six others, steering with the sluice handles."
+    unease: "Seven boats set off. Eight cross the line, and the eighth is dry."
+    isPromise: 1
+    needsChapter: 2
+    needsMet: []
+    needsItems:
+    - lamp
+    needsFlags: []
+    needsSky: 
+    givesMet: []
+    givesItems: []
+    givesFlags: []
+    givesChapter: 0
+  - id: S02
+    title: "The Sorting Rush"
+    side: 1
+    district: D00
+    x: 22
+    z: 22
+    objective: ""
+    card: ""
+    play: "Throw parcels into the right pigeonholes as the belt speeds up. {odile} keeps score and heckles."
+    unease: "The last parcel is addressed to you, in the handwriting you had when you were six."
+    isPromise: 0
+    needsChapter: 2
+    needsMet:
+    - odile
+    needsItems: []
+    needsFlags: []
+    needsSky: 
+    givesMet: []
+    givesItems: []
+    givesFlags: []
+    givesChapter: 0
+  - id: S03
+    title: "Blossom Shaking"
+    side: 1
+    district: D03
+    x: 60
+    z: -40
+    objective: ""
+    card: ""
+    play: "{corin} shakes the branches. Catch falling cherries in your hat; the gold ones count double."
+    unease: "{corin} thanks you and climbs down. The branch goes on shaking."
+    isPromise: 1
+    needsChapter: 2
+    needsMet:
+    - corin
+    needsItems: []
+    needsFlags: []
+    needsSky: 
+    givesMet: []
+    givesItems: []
+    givesFlags: []
+    givesChapter: 0
+  - id: S04
+    title: "Eel Tickling"
+    side: 1
+    district: D08
+    x: -10
+    z: 30
+    objective: ""
+    card: ""
+    play: "{wenna} teaches you to catch eels by hand: stay low, move slowly, grab on the third ripple."
+    unease: "Every eel turns to point upstream, towards the dam, and holds still."
+    isPromise: 1
+    needsChapter: 3
+    needsMet:
+    - wenna
+    needsItems: []
+    needsFlags: []
+    needsSky: 
+    givesMet: []
+    givesItems: []
+    givesFlags: []
+    givesChapter: 0
+  - id: S05
+    title: "Window Band"
+    side: 1
+    district: D02
+    x: 20
+    z: 14
+    objective: ""
+    card: ""
+    play: "Tap on seven lit windows to play a tune. Get it right and the whole row joins in."
+    unease: "The row plays the tune back with one extra note, from a house with no windows."
+    isPromise: 0
+    needsChapter: 2
+    needsMet: []
+    needsItems: []
+    needsFlags:
+    - line_open
+    needsSky: 
+    givesMet: []
+    givesItems: []
+    givesFlags: []
+    givesChapter: 0
+  - id: S06
+    title: "Biggest Marrow"
+    side: 1
+    district: D05
+    x: 0
+    z: 34
+    objective: ""
+    card: ""
+    play: "Haul absurd vegetables on to the scales and stack them to beat the standing record."
+    unease: "Step on the scale yourself. It gives your weight, then slowly begins to count down."
+    isPromise: 0
+    needsChapter: 3
+    needsMet: []
+    needsItems: []
+    needsFlags: []
+    needsSky: 
+    givesMet: []
+    givesItems: []
+    givesFlags: []
+    givesChapter: 0
+  - id: S07
+    title: "Funicular Bell Code"
+    side: 1
+    district: D01
+    x: 30
+    z: 10
+    objective: ""
+    card: ""
+    play: "Learn the brakeman's bell signals and send a toy car up and down the slope without spilling its tea."
+    unease: "The top station rings back. Nobody has lived up there since the flood."
+    isPromise: 0
+    needsChapter: 2
+    needsMet: []
+    needsItems:
+    - lamp
+    needsFlags: []
+    needsSky: 
+    givesMet: []
+    givesItems: []
+    givesFlags: []
+    givesChapter: 0
+  - id: S08
+    title: "Bandstand Waltz"
+    side: 1
+    district: D03
+    x: 34
+    z: 40
+    objective: ""
+    card: ""
+    play: "Wind the gramophone and learn four dance steps from the painted footprints on the boards."
+    unease: "When the record ends there are two sets of wet footprints. You were alone."
+    isPromise: 1
+    needsChapter: 3
+    needsMet: []
+    needsItems: []
+    needsFlags:
+    - letter_1
+    needsSky: 
+    givesMet: []
+    givesItems: []
+    givesFlags: []
+    givesChapter: 0
+  - id: S09
+    title: "Rope Swing"
+    side: 1
+    district: D06
+    x: 0
+    z: 0
+    objective: ""
+    card: ""
+    play: "Ride the rope walk's trolley from end to end, ducking and grabbing brass tags for speed."
+    unease: "The trolley rolls back on its own, slowed by the weight of a passenger."
+    isPromise: 0
+    needsChapter: 4
+    needsMet: []
+    needsItems: []
+    needsFlags: []
+    needsSky: 
+    givesMet: []
+    givesItems: []
+    givesFlags: []
+    givesChapter: 0
+  - id: S10
+    title: "Soap Boat Derby"
+    side: 1
+    district: D07
+    x: -30
+    z: 24
+    objective: ""
+    card: ""
+    play: "Pilot a soap dish across the great bath through steam, jets and rubber ducks."
+    unease: "The steam clears. The tide mark on the wall is far above your head, and still wet."
+    isPromise: 1
+    needsChapter: 5
+    needsMet:
+    - bas
+    needsItems: []
+    needsFlags: []
+    needsSky: 
+    givesMet: []
+    givesItems: []
+    givesFlags: []
+    givesChapter: 0
+  - id: S11
+    title: "Echo Quarry"
+    side: 1
+    district: D11
+    x: -40
+    z: -30
+    objective: ""
+    card: ""
+    play: "Shout into the quarry and time the echoes to knock tin cans off the ledges."
+    unease: "The final echo arrives before you shout."
+    isPromise: 0
+    needsChapter: 5
+    needsMet: []
+    needsItems: []
+    needsFlags: []
+    needsSky: 
+    givesMet: []
+    givesItems: []
+    givesFlags: []
+    givesChapter: 0
+  - id: S12
+    title: "Wrong Numbers"
+    side: 1
+    district: D10
+    x: 30
+    z: -20
+    objective: ""
+    card: ""
+    play: "Run the switchboard for a minute: plug callers together and listen to them bicker."
+    unease: "One line has been open since 1961. On it, someone is breathing in time with you."
+    isPromise: 1
+    needsChapter: 5
+    needsMet:
+    - odile
+    needsItems: []
+    needsFlags: []
+    needsSky: 
+    givesMet: []
+    givesItems: []
+    givesFlags: []
+    givesChapter: 0
+  - id: S13
+    title: "Moth Lanterns"
+    side: 1
+    district: D09
+    x: 30
+    z: -30
+    objective: ""
+    card: ""
+    play: "Lead a cloud of pale moths from lamp to lamp to light the chapel path."
+    unease: "They settle on the wall in the shape of a doorway. It has a handle."
+    isPromise: 1
+    needsChapter: 4
+    needsMet:
+    - sister_hale
+    needsItems: []
+    needsFlags: []
+    needsSky: 
+    givesMet: []
+    givesItems: []
+    givesFlags: []
+    givesChapter: 0
+  - id: S14
+    title: "Shadow Theatre"
+    side: 1
+    district: D05
+    x: -20
+    z: -30
+    objective: ""
+    card: ""
+    play: "Put on a puppet show against the glasshouse with your lamp and whatever is on the bench."
+    unease: "The audience claps. There is one shadow more than there are puppets."
+    isPromise: 0
+    needsChapter: 4
+    needsMet: []
+    needsItems: []
+    needsFlags: []
+    needsSky: 
+    givesMet: []
+    givesItems: []
+    givesFlags: []
+    givesChapter: 0
+  - id: S15
+    title: "Kite off the Gantry"
+    side: 1
+    district: D06
+    x: -40
+    z: -24
+    objective: ""
+    card: ""
+    play: "Fly a tarred-paper kite off the loading gantry and thread it through the wire hoops."
+    unease: "The string goes slack, but the kite stays up. Something is holding it."
+    isPromise: 0
+    needsChapter: 4
+    needsMet: []
+    needsItems: []
+    needsFlags:
+    - letter_3
+    needsSky: 
+    givesMet: []
+    givesItems: []
+    givesFlags: []
+    givesChapter: 0
+  - id: S16
+    title: "A Letter to Yourself"
+    side: 1
+    district: D00
+    x: -30
+    z: -10
+    objective: ""
+    card: ""
+    play: "Write a short letter and post it. It is read aloud in the ending."
+    unease: "The box is already full. The top envelope is yours, and it has been opened."
+    isPromise: 1
+    needsChapter: 4
+    needsMet: []
+    needsItems: []
+    needsFlags:
+    - part_one_done
+    needsSky: 
+    givesMet: []
+    givesItems: []
+    givesFlags: []
+    givesChapter: 0
+  scaresPart1:
+  - lamp_dies
+  - window_face
+  - under_ferry
+  - mill_wheel
+  - telephone_breath
+  - funicular_fall
+  scaresPart2:
+  - tower_drop
+  - steam_hands
+  - rope_walk_run
+  - exchange_chair
+  - quarry_echo
+  - dam_ledger

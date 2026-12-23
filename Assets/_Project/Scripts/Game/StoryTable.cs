@@ -1,0 +1,13 @@
+using Nightpost.Core;
+using UnityEngine;
+
+namespace Nightpost.Game
+{
+    /// <summary>Main events, side events and the scare list. The asset is Resources/Data/Story.</summary>
+    [CreateAssetMenu(menuName = "Nightpost/Story table")]
+    public sealed class StoryTable : ScriptableObject
+    {
+        public EventRow[] events;
+        public string[] scaresPart1, scaresPart2;
+    }
+}

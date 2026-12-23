@@ -48,7 +48,7 @@ namespace Nightpost.Game
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
         {
-            if (FindFirstObjectByType<GameRoot>() == null) new GameObject("Nightpost").AddComponent<GameRoot>();
+            if (FindFirstObjectByType<GameRoot>() == null) new GameObject("Game").AddComponent<GameRoot>();
         }
 
         IEnumerator Start()
@@ -57,6 +57,7 @@ namespace Nightpost.Game
             foreach (var c in FindObjectsByType<Camera>(FindObjectsSortMode.None)) Destroy(c.gameObject);
             foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) Destroy(l.gameObject);
 
+            GameData.Use(Tables.Read());
             Prefs = Prefs.Load();
             Input = new GameInput(Prefs.bindings);
             Saves = new SaveStore(Path.Combine(Application.persistentDataPath, "saves"), new JsonCodec());
@@ -76,13 +77,14 @@ namespace Nightpost.Game
             var wind = gameObject.AddComponent<AudioSource>();
             wind.clip = Sfx.Wind; wind.loop = true; wind.volume = 0.25f; wind.Play();
             ApplyPrefs();
-            Ui.Loading("Hollowmere is waking");
+            Ui.Loading(GameData.Line("waking"));
 
             yield return World.Build();
             if (!World.Ready) { Ui.Loading("The town could not be built. See the log for the reason."); yield break; }
             Player.Place(World.StopAt("D01"), 60);
             Atmosphere.Current.SetSky(SkyPhase.RoseDusk, 0);
             SetMode(GameMode.Title);
+            Debug.Log("NIGHTPOST READY after " + Time.realtimeSinceStartup.ToString("0") + " s on " + SystemInfo.graphicsDeviceType + ", " + PlanQuality().Tier); // Tools/launch-check.sh waits for this
         }
 
         void Fresh()
@@ -169,11 +171,11 @@ namespace Nightpost.Game
         /// <summary>Why the Exchange will not connect the player, or null if it will.</summary>
         public string TravelBlocker(District d)
         {
-            if (!Story.Flags.Contains("line_open")) return "The line is dead. Answer the telephone in Weir Row first.";
-            if (!Knows(d)) return "You have not found the call box there yet.";
-            if (Tallyman.Hunting) return "Not while he is after you.";
-            if (NearestCallBox() == null) return "You need to be standing at a call box.";
-            if (Time.time < nextTravel) return "The Exchange is still clearing the line.";
+            if (!Story.Flags.Contains("line_open")) return GameData.Line("travel_line_dead");
+            if (!Knows(d)) return GameData.Line("travel_unknown");
+            if (Tallyman.Hunting) return GameData.Line("travel_hunted");
+            if (NearestCallBox() == null) return GameData.Line("travel_no_box");
+            if (Time.time < nextTravel) return GameData.Line("travel_wait");
             return null;
         }
 
@@ -199,7 +201,7 @@ namespace Nightpost.Game
         IEnumerator Arrive(Vector3 at, float yaw, bool save)
         {
             SetMode(GameMode.Travelling);
-            Ui.Loading(save ? "Putting you through" : "The last car is coming down");
+            Ui.Loading(save ? GameData.Line("travelling") : GameData.Line("arriving"));
             Tallyman.Dismiss();
             sky = Story.Sky;
             Atmosphere.Current.SetSky(sky, 0);
@@ -259,7 +261,7 @@ namespace Nightpost.Game
             if (box != null)
             {
                 Story.Flags.Add("stop_" + box.Id);
-                if (Story.Flags.Contains("line_open")) prompt = "Ring the Exchange";
+                if (Story.Flags.Contains("line_open")) prompt = GameData.Line("use_call_box");
             }
             StoryEvent side = null;
             foreach (var e in Board.All)
@@ -299,7 +301,7 @@ namespace Nightpost.Game
             Story.Vitals.Unnerve(30);
             if (Story.Vitals.Health <= 0)
             {
-                Ui.Toast("Counted. Begin again from the last lamp.");
+                Ui.Toast(GameData.Line("caught"));
                 if (Saves.Read(SaveStore.AutoSlot, out _) != null) { Load(SaveStore.AutoSlot); Story.Vitals.Steady(100); Story.Vitals.Heal(60); }
                 else NewGame();
                 return;
@@ -311,7 +313,7 @@ namespace Nightpost.Game
                 float v = World.Flat(Player.transform.position, World.StopAt(t.Id));
                 if (v < d) { d = v; best = t; }
             }
-            Ui.Toast("One stroke of chalk. You wake at the call box.");
+            Ui.Toast(GameData.Line("woken"));
             StartCoroutine(Arrive(World.StopAt(best.Id), Player.Yaw, false));
         }
 
@@ -337,7 +339,7 @@ namespace Nightpost.Game
 
         public string Objective()
         {
-            string text = "Look around the funicular halt";
+            string text = GameData.Line("first_objective");
             foreach (var e in StoryCatalogue.Main) if (Board.StatusOf(e.Id) == GateStatus.Fired) text = e.Objective;
             return text;
         }
