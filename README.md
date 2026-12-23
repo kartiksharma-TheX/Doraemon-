@@ -27,7 +27,7 @@ Everything can be changed under Settings. On touch devices the on-screen control
 
 ## Status
 
-Milestones 0 and 1 (greybox) are written. The rules, saves and town plan are covered by 27 automated tests. The Unity side has been type-checked but **has not yet been run in the Unity editor**.
+Milestones 0 and 1 (greybox) are written, and milestone 2 has started with the cherry trees. The rules, saves and town plan are covered by 31 automated tests. The Unity side has been type-checked but **has not yet been run in the Unity editor**.
 
 ## Layout
 

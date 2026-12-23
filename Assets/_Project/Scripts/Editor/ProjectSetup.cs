@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using Nightpost.Core;
 using Nightpost.Game;
 using UnityEditor;
 using UnityEditor.Build;
@@ -45,7 +46,7 @@ namespace Nightpost.EditorTools
         static void SetUp(BuildTarget target)
         {
             bool android = target == BuildTarget.Android;
-            foreach (string folder in new[] { Settings, Art + "/HDRP", Art + "/URP", Root + "/Scenes", Root + "/Resources" }) Directory.CreateDirectory(folder);
+            foreach (string folder in new[] { Settings, Art + "/HDRP", Art + "/URP", Root + "/Art/Textures", Root + "/Scenes", Root + "/Resources" }) Directory.CreateDirectory(folder);
             AssetDatabase.Refresh();
 
             GraphicsSettings.defaultRenderPipeline = android ? UrpAsset() : HdrpAsset();
@@ -171,6 +172,12 @@ namespace Nightpost.EditorTools
         {
             var m = Plain("HDRP/Lit", name);
             if (Palette.Glows(name)) HDMaterial.SetEmissiveColor(m, Palette.Of(name).linear * (name == "Window" ? 6 : 14));
+            if (name == "Blossom")
+            {
+                CutOut(m, "_BaseColorMap");
+                m.SetFloat("_AlphaCutoffEnable", 1); m.SetFloat("_AlphaCutoff", 0.35f);
+                m.SetFloat("_DoubleSidedEnable", 1); m.SetFloat("_DoubleSidedNormalMode", 2); // 2 = leave normals alone
+            }
             HDMaterial.ValidateMaterial(m);
             return m;
         }
@@ -178,11 +185,36 @@ namespace Nightpost.EditorTools
         static Material UrpPaint(string name)
         {
             var m = Plain("Universal Render Pipeline/Lit", name);
+            if (name == "Blossom")
+            {
+                CutOut(m, "_BaseMap");
+                m.SetFloat("_AlphaClip", 1); m.SetFloat("_Cutoff", 0.35f); m.SetFloat("_Cull", (float)CullMode.Off);
+                m.EnableKeyword("_ALPHATEST_ON");
+                m.SetOverrideTag("RenderType", "TransparentCutout");
+                m.renderQueue = (int)RenderQueue.AlphaTest;
+            }
             if (!Palette.Glows(name)) return m;
             m.EnableKeyword("_EMISSION");
             m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
             m.SetColor("_EmissionColor", Palette.Of(name).linear * (name == "Window" ? 1.6f : 4));
             return m;
+        }
+
+        // Both pipelines use the same blossom texture, which already has its colour.
+        static void CutOut(Material m, string slot)
+        {
+            const string path = Root + "/Art/Textures/Blossom.asset";
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if (tex == null)
+            {
+                const int size = 512;
+                tex = new Texture2D(size, size, TextureFormat.RGBA32, true) { anisoLevel = 4, wrapMode = TextureWrapMode.Clamp };
+                tex.SetPixelData(BlossomArt.Paint(size), 0);
+                tex.Apply(true);
+                AssetDatabase.CreateAsset(tex, path);
+            }
+            m.SetTexture(slot, tex);
+            m.SetColor("_BaseColor", new Color(0.94f, 0.86f, 0.89f));
         }
 
         static Shader Need(string name) => Shader.Find(name) ?? throw new InvalidOperationException("The shader '" + name + "' was not found. Check that the HDRP and URP packages are installed.");

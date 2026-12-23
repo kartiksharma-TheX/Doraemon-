@@ -3,14 +3,17 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Nightpost.Core;
 using UnityEngine;
-using UnityEngine.Rendering;
 using UnityEngine.AI;
+using UnityEngine.Rendering;
 
 namespace Nightpost.Game
 {
     /// <summary>Builds the greybox town from TownPlan, streams it in chunks, and keeps a NavMesh around the player.</summary>
     public sealed class World : MonoBehaviour
     {
+        const int TreeKinds = 5, TreeLevels = 3;
+        readonly Mesh[] treeMeshes = new Mesh[TreeKinds * TreeLevels];
+
         sealed class Chunk { public string Name; public GameObject Root; public bool Wanted; }
 
         const float NavReach = 90;
@@ -170,7 +173,7 @@ namespace Nightpost.Game
                     Decor(parent, at + new Vector3(-b.SizeX * 0.24f, 1.05f, b.SizeZ / 2), new Vector3(1.1f, 2.1f, 0.12f), "Timber");
                     break;
                 case BlockKind.Landmark:
-                    if (b.Name == "Old Mother Tree") { Tree(b, at, parent, 2.2f); break; }
+                    if (b.Name == "Old Mother Tree") { Tree(b, at, parent, 1.3f); break; }
                     Box(b.Name, parent, at + up * (b.Height / 2 - 0.5f), new Vector3(b.SizeX, b.Height + 1, b.SizeZ), "Brick");
                     if (b.Height > 5 && b.SizeX > 9)
                         for (float x = -b.SizeX / 2 + 3; x < b.SizeX / 2 - 2; x += 6)
@@ -196,23 +199,49 @@ namespace Nightpost.Game
 
         void Tree(Block b, Vector3 at, Transform parent, float girth)
         {
-            var trunk = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            trunk.name = b.Name;
-            trunk.transform.SetParent(parent, false);
-            trunk.transform.position = at + Vector3.up * (b.Height * 0.3f);
-            trunk.transform.localScale = new Vector3(0.45f * girth, b.Height * 0.32f, 0.45f * girth);
-            trunk.GetComponent<Renderer>().sharedMaterial = Paint("Bark");
-            for (int i = 0; i < 3; i++)
+            int pick = Mathf.Abs(Mathf.RoundToInt(b.X * 7 + b.Z * 13));
+            var go = new GameObject(b.Name);
+            go.transform.SetParent(parent, false);
+            go.transform.position = at;
+            go.transform.rotation = Quaternion.Euler(0, pick * 47 % 360, 0);
+            go.transform.localScale = new Vector3(b.Height * girth, b.Height, b.Height * girth);
+            var trunk = go.AddComponent<CapsuleCollider>(); // in tree units, where the whole tree is 1 tall
+            trunk.radius = 0.04f; trunk.height = 0.36f; trunk.center = new Vector3(0, 0.15f, 0);
+
+            var steps = new LOD[TreeLevels];
+            for (int level = 0; level < TreeLevels; level++)
             {
-                var puff = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                puff.name = "Blossom";
-                Destroy(puff.GetComponent<Collider>());
-                puff.transform.SetParent(parent, false);
-                float turn = (b.X * 7 + b.Z * 13 + i * 120) * Mathf.Deg2Rad, r = b.Height * 0.16f;
-                puff.transform.position = at + new Vector3(Mathf.Cos(turn) * r, b.Height * (0.68f + 0.08f * i), Mathf.Sin(turn) * r);
-                puff.transform.localScale = new Vector3(b.Height * 0.55f, b.Height * 0.38f, b.Height * 0.55f);
-                puff.GetComponent<Renderer>().sharedMaterial = Paint("Blossom");
+                var part = new GameObject("Detail " + level);
+                part.transform.SetParent(go.transform, false);
+                part.AddComponent<MeshFilter>().sharedMesh = TreeMesh(pick % TreeKinds, level);
+                var skin = part.AddComponent<MeshRenderer>();
+                skin.sharedMaterials = new[] { Paint("Bark"), Paint("Blossom") };
+                if (level == TreeLevels - 1) skin.shadowCastingMode = ShadowCastingMode.Off;
+                steps[level] = new LOD(level == 0 ? 0.35f : level == 1 ? 0.12f : 0.015f, new Renderer[] { skin });
             }
+            var group = go.AddComponent<LODGroup>();
+            group.SetLODs(steps);
+            group.RecalculateBounds();
+        }
+
+        // Every tree in town shares these few meshes; turning and scaling them hides the repeats.
+        Mesh TreeMesh(int kind, int level)
+        {
+            int at = kind * TreeLevels + level;
+            if (treeMeshes[at] != null) return treeMeshes[at];
+            var shape = CherryTree.Grow(kind + 1, level);
+            var p = new Vector3[shape.Vertices]; var n = new Vector3[p.Length]; var uv = new Vector2[p.Length];
+            for (int i = 0; i < p.Length; i++)
+            {
+                p[i] = new Vector3(shape.Positions[i * 3], shape.Positions[i * 3 + 1], shape.Positions[i * 3 + 2]);
+                n[i] = new Vector3(shape.Normals[i * 3], shape.Normals[i * 3 + 1], shape.Normals[i * 3 + 2]);
+                uv[i] = new Vector2(shape.Uvs[i * 2], shape.Uvs[i * 2 + 1]);
+            }
+            var m = new Mesh { name = "Cherry " + kind + "." + level, vertices = p, normals = n, uv = uv, subMeshCount = 2 };
+            m.SetTriangles(shape.Wood, 0); m.SetTriangles(shape.Blossom, 1);
+            m.RecalculateBounds();
+            m.UploadMeshData(true);
+            return treeMeshes[at] = m;
         }
 
         void CallBox(District d, Transform parent)

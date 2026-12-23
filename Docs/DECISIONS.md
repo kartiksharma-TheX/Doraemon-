@@ -28,6 +28,9 @@ Android tiers: Low has render scale 0.7, 25 m shadows and FXAA. Medium has 0.85,
 - The NavMesh covers 180 m around the player and rebuilds as they move. One bake for the whole map would be too heavy for phones.
 - North is +Z in code. The brief used -Z.
 
+## Cherry trees
+Trees are grown in code (`CherryTree.cs`): five shapes with three detail levels each, and a blossom texture that is also drawn in code. The brief suggested MTree. Growing them here means no third-party art, and the shapes can be tested and drawn without Unity. `Docs/img/cherry-trees.png` is an offline drawing of the meshes, not a game screenshot.
+
 ## Where the brief disagreed with itself
 | Topic | Chosen |
 |---|---|

@@ -5,7 +5,7 @@ No third-party code, art or audio is in this repository. Unity packages are fetc
 | Project | Licence | Plan |
 |---|---|---|
 | EffekseerForUnity | MIT | Milestone 2, authored effects |
-| MTree | MIT | Milestone 2, cherry trees |
+| MTree | MIT | Not needed; trees are grown in code |
 | HdrpCustomSky | Unlicense | Reference only |
 | Unity-Horror-AI-Manager | MIT | Reference only; `TallymanBrain` already covers this |
 | Material Maker, gltfpack | MIT | Desktop tools, not installed in the project |
