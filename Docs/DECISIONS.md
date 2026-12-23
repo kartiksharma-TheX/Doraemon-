@@ -4,15 +4,24 @@
 The brief described a game based on an existing cartoon and also ruled out copyrighted assets. Nightpost keeps the brief's structure (two one-hour parts, a 1400 m town, gated events, the scare budget, side events, controls, saves) with its own story, cast, town, stalker, travel system and look.
 
 ## Engine
-Unity 6000.3.31f1 with HDRP 17.3.0. Unity 6.7 LTS came out on 9 December 2026, only two weeks ago, so 6.3 LTS is the safer base for now.
+Unity 6000.3.31f1 with HDRP and URP 17.3.0. Unity 6.7 LTS came out on 9 December 2026, only two weeks ago, so 6.3 LTS is the safer base for now.
 
-## Android (open)
-The brief asks for HDRP and an Android APK for 4 GB phones. HDRP does not support Android, so one project cannot do both as written. All HDRP code sits in one small assembly behind `IAtmosphere`, so gameplay does not depend on it. Options:
+## PC is HDRP, Android is URP
+HDRP does not support Android, so the project has both pipelines installed and points at one of them at a time. Changing the build target, or using **Nightpost > Build PC (HDRP)** or **Build Android (URP)**, does the switch.
 
-1. **HDRP on PC, URP on Android.** Officially supported. Needs a second set of materials and a URP atmosphere. Recommended.
-2. **`alelievr/HDRP-Mobile`.** Unofficial and Vulkan only, and its author warns that it may not work first time.
+| | PC | Android |
+|---|---|---|
+| Pipeline asset | `Settings/HDRP.asset` | `Settings/URP.asset`, Forward+ renderer |
+| Materials | `Art/Materials/HDRP` | `Art/Materials/URP`, same names |
+| Sky, fog, light, post | `Scripts/Hdrp` | `Scripts/Urp`, `Shaders/GradientSky.shader` |
+| Resolution | Full | 70 to 100% of the tier's scale, by frame time |
+| Graphics API | DirectX | Vulkan, then OpenGL ES 3.1 |
 
-Until this is settled, the Android build command stops with an explanation.
+Everything else is shared. `Resources/Materials.asset` lists only the current platform's materials, so neither build carries the other's. A build stops if the pipeline and platform do not match.
+
+Forward+ is used on Android because plain Forward allows eight lights on one object, and the terrain is one object with a whole street of lamps on it.
+
+Android tiers: Low has render scale 0.7, 25 m shadows and FXAA. Medium has 0.85, 40 m and 2x MSAA. High has 1.0, 60 m and 4x MSAA. Phones with 4 GB start on Medium. Only one street lamp casts shadows on a phone, because each one costs six shadow passes.
 
 ## World
 - The world is built from code at runtime. The scene list in the brief (one scene per area) becomes six streamed chunks. They can move to Addressables when real art replaces the greybox.

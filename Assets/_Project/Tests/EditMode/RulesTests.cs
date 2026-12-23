@@ -277,5 +277,31 @@ namespace Nightpost.Tests
             Assert.IsNull(store.Read(3, out _));
             Assert.Throws<ArgumentOutOfRangeException>(() => store.PathOf(4));
         }
+
+        // ---- render resolution ----
+
+        [Test]
+        public void ResolutionDropsWhenSlowAndRecoversWhenCalm()
+        {
+            var g = new ResolutionGovernor();
+            for (int i = 0; i < 20; i++) g.Feed(0.050f, 1 / 30f);
+            Assert.AreEqual(ResolutionGovernor.Lowest, g.Scale, 0.001f);
+            for (int i = 0; i < 400; i++) g.Feed(1 / 30f, 1 / 30f);
+            Assert.AreEqual(1f, g.Scale, 0.001f);
+        }
+
+        [Test]
+        public void ResolutionDoesNotPulseWhenFullSizeIsTooSlow()
+        {
+            // A phone that holds 30 fps at 0.9 but not above it.
+            var g = new ResolutionGovernor();
+            int changes = 0;
+            for (int i = 0; i < 600; i++)
+            {
+                float was = g.Scale;
+                if (g.Feed(g.Scale > 0.91f ? 0.042f : 1 / 30f, 1 / 30f) != was) changes++;
+            }
+            Assert.Less(changes, 45); // ten minutes; without the growing wait this is over 200
+        }
     }
 }

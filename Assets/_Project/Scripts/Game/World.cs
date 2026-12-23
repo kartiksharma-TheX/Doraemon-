@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Nightpost.Core;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.AI;
 
 namespace Nightpost.Game
@@ -94,7 +95,7 @@ namespace Nightpost.Game
             land.transform.SetParent(transform, false);
             land.transform.position = new Vector3(-TownPlan.Half, 0, -TownPlan.Half);
             var terrain = land.GetComponent<Terrain>();
-            terrain.materialTemplate = Resources.Load<Material>("Terrain") ?? new Material(FindShader("HDRP/TerrainLit", "Nature/Terrain/Standard"));
+            terrain.materialTemplate = LandMaterial();
             terrain.drawInstanced = true;
             terrain.heightmapPixelError = Quality.Tier == QualityTier.Low ? 12 : 6;
             yield return null;
@@ -239,21 +240,27 @@ namespace Nightpost.Game
             return go;
         }
 
-        /// <summary>Uses Resources/Paint/&lt;name&gt; when the setup tool has made it; otherwise makes a plain one.</summary>
+        /// <summary>The material for this pipeline, or a plain one if the setup tool has not run yet.</summary>
         public Material Paint(string name)
         {
             if (materials.TryGetValue(name, out var m)) return m;
-            m = Resources.Load<Material>("Paint/" + name);
+            var set = MaterialSet.Active;
+            m = set == null ? null : set.Find(name);
             if (m == null)
             {
-                m = new Material(FindShader("HDRP/Lit", "Standard")) { name = name, enableInstancing = true };
-                m.SetColor("_BaseColor", Palette.Of(name));
-                m.color = Palette.Of(name);
+                var pipeline = GraphicsSettings.currentRenderPipeline;
+                m = new Material(pipeline != null ? pipeline.defaultShader : Shader.Find("Standard")) { name = name, enableInstancing = true, color = Palette.Of(name) };
             }
             return materials[name] = m;
         }
 
-        static Shader FindShader(string wanted, string fallback) => Shader.Find(wanted) ?? Shader.Find(fallback);
+        static Material LandMaterial()
+        {
+            var set = MaterialSet.Active;
+            if (set != null && set.land != null) return set.land;
+            var pipeline = GraphicsSettings.currentRenderPipeline;
+            return pipeline != null ? pipeline.defaultTerrainMaterial : new Material(Shader.Find("Nature/Terrain/Standard"));
+        }
 
         static TerrainLayer Layer(Color c, float tile)
         {
@@ -367,10 +374,11 @@ namespace Nightpost.Game
             foreach (var list in lampsOf.Values) near.AddRange(list);
             near.Sort((a, b) => (a.transform.position - p).sqrMagnitude.CompareTo((b.transform.position - p).sqrMagnitude));
             int lit = Quality.ShadowLights * 4;
+            int casting = Application.isMobilePlatform ? Mathf.Min(1, Quality.ShadowLights - 1) : Quality.ShadowLights - 1; // each lamp costs six shadow passes
             for (int i = 0; i < near.Count; i++)
             {
                 near[i].enabled = i < lit && (near[i].transform.position - p).sqrMagnitude < 90 * 90;
-                near[i].shadows = i < Quality.ShadowLights - 1 ? LightShadows.Soft : LightShadows.None;
+                near[i].shadows = i < casting ? LightShadows.Soft : LightShadows.None;
             }
         }
 

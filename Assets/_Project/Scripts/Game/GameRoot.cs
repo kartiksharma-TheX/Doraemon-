@@ -43,6 +43,7 @@ namespace Nightpost.Game
         int frames;
         SkyPhase sky;
         QualityTier autoTier;
+        readonly ResolutionGovernor resolution = new ResolutionGovernor();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
@@ -317,12 +318,17 @@ namespace Nightpost.Game
         // On automatic quality, ten slow seconds in a row drop one tier.
         void WatchFrameRate()
         {
-            if (Prefs.quality >= 0 || autoTier == QualityTier.Low) return;
             frameSum += Time.unscaledDeltaTime; frames++;
             if (frameSum < 1) return;
-            slowTime = frameSum / frames > 1f / 25 ? slowTime + frameSum : 0;
+            float average = frameSum / frames;
+            slowTime = average > 1f / 25 ? slowTime + frameSum : 0;
             frameSum = 0; frames = 0;
-            if (slowTime < 10) return;
+            if (IsTouch)
+            {
+                float was = resolution.Scale, scale = resolution.Feed(average, 1f / Application.targetFrameRate);
+                if (scale != was) ScalableBufferManager.ResizeBuffers(scale, scale);
+            }
+            if (Prefs.quality >= 0 || autoTier == QualityTier.Low || slowTime < 10) return;
             slowTime = 0;
             autoTier--;
             ApplyPrefs();

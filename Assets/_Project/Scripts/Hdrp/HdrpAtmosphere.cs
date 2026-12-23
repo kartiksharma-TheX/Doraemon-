@@ -1,23 +1,23 @@
-using System.Collections;
 using Nightpost.Core;
 using Nightpost.Game;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.HighDefinition;
+using UnityEngine.Scripting;
+
+[assembly: AlwaysLinkAssembly] // nothing references this assembly, so code stripping would remove it
 
 namespace Nightpost.Hdrp
 {
-    /// <summary>Night sky, fog, exposure and physically based lights. The three sky phases blend over time.</summary>
-    public sealed class HdrpAtmosphere : MonoBehaviour, IAtmosphere
+    /// <summary>Night sky, fog, exposure and physically based lights for the PC build.</summary>
+    public sealed class HdrpAtmosphere : NightSky
     {
-        struct Look { public Color Top, Middle, Bottom, Moon, Fog; public float Lux, FogMetres; }
-
         // Sky colours are HDR and in the same scale as the moonlight, so exposure treats them together.
-        static readonly Look[] Looks =
+        static readonly NightLook[] Looks =
         {
-            new Look { Top = new Color(0.10f, 0.08f, 0.20f), Middle = new Color(0.62f, 0.30f, 0.36f), Bottom = new Color(0.30f, 0.17f, 0.20f), Moon = new Color(1.0f, 0.78f, 0.80f), Fog = new Color(0.85f, 0.66f, 0.72f), Lux = 2.4f, FogMetres = 170 },
-            new Look { Top = new Color(0.02f, 0.03f, 0.09f), Middle = new Color(0.08f, 0.12f, 0.26f), Bottom = new Color(0.04f, 0.06f, 0.12f), Moon = new Color(0.66f, 0.76f, 1.0f), Fog = new Color(0.55f, 0.64f, 0.85f), Lux = 1.5f, FogMetres = 120 },
-            new Look { Top = new Color(0.05f, 0.01f, 0.03f), Middle = new Color(0.34f, 0.07f, 0.06f), Bottom = new Color(0.16f, 0.03f, 0.03f), Moon = new Color(1.0f, 0.42f, 0.34f), Fog = new Color(0.80f, 0.42f, 0.38f), Lux = 1.5f, FogMetres = 75 }
+            new NightLook { Top = new Color(0.10f, 0.08f, 0.20f), Middle = new Color(0.62f, 0.30f, 0.36f), Bottom = new Color(0.30f, 0.17f, 0.20f), Moon = new Color(1.0f, 0.78f, 0.80f), Fog = new Color(0.85f, 0.66f, 0.72f), MoonPower = 2.4f, FogMetres = 170 },
+            new NightLook { Top = new Color(0.02f, 0.03f, 0.09f), Middle = new Color(0.08f, 0.12f, 0.26f), Bottom = new Color(0.04f, 0.06f, 0.12f), Moon = new Color(0.66f, 0.76f, 1.0f), Fog = new Color(0.55f, 0.64f, 0.85f), MoonPower = 1.5f, FogMetres = 120 },
+            new NightLook { Top = new Color(0.05f, 0.01f, 0.03f), Middle = new Color(0.34f, 0.07f, 0.06f), Bottom = new Color(0.16f, 0.03f, 0.03f), Moon = new Color(1.0f, 0.42f, 0.34f), Fog = new Color(0.80f, 0.42f, 0.38f), MoonPower = 1.5f, FogMetres = 75 }
         };
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -32,15 +32,15 @@ namespace Nightpost.Hdrp
         Light moon;
         GradientSky sky;
         Fog fog;
-        Look now;
-        Coroutine blend;
 
-        public void Build(Transform parent)
+        protected override NightLook LookOf(SkyPhase phase) => Looks[(int)phase];
+
+        public override void Build(Transform parent)
         {
             transform.SetParent(parent, false);
             var go = new GameObject("Moon");
             go.transform.SetParent(transform, false);
-            go.transform.rotation = Quaternion.Euler(38, 205, 0);
+            go.transform.rotation = MoonAngle;
             go.AddHDLight(LightType.Directional);
             moon = go.GetComponent<Light>();
             moon.shadows = LightShadows.Soft;
@@ -72,45 +72,22 @@ namespace Nightpost.Hdrp
             grain.intensity.Override(0.2f);
         }
 
-        public void SetSky(SkyPhase phase, float seconds)
+        protected override void Apply(NightLook l)
         {
-            if (blend != null) StopCoroutine(blend);
-            var to = Looks[(int)phase];
-            if (seconds <= 0) Apply(to); else blend = StartCoroutine(Blend(now, to, seconds));
-        }
-
-        IEnumerator Blend(Look a, Look b, float seconds)
-        {
-            for (float t = 0; t < 1; t += Time.deltaTime / seconds)
-            {
-                Apply(new Look
-                {
-                    Top = Color.Lerp(a.Top, b.Top, t), Middle = Color.Lerp(a.Middle, b.Middle, t), Bottom = Color.Lerp(a.Bottom, b.Bottom, t),
-                    Moon = Color.Lerp(a.Moon, b.Moon, t), Fog = Color.Lerp(a.Fog, b.Fog, t),
-                    Lux = Mathf.Lerp(a.Lux, b.Lux, t), FogMetres = Mathf.Lerp(a.FogMetres, b.FogMetres, t)
-                });
-                yield return null;
-            }
-            Apply(b);
-        }
-
-        void Apply(Look l)
-        {
-            now = l;
             sky.top.Override(l.Top); sky.middle.Override(l.Middle); sky.bottom.Override(l.Bottom);
             fog.meanFreePath.Override(l.FogMetres); fog.albedo.Override(l.Fog); fog.tint.Override(l.Fog);
             moon.color = l.Moon;
-            moon.intensity = l.Lux; // a directional light's own unit is lux
+            moon.intensity = l.MoonPower; // a directional light's own unit is lux
         }
 
-        public void Configure(Camera camera, QualitySettingsPlan q)
+        public override void Configure(Camera camera, QualitySettingsPlan q)
         {
             if (!camera.TryGetComponent(out HDAdditionalCameraData data)) data = camera.gameObject.AddComponent<HDAdditionalCameraData>();
             data.antialiasing = q.Tier >= QualityTier.High ? HDAdditionalCameraData.AntialiasingMode.TemporalAntialiasing : HDAdditionalCameraData.AntialiasingMode.FastApproximateAntialiasing;
             fog.enableVolumetricFog.Override(q.Tier >= QualityTier.High);
         }
 
-        public Light AddLight(GameObject on, LightType type, float lumens, float range, Color colour)
+        public override Light AddLight(GameObject on, LightType type, float lumens, float range, Color colour)
         {
             on.AddHDLight(type);
             var l = on.GetComponent<Light>();

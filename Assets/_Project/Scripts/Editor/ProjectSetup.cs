@@ -8,16 +8,21 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.HighDefinition;
+using UnityEngine.Rendering.Universal;
 
 namespace Nightpost.EditorTools
 {
     /// <summary>
-    /// Makes the assets Unity has to write itself: the HDRP asset, greybox materials and the Boot scene.
-    /// Runs once when the project is first opened, and again from the Nightpost menu whenever needed.
+    /// Makes the assets Unity has to write itself and points the project at one render pipeline:
+    /// HDRP for Windows, URP for Android. Everything else in the project is shared.
+    /// Runs when the project is first opened, when the build target changes, and from the Nightpost menu.
     /// </summary>
-    public static class ProjectSetup
+    public sealed class ProjectSetup : IActiveBuildTargetChanged, IPreprocessBuildWithReport
     {
-        const string Root = "Assets/_Project", Pipeline = Root + "/Settings/HDRP.asset", BootScene = Root + "/Scenes/Boot.unity", Paints = Root + "/Resources/Paint";
+        const string Root = "Assets/_Project", Settings = Root + "/Settings", Art = Root + "/Art/Materials", BootScene = Root + "/Scenes/Boot.unity";
+        const string UrpPackage = "Packages/com.unity.render-pipelines.universal";
+
+        public int callbackOrder => int.MinValue; // before the pipelines check the project
 
         [InitializeOnLoadMethod]
         static void FirstOpen()
@@ -25,33 +30,33 @@ namespace Nightpost.EditorTools
             if (!Application.isBatchMode && !File.Exists(BootScene)) EditorApplication.delayCall += Run;
         }
 
-        [MenuItem("Nightpost/Set up project")]
-        public static void Run()
+        public void OnActiveBuildTargetChanged(BuildTarget was, BuildTarget now) => SetUp(now);
+
+        public void OnPreprocessBuild(BuildReport report)
         {
-            Directory.CreateDirectory(Root + "/Settings");
-            Directory.CreateDirectory(Paints);
-            Directory.CreateDirectory(Root + "/Scenes");
+            bool android = report.summary.platform == BuildTarget.Android;
+            if (android != GraphicsSettings.defaultRenderPipeline is UniversalRenderPipelineAsset)
+                throw new BuildFailedException("The project is set to the wrong render pipeline for this platform. Use Nightpost > Build, or Nightpost > Set up project.");
+        }
+
+        [MenuItem("Nightpost/Set up project")]
+        public static void Run() => SetUp(EditorUserBuildSettings.activeBuildTarget);
+
+        static void SetUp(BuildTarget target)
+        {
+            bool android = target == BuildTarget.Android;
+            foreach (string folder in new[] { Settings, Art + "/HDRP", Art + "/URP", Root + "/Scenes", Root + "/Resources" }) Directory.CreateDirectory(folder);
             AssetDatabase.Refresh();
 
-            var asset = AssetDatabase.LoadAssetAtPath<HDRenderPipelineAsset>(Pipeline);
-            if (asset == null)
-            {
-                asset = ScriptableObject.CreateInstance<HDRenderPipelineAsset>();
-                AssetDatabase.CreateAsset(asset, Pipeline);
-            }
-            GraphicsSettings.defaultRenderPipeline = asset;
+            GraphicsSettings.defaultRenderPipeline = android ? UrpAsset() : HdrpAsset();
+            FillMaterials(android);
+            KeepFogShaders();
             PlayerSettings.colorSpace = ColorSpace.Linear;
             PlayerSettings.companyName = "Nightpost";
             PlayerSettings.productName = "Nightpost";
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, "com.nightpost.game");
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.nightpost.game");
-
             UseInputSystem();
-
-            foreach (string name in Palette.Names) MakePaint(name);
-            string land = Root + "/Resources/Terrain.mat";
-            if (AssetDatabase.LoadAssetAtPath<Material>(land) == null)
-                AssetDatabase.CreateAsset(new Material(Need("HDRP/TerrainLit")) { enableInstancing = true }, land);
 
             if (!File.Exists(BootScene))
             {
@@ -60,7 +65,56 @@ namespace Nightpost.EditorTools
             }
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(BootScene, true) };
             AssetDatabase.SaveAssets();
-            Debug.Log("Nightpost is set up. Open " + BootScene + " and press Play.");
+            Debug.Log("Nightpost is set up for " + (android ? "Android (URP)" : "PC (HDRP)") + ". Open " + BootScene + " and press Play.");
+        }
+
+        // ---- pipelines ----
+
+        static HDRenderPipelineAsset HdrpAsset()
+        {
+            const string path = Settings + "/HDRP.asset";
+            var asset = AssetDatabase.LoadAssetAtPath<HDRenderPipelineAsset>(path);
+            if (asset != null) return asset;
+            asset = ScriptableObject.CreateInstance<HDRenderPipelineAsset>();
+            AssetDatabase.CreateAsset(asset, path);
+            return asset;
+        }
+
+        static UniversalRenderPipelineAsset UrpAsset()
+        {
+            const string path = Settings + "/URP.asset";
+            var asset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(path);
+            if (asset != null) return asset;
+
+            var renderer = ScriptableObject.CreateInstance<UniversalRendererData>();
+            renderer.renderingMode = RenderingMode.ForwardPlus; // plain Forward allows 8 lights per object, too few for one big terrain
+            renderer.postProcessData = AssetDatabase.LoadAssetAtPath<PostProcessData>(UrpPackage + "/Runtime/Data/PostProcessData.asset");
+            AssetDatabase.CreateAsset(renderer, Settings + "/URP_Renderer.asset");
+            ResourceReloader.ReloadAllNullIn(renderer, UrpPackage);
+
+            asset = UniversalRenderPipelineAsset.Create(renderer);
+            asset.supportsHDR = true;
+            asset.msaaSampleCount = 2;
+            asset.shadowDistance = 40;
+            AssetDatabase.CreateAsset(asset, path);
+            // These two have no public setter.
+            var fields = new SerializedObject(asset);
+            fields.FindProperty("m_AdditionalLightShadowsSupported").boolValue = true;
+            fields.FindProperty("m_SoftShadowsSupported").boolValue = true;
+            fields.ApplyModifiedPropertiesWithoutUndo();
+            return asset;
+        }
+
+        // The Boot scene has no fog of its own, so Unity would strip the fog shaders that URP turns on at runtime.
+        static void KeepFogShaders()
+        {
+            var settings = new SerializedObject(GraphicsSettings.GetGraphicsSettings());
+            var mode = settings.FindProperty("m_FogStripping");
+            var keep = settings.FindProperty("m_FogKeepExp");
+            if (mode == null || keep == null) { Debug.LogWarning("Fog shader settings were not found. Set Graphics > Fog Modes to Custom with Exponential on."); return; }
+            mode.intValue = 1; // custom
+            keep.boolValue = true;
+            settings.ApplyModifiedProperties();
         }
 
         // There is no public API for "Active Input Handling", so set it on the asset. 1 = Input System only.
@@ -76,52 +130,94 @@ namespace Nightpost.EditorTools
             Debug.LogWarning("The Input System was switched on. Restart Unity once before pressing Play.");
         }
 
-        static void MakePaint(string name)
-        {
-            string path = Paints + "/" + name + ".mat";
-            if (AssetDatabase.LoadAssetAtPath<Material>(path) != null) return; // keep hand edits
-            var m = new Material(Need("HDRP/Lit")) { enableInstancing = true };
-            var c = Palette.Of(name);
-            m.SetColor("_BaseColor", c);
-            m.SetFloat("_Smoothness", name == "Water" ? 0.94f : 0.25f);
-            if (Palette.Glows(name)) HDMaterial.SetEmissiveColor(m, c.linear * (name == "Window" ? 6 : 14));
-            HDMaterial.ValidateMaterial(m);
-            AssetDatabase.CreateAsset(m, path);
-        }
+        // ---- materials ----
 
-        static Shader Need(string name) => Shader.Find(name) ?? throw new InvalidOperationException(name + " was not found. Check that the HDRP package is installed.");
-
-        [MenuItem("Nightpost/Build Windows")]
-        public static void BuildWindows()
+        // Each material exists twice, under the same name. Resources/Materials.asset lists the set for this platform only.
+        static void FillMaterials(bool urp)
         {
-            Run();
-            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            const string path = Root + "/Resources/Materials.asset";
+            var set = AssetDatabase.LoadAssetAtPath<MaterialSet>(path);
+            if (set == null)
             {
-                scenes = new[] { BootScene }, target = BuildTarget.StandaloneWindows64, targetGroup = BuildTargetGroup.Standalone,
-                locationPathName = "Builds/Windows/Nightpost.exe"
-            });
-            Finish(report);
+                set = ScriptableObject.CreateInstance<MaterialSet>();
+                AssetDatabase.CreateAsset(set, path);
+            }
+            string folder = Art + (urp ? "/URP/" : "/HDRP/");
+            set.paints = Array.ConvertAll(Palette.Names, name => Keep(folder + name + ".mat", () => urp ? UrpPaint(name) : HdrpPaint(name)));
+            set.land = Keep(folder + "Terrain.mat", () => new Material(Need(urp ? "Universal Render Pipeline/Terrain/Lit" : "HDRP/TerrainLit")) { enableInstancing = true });
+            set.sky = urp ? Keep(folder + "Sky.mat", () => new Material(Need("Nightpost/Gradient Sky"))) : null;
+            EditorUtility.SetDirty(set);
         }
 
-        [MenuItem("Nightpost/Build Android")]
+        /// <summary>Returns the material at this path, making it only if it is missing, so hand edits survive.</summary>
+        static Material Keep(string path, Func<Material> make)
+        {
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m != null) return m;
+            m = make();
+            AssetDatabase.CreateAsset(m, path);
+            return m;
+        }
+
+        static Material Plain(string shader, string name)
+        {
+            var m = new Material(Need(shader)) { enableInstancing = true };
+            m.SetColor("_BaseColor", Palette.Of(name));
+            m.SetFloat("_Smoothness", name == "Water" ? 0.94f : 0.25f);
+            return m;
+        }
+
+        static Material HdrpPaint(string name)
+        {
+            var m = Plain("HDRP/Lit", name);
+            if (Palette.Glows(name)) HDMaterial.SetEmissiveColor(m, Palette.Of(name).linear * (name == "Window" ? 6 : 14));
+            HDMaterial.ValidateMaterial(m);
+            return m;
+        }
+
+        static Material UrpPaint(string name)
+        {
+            var m = Plain("Universal Render Pipeline/Lit", name);
+            if (!Palette.Glows(name)) return m;
+            m.EnableKeyword("_EMISSION");
+            m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            m.SetColor("_EmissionColor", Palette.Of(name).linear * (name == "Window" ? 1.6f : 4));
+            return m;
+        }
+
+        static Shader Need(string name) => Shader.Find(name) ?? throw new InvalidOperationException("The shader '" + name + "' was not found. Check that the HDRP and URP packages are installed.");
+
+        // ---- builds ----
+
+        [MenuItem("Nightpost/Build PC (HDRP)")]
+        public static void BuildWindows() => Build(NamedBuildTarget.Standalone, BuildTargetGroup.Standalone, BuildTarget.StandaloneWindows64, "Builds/Windows/Nightpost.exe");
+
+        [MenuItem("Nightpost/Build Android (URP)")]
         public static void BuildAndroid()
         {
-            // HDRP has no Android support, so this stops with a clear reason instead of producing a broken APK.
-            if (GraphicsSettings.defaultRenderPipeline is HDRenderPipelineAsset)
-                throw new BuildFailedException("HDRP does not support Android. See 'Android' in Docs/DECISIONS.md.");
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
-            Finish(BuildPipeline.BuildPlayer(new BuildPlayerOptions
-            {
-                scenes = new[] { BootScene }, target = BuildTarget.Android, targetGroup = BuildTargetGroup.Android,
-                locationPathName = "Builds/Android/Nightpost.apk"
-            }));
+            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
+            PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
+            PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.Vulkan, GraphicsDeviceType.OpenGLES3 });
+            PlayerSettings.openGLRequireES31 = true;
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
+            PlayerSettings.allowedAutorotateToPortrait = PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+            PlayerSettings.allowedAutorotateToLandscapeLeft = PlayerSettings.allowedAutorotateToLandscapeRight = true;
+            EditorUserBuildSettings.buildAppBundle = false;
+            Build(NamedBuildTarget.Android, BuildTargetGroup.Android, BuildTarget.Android, "Builds/Android/Nightpost.apk");
         }
 
-        static void Finish(BuildReport report)
+        static void Build(NamedBuildTarget named, BuildTargetGroup group, BuildTarget target, string output)
         {
-            if (report.summary.result != BuildResult.Succeeded) throw new BuildFailedException("Build failed: " + report.summary.totalErrors + " errors.");
-            Debug.Log("Built " + report.summary.outputPath);
+            if (EditorUserBuildSettings.activeBuildTarget != target && !EditorUserBuildSettings.SwitchActiveBuildTarget(named, target))
+                throw new BuildFailedException("Unity could not switch to " + target + ". Add its build support module in Unity Hub.");
+            SetUp(target);
+            var summary = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { BootScene }, target = target, targetGroup = group, locationPathName = output }).summary;
+            if (summary.result != BuildResult.Succeeded) throw new BuildFailedException("Build failed: " + summary.totalErrors + " errors.");
+            string line = string.Format("{0:yyyy-MM-dd HH:mm}  {1}  {2:0.0} MB  built in {3:0} s", DateTime.Now, target, summary.totalSize / 1048576.0, summary.totalTime.TotalSeconds);
+            File.AppendAllText("Builds/sizes.txt", line + "\n");
+            Debug.Log("Built " + output + ". " + line);
         }
     }
 }

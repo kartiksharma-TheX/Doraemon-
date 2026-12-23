@@ -1,0 +1,122 @@
+using Nightpost.Core;
+using Nightpost.Game;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.Scripting;
+
+[assembly: AlwaysLinkAssembly] // nothing references this assembly, so code stripping would remove it
+
+namespace Nightpost.Urp
+{
+    /// <summary>
+    /// The Android version of the night: gradient sky, distance fog, trilight ambient and URP post effects.
+    /// URP has no automatic exposure, so these colours are already at display brightness.
+    /// </summary>
+    public sealed class UrpAtmosphere : NightSky
+    {
+        // Fog does not cover the skybox in URP, so Bottom (the horizon) matches Fog to hide the seam.
+        static readonly NightLook[] Looks =
+        {
+            new NightLook { Top = new Color(0.16f, 0.11f, 0.24f), Middle = new Color(0.52f, 0.28f, 0.36f), Bottom = new Color(0.30f, 0.19f, 0.25f), Fog = new Color(0.30f, 0.19f, 0.25f), Moon = new Color(1.0f, 0.78f, 0.80f), MoonPower = 0.45f, FogMetres = 170 },
+            new NightLook { Top = new Color(0.03f, 0.045f, 0.12f), Middle = new Color(0.11f, 0.15f, 0.28f), Bottom = new Color(0.08f, 0.11f, 0.20f), Fog = new Color(0.08f, 0.11f, 0.20f), Moon = new Color(0.66f, 0.76f, 1.0f), MoonPower = 0.32f, FogMetres = 120 },
+            new NightLook { Top = new Color(0.07f, 0.02f, 0.04f), Middle = new Color(0.36f, 0.09f, 0.08f), Bottom = new Color(0.20f, 0.06f, 0.06f), Fog = new Color(0.20f, 0.06f, 0.06f), Moon = new Color(1.0f, 0.42f, 0.34f), MoonPower = 0.32f, FogMetres = 75 }
+        };
+
+        const float CandelaToUrp = 0.2f; // URP lights have no real unit; this puts a street lamp near 1 on the ground below it
+
+        static readonly int TopId = Shader.PropertyToID("_Top"), MiddleId = Shader.PropertyToID("_Middle"), BottomId = Shader.PropertyToID("_Bottom");
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void Register()
+        {
+            if (!(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset)) return;
+            var go = new GameObject("Atmosphere");
+            DontDestroyOnLoad(go);
+            Atmosphere.Current = go.AddComponent<UrpAtmosphere>();
+        }
+
+        Light moon;
+        Material sky;
+        UniversalRenderPipelineAsset asset;
+        float oldScale, oldShadows;
+        int oldMsaa, oldCascades;
+
+        protected override NightLook LookOf(SkyPhase phase) => Looks[(int)phase];
+
+        public override void Build(Transform parent)
+        {
+            transform.SetParent(parent, false);
+            var go = new GameObject("Moon");
+            go.transform.SetParent(transform, false);
+            go.transform.rotation = MoonAngle;
+            moon = go.AddComponent<Light>();
+            moon.type = LightType.Directional;
+            moon.shadows = LightShadows.Soft;
+
+            var set = MaterialSet.Active;
+            if (set != null && set.sky != null) RenderSettings.skybox = sky = new Material(set.sky);
+            RenderSettings.sun = moon;
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Exponential;
+
+            var volume = gameObject.AddComponent<Volume>();
+            volume.isGlobal = true;
+            var profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            volume.sharedProfile = profile;
+            profile.Add<Tonemapping>().mode.Override(TonemappingMode.ACES);
+            var bloom = profile.Add<Bloom>();
+            bloom.threshold.Override(1); bloom.intensity.Override(0.5f); bloom.scatter.Override(0.65f);
+            profile.Add<Vignette>().intensity.Override(0.28f);
+            profile.Add<FilmGrain>().intensity.Override(0.2f);
+        }
+
+        protected override void Apply(NightLook l)
+        {
+            if (sky != null) { sky.SetColor(TopId, l.Top); sky.SetColor(MiddleId, l.Middle); sky.SetColor(BottomId, l.Bottom); }
+            RenderSettings.ambientSkyColor = l.Top;
+            RenderSettings.ambientEquatorColor = l.Middle * 0.6f;
+            RenderSettings.ambientGroundColor = l.Bottom * 0.4f;
+            RenderSettings.fogColor = l.Fog;
+            RenderSettings.fogDensity = 1 / l.FogMetres; // the same falloff as HDRP's mean free path
+            moon.color = l.Moon;
+            moon.intensity = l.MoonPower;
+        }
+
+        public override void Configure(Camera camera, QualitySettingsPlan q)
+        {
+            bool low = q.Tier == QualityTier.Low, high = q.Tier >= QualityTier.High;
+            var data = camera.GetUniversalAdditionalCameraData();
+            data.renderPostProcessing = true;
+            data.antialiasing = low ? AntialiasingMode.FastApproximateAntialiasing : AntialiasingMode.None; // others use MSAA
+            camera.allowDynamicResolution = true;
+
+            if (asset == null)
+            {
+                asset = (UniversalRenderPipelineAsset)GraphicsSettings.currentRenderPipeline;
+                oldScale = asset.renderScale; oldShadows = asset.shadowDistance; oldMsaa = asset.msaaSampleCount; oldCascades = asset.shadowCascadeCount;
+            }
+            asset.renderScale = low ? 0.7f : high ? 1 : 0.85f;
+            asset.shadowDistance = low ? 25 : high ? 60 : 40;
+            asset.msaaSampleCount = low ? 1 : high ? 4 : 2;
+            asset.shadowCascadeCount = high ? 2 : 1;
+        }
+
+        // In the editor the pipeline asset is a real file, so put it back after Play mode.
+        void OnDestroy()
+        {
+            if (asset == null) return;
+            asset.renderScale = oldScale; asset.shadowDistance = oldShadows; asset.msaaSampleCount = oldMsaa; asset.shadowCascadeCount = oldCascades;
+        }
+
+        public override Light AddLight(GameObject on, LightType type, float lumens, float range, Color colour)
+        {
+            var l = on.AddComponent<Light>();
+            l.type = type; l.range = range; l.color = colour;
+            // The same lumen to candela rule HDRP uses: the whole sphere for a point, a fixed cone for a spot.
+            l.intensity = lumens / (type == LightType.Point ? 4 * Mathf.PI : Mathf.PI) * CandelaToUrp;
+            return l;
+        }
+    }
+}

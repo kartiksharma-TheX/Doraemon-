@@ -5,7 +5,7 @@ namespace Nightpost.Game
 {
     /// <summary>
     /// Everything that depends on the render pipeline goes through here, so gameplay code never
-    /// references HDRP. The Nightpost.Hdrp assembly registers the real implementation at startup.
+    /// references HDRP or URP. Nightpost.Hdrp (PC) or Nightpost.Urp (Android) registers itself at startup.
     /// </summary>
     public interface IAtmosphere
     {
