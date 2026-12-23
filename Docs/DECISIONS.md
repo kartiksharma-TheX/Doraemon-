@@ -13,7 +13,7 @@ HDRP does not support Android, so the project has both pipelines installed and p
 |---|---|---|
 | Pipeline asset | `Settings/HDRP.asset` | `Settings/URP.asset`, Forward+ renderer |
 | Materials | `Art/Materials/HDRP` | `Art/Materials/URP`, same names |
-| Sky, fog, light, post | `Scripts/Hdrp` | `Scripts/Urp`, `Shaders/GradientSky.shader` |
+| Sky, fog, light, post | `Scripts/Hdrp`, `Shaders/HdNightSky.shader` | `Scripts/Urp`, `Shaders/NightSky.shader` |
 | Resolution | Full | 70 to 100% of the tier's scale, by frame time |
 | Graphics API | DirectX | Vulkan, then OpenGL ES 3.1 |
 
@@ -41,6 +41,15 @@ Names, districts and events are ScriptableObjects in `Resources/Data`. `GameData
 - The NavMesh covers 180 m around the player and rebuilds as they move. One bake for the whole map would be too heavy for phones.
 - North is +Z in code. The brief used -Z.
 
+## Night sky
+Both versions paint the same night (`Shaders/NightSky.hlsl`): gradient, last light, stars, thin clouds and the moon. On PC it is painted behind HDRP's Physically Based Sky, which adds moonlight scattered by the air. Letting HDRP work out the whole sky was tried and dropped: at night it left the town almost unlit. Both use the Neutral curve, because ACES turns dark scenes solid black.
+
+## Cutscenes
+One data file per scene (`Resources/Cutscenes/cs00.json`) holds the shots, lights, movement, sounds and captions. `Cutscene.cs` turns it into a Timeline with Cinemachine cameras. The Blender preview and the game read the same file, so they cannot drift apart. The scripts and shot lists are in `cinematics/`.
+
+## Sound and music
+Origins are in `Docs/SOUND.md`. Music is four layers that follow the danger. PC is mixed to -24 LUFS and phones to -18.
+
 ## Cherry trees
 Trees are grown in code (`CherryTree.cs`): five shapes with three detail levels each, and a blossom texture that is also drawn in code. The brief suggested MTree. Growing them here means no third-party art, and the shapes can be tested and drawn without Unity. `Docs/img/cherry-trees.png` is an offline drawing of the meshes, not a game screenshot.
 
@@ -53,4 +62,4 @@ Trees are grown in code (`CherryTree.cs`): five shapes with three detail levels 
 | 16 or 24 side events | 16, from the newer document |
 
 ## Packages not used yet
-Timeline, Cinemachine, VFX Graph, Shader Graph and Addressables are installed for milestone 2. Nothing in milestone 1 calls them.
+VFX Graph, Shader Graph and Addressables are installed for milestone 2. Nothing calls them yet. Timeline and Cinemachine are used by the opening.

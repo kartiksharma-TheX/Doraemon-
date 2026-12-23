@@ -49,7 +49,7 @@ for job in api(f"actions/runs/{RUN}/attempts/1/jobs?per_page=50")["jobs"]:
 
 sizes = "\n".join(open(f).read().strip() for f in glob.glob("in/*/sizes.txt")) or "Nothing was built."
 results = [f"{f.split('/')[1]}: {open(f, encoding='utf-8-sig').read().strip()}" for f in sorted(glob.glob("in/launch-*/result.txt"))]
-post("Build report", f"{sizes}\n\n" + ("\n".join(results) or "Nothing was launched."), os.environ.get("PROBE", ""))
+post("Build report", f"{sizes}\n\n" + ("\n".join(results) or "Nothing was launched."), open("assets.txt").read() if os.path.exists("assets.txt") else "")
 for f in sorted(glob.glob("in/launch-*/unity.txt")):
     post(f"Player log: {f.split('/')[1]}", "What the game logged", open(f, encoding="utf-8", errors="replace").read())
 subprocess.run("sudo apt-get -qq install -y imagemagick >/dev/null", shell=True)

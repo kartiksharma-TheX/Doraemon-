@@ -15,6 +15,9 @@ on:
         description: With an earlier run, also start its APK and PC version again.
         type: boolean
         default: false
+      assets:
+        description: With an earlier run, also describe these Poly Haven assets, such as "texture:red_brick_03 model:street_lamp_01".
+        default: ""
 
 permissions:
   contents: read
@@ -232,9 +235,14 @@ jobs:
         with:
           path: in
           pattern: launch-*
-      - name: Can this server download from Poly Haven?
-        run: echo "PROBE=Poly Haven 2k sky, http code and bytes $(curl -sS -m 60 -o sky.hdr -w '%{http_code} %{size_download}' https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/qwantani_dusk_2_puresky_2k.hdr) md5 $(md5sum sky.hdr | cut -d' ' -f1)" >> "$GITHUB_ENV"
-        continue-on-error: true
+      # Only when reading an earlier run: lists Poly Haven files with their checksums, for Tools/assets.csv.
+      - name: Describe assets
+        if: inputs.assets
+        env:
+          ASSETS: ${{ inputs.assets }}
+        run: |
+          sudo apt-get -qq install -y python3-pil >/dev/null
+          python3 Tools/get-assets.py --list in/launch-assets $ASSETS > assets.txt
       - run: python3 Tools/ci-report.py
         env:
           GH_TOKEN: ${{ github.token }}
