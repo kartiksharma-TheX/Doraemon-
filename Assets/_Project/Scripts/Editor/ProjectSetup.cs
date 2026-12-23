@@ -167,7 +167,7 @@ namespace Nightpost.EditorTools
             var m = new Material(Need(shader)) { enableInstancing = true };
             m.SetColor("_BaseColor", Palette.Of(name));
             m.SetFloat("_Smoothness", Palette.Smooth(name));
-            if (name == "Brass") m.SetFloat("_Metallic", 0.8f);
+            if (name == "Brass") m.SetFloat("_Metallic", 0.3f); // old brass; pure metal is black in a room with nothing to reflect
             return m;
         }
 
