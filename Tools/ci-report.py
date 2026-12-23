@@ -46,10 +46,8 @@ for job in api(f"actions/runs/{RUN}/attempts/1/jobs?per_page=50")["jobs"]:
     # Drop the time stamp in front of each line.
     lines = [l.split(" ", 1)[-1] for l in log_of(job["id"]).splitlines()]
     if built:  # a green build can still have skipped something
-        said = list(dict.fromkeys(l for l in lines if WARNING.search(l)))
+        said = list(dict.fromkeys(l for l in lines if WARNING.search(l) and not re.search(r"^\s*Pass |keysym|libxml2|\.meta$", l)))
         post(f"Notes: {job['name']}", f"{len(lines)} lines, {len(said)} worth a look", "\n".join(l[:300] for l in said))
-        at = next((i for i, l in enumerate(lines) if "textures are missing" in l), None)
-        if at: post(f"Around it: {job['name']}", str(at), "\n".join(l[:260] for l in lines[max(0, at - 170):at + 25]))
         continue
     errors = list(dict.fromkeys(l for l in lines if ERROR.search(l) and not NOISE.search(l)))
     stop = next((i for i, l in enumerate(lines) if STOP.search(l)), len(lines))

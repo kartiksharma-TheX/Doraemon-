@@ -191,8 +191,24 @@ namespace Nightpost.EditorTools
 
         static Texture2D Map(string file, string kind)
         {
-            string path = Root + "/Art/Downloaded/" + file + "_" + kind;
-            return AssetDatabase.LoadAssetAtPath<Texture2D>(path + ".jpg") ?? AssetDatabase.LoadAssetAtPath<Texture2D>(path + ".png");
+            string path = Root + "/Art/Downloaded/" + file + "_" + kind + ".jpg";
+            if (!File.Exists(path)) path = Path.ChangeExtension(path, ".png");
+            if (!File.Exists(path)) return Application.isBatchMode ? throw new BuildFailedException(path + " was not fetched. Run Tools/get-assets.py.") : (Texture2D)null;
+            var t = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if (t != null) return t;
+            string before = Known(path);
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate);
+            t = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if (t == null) throw new BuildFailedException(path + " is on disk but Unity does not give it as a texture. Before importing it again: " + before + ". After: " + Known(path) + ".");
+            Debug.LogWarning(path + " had to be imported again. Before: " + before + ". After: " + Known(path) + ".");
+            return t;
+        }
+
+        static string Known(string path)
+        {
+            var importer = AssetImporter.GetAtPath(path);
+            return "id '" + AssetDatabase.AssetPathToGUID(path) + "', type " + AssetDatabase.GetMainAssetTypeAtPath(path) + ", " + (importer is TextureImporter i ? i.textureType + " " + i.textureShape : "importer " + importer)
+                + ", holds " + string.Join(" + ", AssetDatabase.LoadAllAssetsAtPath(path).Select(a => a == null ? "nothing" : a.GetType().Name + " " + a.name));
         }
 
         /// <summary>Colour, bumps, and a mask of metal, shade and smoothness, which both Lit shaders read the same way.</summary>

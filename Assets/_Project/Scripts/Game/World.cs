@@ -271,14 +271,27 @@ namespace Nightpost.Game
         public void HouseView(string district, out Vector3 at, out float yaw)
         {
             at = StopAt(district); yaw = 0;
-            foreach (var b in TownPlan.Blocks(TownPlan.Get(district)))
+            var blocks = TownPlan.Blocks(TownPlan.Get(district));
+            foreach (var b in blocks)
             {
                 if (b.Kind != BlockKind.Building) continue;
                 Home(b, out float front);
-                at = new Vector3(b.X, 0, b.Z) + Quaternion.Euler(0, front + 18, 0) * Vector3.forward * 13;
-                at.y = Surface(at.x, at.z); yaw = front + 198;
+                var house = new Vector3(b.X, 0, b.Z);
+                var stand = house + Quaternion.Euler(0, front + 18, 0) * Vector3.forward * 13;
+                if (blocks.Exists(o => !(o.X == b.X && o.Z == b.Z) && Between(o, house, stand))) continue; // a neighbour is in the way
+                at = stand; at.y = Surface(at.x, at.z); yaw = front + 198;
                 return;
             }
+        }
+
+        static bool Between(Block o, Vector3 from, Vector3 to)
+        {
+            for (int i = 0; i <= 14; i++)
+            {
+                var p = Vector3.Lerp(from, to, i / 14f);
+                if (Mathf.Abs(p.x - o.X) < o.SizeX / 2 + 1.5f && Mathf.Abs(p.z - o.Z) < o.SizeZ / 2 + 1.5f) return true;
+            }
+            return false;
         }
 
         /// <summary>A model from Tools/models with its near and far versions, in this pipeline's paints.</summary>
