@@ -34,6 +34,7 @@ namespace Nightpost.Tests
             Assert.IsNotNull(Resources.Load<Texture2D>("Sky/Moon"), "the moon has no face");
             var set = MaterialSet.Active;
             Assert.AreEqual(2, set.layers.Length, "ground textures");
+            Assert.IsTrue(set.land.IsKeywordEnabled("_NORMALMAP") && set.land.IsKeywordEnabled("_MASKMAP"), "the ground ignores its bumps and shine");
             foreach (string name in new[] { "Plaster", "Brick", "Stone", "Slate", "Timber", "Bark", "street_lamp_01", "painted_wooden_bench", "wine_barrel_01", "wooden_crate_02" })
                 Assert.IsNotNull(set.Find(name)?.mainTexture, name + " has no picture");
         }

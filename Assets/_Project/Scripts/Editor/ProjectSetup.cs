@@ -152,11 +152,16 @@ namespace Nightpost.EditorTools
             set.land = Keep(folder + "Terrain.mat", () =>
             {
                 var m = new Material(Need(urp ? "Universal Render Pipeline/Terrain/Lit" : "HDRP/TerrainLit")) { enableInstancing = true };
-                if (set.layers.Length > 0) { m.EnableKeyword("_NORMALMAP"); m.EnableKeyword("_MASKMAP"); }
                 if (!urp) HDMaterial.ValidateMaterial(m);
                 return m;
             });
-            if (set.layers.Length == 0) Debug.LogWarning("The downloaded textures are missing, so the town will have plain colours. Run Tools/get-assets.py.");
+            if (set.layers.Length > 0)
+            {
+                // After the file exists: HDRP clears these when it first imports a material, and the ground then became a mirror.
+                set.land.EnableKeyword("_NORMALMAP"); set.land.EnableKeyword("_MASKMAP");
+                EditorUtility.SetDirty(set.land);
+            }
+            else Debug.LogWarning("The downloaded textures are missing, so the town will have plain colours. Run Tools/get-assets.py.");
             set.sky = Keep(folder + "Sky.mat", () => new Material(Need(urp ? "Nightpost/Night Sky" : "Nightpost/HD Night Sky")));
             EditorUtility.SetDirty(set);
         }

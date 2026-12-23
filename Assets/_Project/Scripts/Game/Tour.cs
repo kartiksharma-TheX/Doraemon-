@@ -68,26 +68,6 @@ namespace Nightpost.Game
                 game.Player.Tilt(-7);
                 yield return Stop("town-lamp-" + district);
             }
-            // Looking for what washes out the ground on PC: the same place with one thing at a time switched off.
-            if (Application.platform == RuntimePlatform.WindowsPlayer)
-            {
-                game.World.LampView("D02", out at, out yaw);
-                yield return game.Visit(at, yaw, SkyPhase.DeepBlue);
-                game.Player.Tilt(12);
-                yield return Stop("ground-as-is");
-                var land = FindFirstObjectByType<Terrain>().terrainData;
-                foreach (string part in new[] { "bumps", "shine", "volumetric", "fog", "moon" })
-                {
-                    foreach (var l in land.terrainLayers)
-                    {
-                        if (part == "bumps") l.normalScale = 0;
-                        if (part == "shine") l.maskMapRemapMax = new Vector4(1, 1, 1, 0);
-                    }
-                    land.terrainLayers = land.terrainLayers;
-                    Atmosphere.Current.Without(part);
-                    yield return Stop("ground-no-" + part);
-                }
-            }
             Debug.Log("NIGHTPOST TOUR END");
         }
 

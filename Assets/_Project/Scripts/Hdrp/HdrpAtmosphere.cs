@@ -112,13 +112,6 @@ namespace Nightpost.Hdrp
             fog.enableVolumetricFog.Override(q.Tier >= QualityTier.High);
         }
 
-        public override void Without(string part)
-        {
-            if (part == "volumetric") fog.enableVolumetricFog.Override(false);
-            if (part == "fog") fog.enabled.Override(false);
-            if (part == "moon") moon.enabled = false;
-        }
-
         public override float MoonLux => moon.intensity * 1.8f; // lamps in a scene are set by this; indoors on PC they have to do more of the work
 
         public override Light AddLight(GameObject on, LightType type, float lumens, float range, Color colour)
