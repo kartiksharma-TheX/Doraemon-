@@ -197,7 +197,7 @@ namespace Nightpost.EditorTools
             }
             if (!Palette.Glows(name)) return m;
             m.EnableKeyword("_EMISSION");
-            m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive; // with None, URP turns the glow off again
             m.SetColor("_EmissionColor", Palette.Of(name).linear * (name == "Window" ? 1.6f : 4));
             return m;
         }

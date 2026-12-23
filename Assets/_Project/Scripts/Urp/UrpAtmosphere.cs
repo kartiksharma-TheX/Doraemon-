@@ -18,9 +18,9 @@ namespace Nightpost.Urp
         // Fog does not cover the skybox in URP, so Bottom (the horizon) matches Fog to hide the seam.
         static readonly NightLook[] Looks =
         {
-            new NightLook { Top = new Color(0.16f, 0.11f, 0.24f), Middle = new Color(0.52f, 0.28f, 0.36f), Bottom = new Color(0.30f, 0.19f, 0.25f), Fog = new Color(0.30f, 0.19f, 0.25f), Moon = new Color(1.0f, 0.78f, 0.80f), MoonPower = 0.45f, FogMetres = 170 },
-            new NightLook { Top = new Color(0.03f, 0.045f, 0.12f), Middle = new Color(0.11f, 0.15f, 0.28f), Bottom = new Color(0.08f, 0.11f, 0.20f), Fog = new Color(0.08f, 0.11f, 0.20f), Moon = new Color(0.66f, 0.76f, 1.0f), MoonPower = 0.32f, FogMetres = 120 },
-            new NightLook { Top = new Color(0.07f, 0.02f, 0.04f), Middle = new Color(0.36f, 0.09f, 0.08f), Bottom = new Color(0.20f, 0.06f, 0.06f), Fog = new Color(0.20f, 0.06f, 0.06f), Moon = new Color(1.0f, 0.42f, 0.34f), MoonPower = 0.32f, FogMetres = 75 }
+            new NightLook { Top = new Color(0.36f, 0.28f, 0.44f), Middle = new Color(0.60f, 0.43f, 0.51f), Bottom = new Color(0.50f, 0.36f, 0.42f), Fog = new Color(0.50f, 0.36f, 0.42f), Moon = new Color(1.0f, 0.78f, 0.80f), MoonPower = 1.0f, FogMetres = 170 },
+            new NightLook { Top = new Color(0.03f, 0.045f, 0.12f), Middle = new Color(0.11f, 0.15f, 0.28f), Bottom = new Color(0.08f, 0.11f, 0.20f), Fog = new Color(0.08f, 0.11f, 0.20f), Moon = new Color(0.66f, 0.76f, 1.0f), MoonPower = 0.7f, FogMetres = 120 },
+            new NightLook { Top = new Color(0.07f, 0.02f, 0.04f), Middle = new Color(0.36f, 0.09f, 0.08f), Bottom = new Color(0.20f, 0.06f, 0.06f), Fog = new Color(0.20f, 0.06f, 0.06f), Moon = new Color(1.0f, 0.42f, 0.34f), MoonPower = 0.6f, FogMetres = 75 }
         };
 
         const float CandelaToUrp = 0.2f; // URP lights have no real unit; this puts a street lamp near 1 on the ground below it
@@ -65,7 +65,7 @@ namespace Nightpost.Urp
             volume.isGlobal = true;
             var profile = ScriptableObject.CreateInstance<VolumeProfile>();
             volume.sharedProfile = profile;
-            profile.Add<Tonemapping>().mode.Override(TonemappingMode.ACES);
+            profile.Add<Tonemapping>().mode.Override(TonemappingMode.Neutral); // ACES expects automatic exposure and turned this nearly black
             var bloom = profile.Add<Bloom>();
             bloom.threshold.Override(1); bloom.intensity.Override(0.5f); bloom.scatter.Override(0.65f);
             profile.Add<Vignette>().intensity.Override(0.28f);
@@ -75,9 +75,9 @@ namespace Nightpost.Urp
         protected override void Apply(NightLook l)
         {
             if (sky != null) { sky.SetColor(TopId, l.Top); sky.SetColor(MiddleId, l.Middle); sky.SetColor(BottomId, l.Bottom); }
-            RenderSettings.ambientSkyColor = l.Top;
-            RenderSettings.ambientEquatorColor = l.Middle * 0.6f;
-            RenderSettings.ambientGroundColor = l.Bottom * 0.4f;
+            RenderSettings.ambientSkyColor = l.Middle * 1.2f;
+            RenderSettings.ambientEquatorColor = l.Middle;
+            RenderSettings.ambientGroundColor = l.Bottom * 0.6f;
             RenderSettings.fogColor = l.Fog;
             RenderSettings.fogDensity = 1 / l.FogMetres; // the same falloff as HDRP's mean free path
             moon.color = l.Moon;

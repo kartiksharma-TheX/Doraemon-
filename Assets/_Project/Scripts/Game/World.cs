@@ -97,6 +97,10 @@ namespace Nightpost.Game
             land.name = "Land";
             land.transform.SetParent(transform, false);
             land.transform.position = new Vector3(-TownPlan.Half, 0, -TownPlan.Half);
+            // Named here on purpose: Unity adds this collider itself, so the Android build saw no use of it and left it out.
+            var ground = land.GetComponent<TerrainCollider>();
+            if (ground == null) ground = land.AddComponent<TerrainCollider>();
+            ground.terrainData = data;
             var terrain = land.GetComponent<Terrain>();
             terrain.materialTemplate = LandMaterial();
             terrain.drawInstanced = true;
@@ -128,6 +132,9 @@ namespace Nightpost.Game
             nav = new NavMeshData(0);
             NavMesh.AddNavMeshData(nav);
             Petals();
+            Physics.SyncTransforms();
+            var start = StopAt("D01");
+            if (!Physics.Raycast(start + Vector3.up * 3, Vector3.down, 6)) { Debug.LogError("There is no solid ground at " + start + "."); yield break; }
             Ready = true;
         }
 
