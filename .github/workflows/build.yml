@@ -157,7 +157,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(inputs.relaunch && '[{"name":"gles","gpu":"swiftshader_indirect"},{"name":"angle","gpu":"swangle_indirect"},{"name":"vulkan","gpu":"swiftshader_indirect","extra":"-force-vulkan"}]' || '[{"name":"gles","gpu":"swiftshader_indirect"}]') }}
+        include: ${{ fromJSON(inputs.relaunch && '[{"name":"gles","api":36,"gpu":"swiftshader_indirect"},{"name":"angle","api":36,"gpu":"swangle_indirect"},{"name":"vulkan","api":36,"gpu":"swiftshader_indirect","extra":"-force-vulkan"},{"name":"gles-34","api":34,"gpu":"swiftshader_indirect"}]' || '[{"name":"gles","api":36,"gpu":"swiftshader_indirect"}]') }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -171,10 +171,10 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      # This image translates ARM64 code, which is what the APK holds.
+      # This image translates ARM64 code, which is what the APK holds. The Android 14 one stops Unity at random with an illegal instruction.
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           ram-size: 4096M

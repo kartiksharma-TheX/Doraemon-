@@ -8,7 +8,7 @@ mkdir -p "$out"
 
 finish() {
   adb logcat -d > "$out/logcat.txt"
-  grep -E " Unity |CRASH|FATAL|libc  *:|Vulkan" "$out/logcat.txt" | cut -c1-400 | tail -150 | tee "$out/unity.txt"
+  grep -E " Unity |CRASH|FATAL|libc  *:|Vulkan" "$out/logcat.txt" | grep -v "Access denied" | cut -c1-300 | tail -170 | tee "$out/unity.txt"
   echo "$2" | tee "$out/result.txt"
   [ "$1" = 0 ] || echo "::error title=The APK did not launch::$2"
   exit "$1"
