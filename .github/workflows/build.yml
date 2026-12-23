@@ -172,6 +172,27 @@ jobs:
           path: launch
           retention-days: 14
 
+  # Copies the errors, sizes and screenshot into a check on the commit, where they can be read without downloading logs.
+  report:
+    name: Report
+    needs: [secrets, android, pc, launch]
+    if: ${{ !cancelled() && needs.secrets.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+      checks: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          path: in
+      - run: python3 Tools/ci-report.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   release:
     name: GitHub Release
     needs: [android, pc]
