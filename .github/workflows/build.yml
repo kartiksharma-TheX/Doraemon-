@@ -232,6 +232,9 @@ jobs:
         with:
           path: in
           pattern: launch-*
+      - name: Can this server download from Poly Haven?
+        run: echo "PROBE=Poly Haven 2k sky, http code and bytes $(curl -sS -m 60 -o sky.hdr -w '%{http_code} %{size_download}' https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/qwantani_dusk_2_puresky_2k.hdr) md5 $(md5sum sky.hdr | cut -d' ' -f1)" >> "$GITHUB_ENV"
+        continue-on-error: true
       - run: python3 Tools/ci-report.py
         env:
           GH_TOKEN: ${{ github.token }}

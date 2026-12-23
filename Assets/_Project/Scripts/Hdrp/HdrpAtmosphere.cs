@@ -16,8 +16,8 @@ namespace Nightpost.Hdrp
         static readonly NightLook[] Looks =
         {
             new NightLook { Top = new Color(0.13f, 0.09f, 0.24f), Middle = new Color(0.56f, 0.28f, 0.38f), Bottom = new Color(0.54f, 0.29f, 0.33f), Glow = new Color(0.50f, 0.20f, 0.12f), Moon = new Color(1.0f, 0.78f, 0.80f), MoonPower = 2.4f, MoonNits = 1.7f, Fog = new Color(0.85f, 0.66f, 0.72f), FogMetres = 170, Stars = 0.25f },
-            new NightLook { Top = new Color(0.010f, 0.016f, 0.050f), Middle = new Color(0.025f, 0.040f, 0.100f), Bottom = new Color(0.022f, 0.034f, 0.072f), Glow = new Color(0.008f, 0.020f, 0.055f), Moon = new Color(0.66f, 0.76f, 1.0f), MoonPower = 3.2f, MoonNits = 0.5f, Fog = new Color(0.55f, 0.64f, 0.85f), FogMetres = 120, Stars = 0.45f },
-            new NightLook { Top = new Color(0.024f, 0.005f, 0.011f), Middle = new Color(0.100f, 0.016f, 0.015f), Bottom = new Color(0.068f, 0.012f, 0.012f), Glow = new Color(0.16f, 0.016f, 0.007f), Moon = new Color(1.0f, 0.42f, 0.34f), MoonPower = 2.8f, MoonNits = 0.6f, Fog = new Color(0.80f, 0.42f, 0.38f), FogMetres = 75, Stars = 0.06f }
+            new NightLook { Top = new Color(0.005f, 0.008f, 0.026f), Middle = new Color(0.013f, 0.021f, 0.056f), Bottom = new Color(0.012f, 0.018f, 0.040f), Glow = new Color(0.005f, 0.012f, 0.032f), Moon = new Color(0.66f, 0.76f, 1.0f), MoonPower = 1.8f, MoonNits = 0.5f, Fog = new Color(0.55f, 0.64f, 0.85f), FogMetres = 120, Stars = 0.45f },
+            new NightLook { Top = new Color(0.012f, 0.003f, 0.006f), Middle = new Color(0.052f, 0.007f, 0.006f), Bottom = new Color(0.036f, 0.006f, 0.006f), Glow = new Color(0.10f, 0.009f, 0.004f), Moon = new Color(1.0f, 0.42f, 0.34f), MoonPower = 1.5f, MoonNits = 0.6f, Fog = new Color(0.80f, 0.42f, 0.38f), FogMetres = 75, Stars = 0.06f }
         };
 
         static readonly int TopId = Shader.PropertyToID("_Top"), MiddleId = Shader.PropertyToID("_Middle"), BottomId = Shader.PropertyToID("_Bottom"),
@@ -112,7 +112,7 @@ namespace Nightpost.Hdrp
             fog.enableVolumetricFog.Override(q.Tier >= QualityTier.High);
         }
 
-        public override float MoonLux => moon.intensity;
+        public override float MoonLux => moon.intensity * 1.8f; // lamps in a scene are set by this; indoors on PC they have to do more of the work
 
         public override Light AddLight(GameObject on, LightType type, float lumens, float range, Color colour)
         {
