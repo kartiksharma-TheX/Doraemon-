@@ -7,13 +7,17 @@ on:
     tags: ["v*"]
     paths-ignore: ["**.md", "Docs/**", "Tools/OfflineCheck/**"]
   workflow_dispatch:
+    inputs:
+      read_run:
+        description: Leave empty to build. Give the id of an earlier run to only report its errors.
+        default: ""
 
 permissions:
   contents: read
 
 # There is one Unity seat, so builds wait for each other. A build is never cancelled half way, because it would keep the seat.
 concurrency:
-  group: unity-seat
+  group: ${{ inputs.read_run && github.run_id || 'unity-seat' }}
   cancel-in-progress: false
 
 env:
@@ -22,6 +26,7 @@ env:
 jobs:
   secrets:
     name: Unity secrets
+    if: ${{ !inputs.read_run }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -176,7 +181,7 @@ jobs:
   report:
     name: Report
     needs: [secrets, android, pc, launch]
-    if: ${{ !cancelled() && needs.secrets.result == 'success' }}
+    if: ${{ !cancelled() && (inputs.read_run || needs.secrets.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -189,9 +194,12 @@ jobs:
         continue-on-error: true
         with:
           path: in
+          run-id: ${{ inputs.read_run || github.run_id }}
+          github-token: ${{ github.token }}
       - run: python3 Tools/ci-report.py
         env:
           GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.read_run || github.run_id }}
 
   release:
     name: GitHub Release

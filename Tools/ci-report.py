@@ -1,14 +1,34 @@
 """Posts the errors, build sizes and launch result of this workflow run as checks on the commit."""
-import base64, glob, json, os, re, subprocess
+import base64, glob, json, os, re, subprocess, urllib.error, urllib.request
 
-REPO, RUN, SHA = (os.environ[k] for k in ("GITHUB_REPOSITORY", "GITHUB_RUN_ID", "GITHUB_SHA"))
+REPO, RUN, SHA = (os.environ[k] for k in ("GITHUB_REPOSITORY", "RUN", "GITHUB_SHA"))
 LIMIT = 60000  # a check holds 65535 characters
 ERROR = re.compile(r"error CS|Shader error|\bException\b|\berror\b:|##\[error\]|FAILURE:|BuildFailed|Aborting batchmode|cannot be found|No space left|licen[sc]", re.I)
 
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args):
+        return None
+
+
 def api(path, body=None):
-    cmd = ["gh", "api", f"repos/{REPO}/{path}"] + (["--input", "-"] if body else [])
-    return subprocess.run(cmd, input=json.dumps(body) if body else None, capture_output=True, text=True, errors="replace").stdout
+    request = urllib.request.Request(f"https://api.github.com/repos/{REPO}/{path}", json.dumps(body).encode() if body else None,
+                                     {"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Accept": "application/vnd.github+json"})
+    with urllib.request.urlopen(request) as r:
+        return json.load(r)
+
+
+def log_of(job):
+    """The log is on another host, which must not be sent the token."""
+    request = urllib.request.Request(f"https://api.github.com/repos/{REPO}/actions/jobs/{job}/logs", headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"]})
+    try:
+        urllib.request.build_opener(NoRedirect).open(request)
+        return "GitHub gave no address for the log."
+    except urllib.error.HTTPError as e:
+        if e.code != 302:
+            return f"GitHub refused the log: {e.code} {e.read().decode(errors='replace')}"
+        with urllib.request.urlopen(e.headers["Location"]) as r:
+            return r.read().decode("utf-8", "replace")
 
 
 def post(name, summary, text):
@@ -16,11 +36,11 @@ def post(name, summary, text):
                        "output": {"title": name, "summary": summary[:LIMIT], "text": text[:LIMIT]}})
 
 
-for job in json.loads(api(f"actions/runs/{RUN}/jobs?per_page=50"))["jobs"]:
+for job in api(f"actions/runs/{RUN}/attempts/1/jobs?per_page=50")["jobs"]:
     if job["conclusion"] != "failure":
         continue
     # Drop the time stamp in front of each line.
-    lines = [l.split(" ", 1)[-1] for l in api(f"actions/jobs/{job['id']}/logs").splitlines()]
+    lines = [l.split(" ", 1)[-1] for l in log_of(job["id"]).splitlines()]
     errors = list(dict.fromkeys(l for l in lines if ERROR.search(l)))
     post(f"Log: {job['name']}", f"{len(lines)} lines, {len(errors)} different error lines", "ERRORS\n" + "\n".join(errors)[:35000] + "\n\nLAST LINES\n" + "\n".join(lines[-250:])[-24000:])
 
