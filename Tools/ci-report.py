@@ -3,7 +3,9 @@ import base64, glob, json, os, re, subprocess, urllib.error, urllib.request
 
 REPO, RUN, SHA = (os.environ[k] for k in ("GITHUB_REPOSITORY", "RUN", "GITHUB_SHA"))
 LIMIT = 60000  # a check holds 65535 characters
-ERROR = re.compile(r"error CS|Shader error|\bException\b|\berror\b:|##\[error\]|FAILURE:|BuildFailed|Aborting batchmode|cannot be found|No space left|licen[sc]", re.I)
+ERROR = re.compile(r"error CS|Shader error|\bException\b|\berror\b:|##\[error\]|FAILURE:|BuildFailed|Aborting batchmode|cannot be found|No space left|No seat|\berrors?\b", re.I)
+NOISE = re.compile(r"Start importing|Licensing::|0 errors|\(at \./Library|echo \"::error")
+STOP = re.compile(r"BuildFailedException|threw exception|Aborting batchmode|Scripts have compiler errors")
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -41,8 +43,9 @@ for job in api(f"actions/runs/{RUN}/attempts/1/jobs?per_page=50")["jobs"]:
         continue
     # Drop the time stamp in front of each line.
     lines = [l.split(" ", 1)[-1] for l in log_of(job["id"]).splitlines()]
-    errors = list(dict.fromkeys(l for l in lines if ERROR.search(l)))
-    post(f"Log: {job['name']}", f"{len(lines)} lines, {len(errors)} different error lines", "ERRORS\n" + "\n".join(errors)[:35000] + "\n\nLAST LINES\n" + "\n".join(lines[-250:])[-24000:])
+    errors = list(dict.fromkeys(l for l in lines if ERROR.search(l) and not NOISE.search(l)))
+    stop = next((i for i, l in enumerate(lines) if STOP.search(l)), len(lines))
+    post(f"Log: {job['name']}", f"{len(lines)} lines, {len(errors)} different error lines", "ERRORS\n" + "\n".join(l[:600] for l in errors)[:20000] + "\n\nBEFORE IT STOPPED\n" + "\n".join(l[:400] for l in lines[max(0, stop - 400):stop + 15])[-39000:])
 
 sizes = "\n".join(open(f).read().strip() for f in glob.glob("in/*/sizes.txt")) or "Nothing was built."
 result = "\n".join(open(f).read().strip() for f in glob.glob("in/launch-evidence/result.txt")) or "The APK was not launched."

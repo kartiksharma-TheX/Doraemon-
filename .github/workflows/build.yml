@@ -5,7 +5,7 @@ on:
   push:
     branches: [main, "arena/**"]
     tags: ["v*"]
-    paths-ignore: ["**.md", "Docs/**", "Tools/OfflineCheck/**"]
+    paths-ignore: ["**.md", "Docs/**", "Tools/OfflineCheck/**", "Tools/ci-report.py"]
   workflow_dispatch:
     inputs:
       read_run:
