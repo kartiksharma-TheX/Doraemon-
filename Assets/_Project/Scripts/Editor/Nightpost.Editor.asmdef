@@ -1,0 +1,7 @@
+{
+    "name": "Nightpost.Editor",
+    "rootNamespace": "Nightpost.EditorTools",
+    "references": ["Nightpost.Core", "Nightpost.Game", "Nightpost.Hdrp", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.HighDefinition.Runtime"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": true
+}

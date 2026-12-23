@@ -1,0 +1,6 @@
+{
+    "name": "Nightpost.Hdrp",
+    "rootNamespace": "Nightpost.Hdrp",
+    "references": ["Nightpost.Core", "Nightpost.Game", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.HighDefinition.Runtime"],
+    "autoReferenced": true
+}

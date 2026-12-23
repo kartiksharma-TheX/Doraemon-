@@ -1,0 +1,354 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using Nightpost.Core;
+using UnityEngine;
+
+namespace Nightpost.Game
+{
+    public enum GameMode { Loading, Title, Playing, Paused, Map, Card, Travelling, Ended }
+
+    /// <summary>
+    /// Starts the game in whatever scene is open, owns the story state and runs the main loop.
+    /// Main beats fire on arrival, side events on Interact, and both only through their gates.
+    /// </summary>
+    public sealed class GameRoot : MonoBehaviour
+    {
+        sealed class JsonCodec : ISaveCodec
+        {
+            public string Encode(SaveData d) => JsonUtility.ToJson(d, true);
+            public SaveData Decode(string t) => JsonUtility.FromJson<SaveData>(t);
+        }
+
+        const float EventReach = 5, CallBoxReach = 6, AutosaveSeconds = 90, TravelRest = 20;
+
+        public GameMode Mode { get; private set; } = GameMode.Loading;
+        public StoryState Story { get; private set; }
+        public GateBoard Board { get; private set; }
+        public ScareBudget Scares { get; private set; }
+        public SaveStore Saves { get; private set; }
+        public Prefs Prefs { get; private set; }
+        public GameInput Input { get; private set; }
+        public World World { get; private set; }
+        public PlayerRig Player { get; private set; }
+        public Tallyman Tallyman { get; private set; }
+        public GameUi Ui { get; private set; }
+
+        /// <summary>He may not hunt during cards, travel, or the grace period after either.</summary>
+        public bool Truce => Mode != GameMode.Playing || Time.time < truceUntil;
+        public bool IsTouch => Application.isMobilePlatform;
+
+        readonly Queue<StoryEvent> toShow = new Queue<StoryEvent>();
+        float truceUntil, nextAutosave, nextPoll, nextTravel, slowTime, frameSum;
+        int frames;
+        SkyPhase sky;
+        QualityTier autoTier;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Boot()
+        {
+            if (FindFirstObjectByType<GameRoot>() == null) new GameObject("Nightpost").AddComponent<GameRoot>();
+        }
+
+        IEnumerator Start()
+        {
+            // The game makes its own camera and lights; anything left in the scene would double up.
+            foreach (var c in FindObjectsByType<Camera>(FindObjectsSortMode.None)) Destroy(c.gameObject);
+            foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) Destroy(l.gameObject);
+
+            Prefs = Prefs.Load();
+            Input = new GameInput(Prefs.bindings);
+            Saves = new SaveStore(Path.Combine(Application.persistentDataPath, "saves"), new JsonCodec());
+            Fresh();
+            autoTier = QualityPolicy.Pick(SystemInfo.systemMemorySize, SystemInfo.graphicsMemorySize, IsTouch).Tier;
+
+            World = new GameObject("World").AddComponent<World>();
+            World.Quality = PlanQuality();
+            Atmosphere.Current.Build(World.transform);
+            Player = new GameObject("Player", typeof(CharacterController)).AddComponent<PlayerRig>();
+            Player.Setup(this);
+            Player.transform.position = new Vector3(0, 200, 0);
+            Tallyman = new GameObject("Tallyman").AddComponent<Tallyman>();
+            Tallyman.Setup(this);
+            Ui = gameObject.AddComponent<GameUi>();
+            Ui.Setup(this);
+            var wind = gameObject.AddComponent<AudioSource>();
+            wind.clip = Sfx.Wind; wind.loop = true; wind.volume = 0.25f; wind.Play();
+            ApplyPrefs();
+            Ui.Loading("Hollowmere is waking");
+
+            yield return World.Build();
+            if (!World.Ready) { Ui.Loading("The town could not be built. See the log for the reason."); yield break; }
+            Player.Place(World.StopAt("D01"), 60);
+            Atmosphere.Current.SetSky(SkyPhase.RoseDusk, 0);
+            SetMode(GameMode.Title);
+        }
+
+        void Fresh()
+        {
+            Story = new StoryState();
+            Board = new GateBoard(StoryCatalogue.All);
+            Scares = new ScareBudget();
+            toShow.Clear();
+            Board.Fired += e => { toShow.Enqueue(e); if (e.Id == "M04") truceUntil = Time.time + 12; };
+            Board.NotYet += (e, why) => Ui.Toast(e.NotYetHint);
+        }
+
+        QualitySettingsPlan PlanQuality() => QualityPolicy.For(Prefs.quality < 0 ? autoTier : (QualityTier)Prefs.quality);
+
+        public void ApplyPrefs()
+        {
+            AudioListener.volume = Prefs.volume;
+            var q = PlanQuality();
+            World.ApplyQuality(q);
+            Atmosphere.Current.Configure(Player.View, q);
+            QualitySettings.vSyncCount = IsTouch ? 0 : 1;
+            Application.targetFrameRate = IsTouch ? (q.Tier >= QualityTier.High ? 60 : 30) : -1;
+            Prefs.Save();
+        }
+
+        // ---- modes ----
+
+        public void SetMode(GameMode m)
+        {
+            if (Mode == GameMode.Card && m == GameMode.Playing) truceUntil = Mathf.Max(truceUntil, Time.time + 4);
+            Mode = m;
+            Time.timeScale = m == GameMode.Playing || m == GameMode.Travelling ? 1 : 0;
+            bool free = m != GameMode.Playing && m != GameMode.Travelling;
+            Cursor.visible = free;
+            Cursor.lockState = free || IsTouch ? CursorLockMode.None : CursorLockMode.Locked;
+            Input.ClearTaps();
+            Input.TouchMove = Input.TouchLook = Vector2.zero;
+            Ui.Show(m);
+        }
+
+        public void NewGame()
+        {
+            Fresh();
+            Player.Extinguish();
+            StartCoroutine(Arrive(World.StopAt("D01"), 60, false));
+        }
+
+        public void Load(int slot)
+        {
+            var data = Saves.Read(slot, out bool backup);
+            if (data == null) { Ui.Toast("That save could not be read."); return; }
+            Fresh();
+            data.Apply(Story, Board, Scares);
+            Player.Extinguish();
+            if (backup) Ui.Toast("That save was damaged, so the backup was used.");
+            // Height comes from the ground, so saves survive changes to the terrain.
+            StartCoroutine(Arrive(new Vector3(data.x, World.Surface(data.x, data.z), data.z), data.yaw, false));
+        }
+
+        public void Save(int slot, bool quiet = true)
+        {
+            var d = SaveData.Capture(Story, Board, Scares);
+            var p = Player.transform.position;
+            d.x = p.x; d.y = p.y; d.z = p.z; d.yaw = Player.Yaw; d.place = PlaceName(p);
+            try { Saves.Write(slot, d); }
+            catch (IOException e) { Debug.LogException(e); Ui.Toast("Could not save. Check free storage."); return; }
+            nextAutosave = Time.time + AutosaveSeconds;
+            Ui.Toast(quiet ? "Saving..." : "Saved to slot " + slot + ".");
+        }
+
+        public static string PlaceName(Vector3 p)
+        {
+            District best = null; float d = float.MaxValue;
+            foreach (var t in TownPlan.Districts) { float v = t.DistanceTo(p.x, p.z); if (v < d) { d = v; best = t; } }
+            return d < 25 ? best.Name : "Near " + best.Name;
+        }
+
+        public void QuitToTitle() { if (!Tallyman.Hunting) Save(SaveStore.AutoSlot); SetMode(GameMode.Title); }
+
+        // ---- the telephone line ----
+
+        public bool Knows(District d) => Story.Flags.Contains("stop_" + d.Id);
+
+        /// <summary>Why the Exchange will not connect the player, or null if it will.</summary>
+        public string TravelBlocker(District d)
+        {
+            if (!Story.Flags.Contains("line_open")) return "The line is dead. Answer the telephone in Weir Row first.";
+            if (!Knows(d)) return "You have not found the call box there yet.";
+            if (Tallyman.Hunting) return "Not while he is after you.";
+            if (NearestCallBox() == null) return "You need to be standing at a call box.";
+            if (Time.time < nextTravel) return "The Exchange is still clearing the line.";
+            return null;
+        }
+
+        District NearestCallBox()
+        {
+            foreach (var d in TownPlan.Districts)
+            {
+                TownPlan.Stop(d, out float x, out float z);
+                if (World.Flat(Player.transform.position, new Vector3(x, 0, z)) < CallBoxReach) return d;
+            }
+            return null;
+        }
+
+        public void Travel(District d)
+        {
+            string no = TravelBlocker(d);
+            if (no != null) { Ui.Toast(no); return; }
+            nextTravel = Time.time + TravelRest;
+            AudioSource.PlayClipAtPoint(Sfx.Bell, Player.transform.position);
+            StartCoroutine(Arrive(World.StopAt(d.Id), Player.Yaw, true));
+        }
+
+        IEnumerator Arrive(Vector3 at, float yaw, bool save)
+        {
+            SetMode(GameMode.Travelling);
+            Ui.Loading(save ? "Putting you through" : "The last car is coming down");
+            Tallyman.Dismiss();
+            sky = Story.Sky;
+            Atmosphere.Current.SetSky(sky, 0);
+            float giveUp = Time.realtimeSinceStartup + 20;
+            do { World.Follow(at); yield return null; } while (!World.IsFilled(at) && Time.realtimeSinceStartup < giveUp);
+            Player.Place(at, yaw);
+            yield return new WaitForSecondsRealtime(0.4f);
+            truceUntil = Time.time + 8;
+            nextAutosave = Time.time + AutosaveSeconds;
+            SetMode(GameMode.Playing);
+            if (save) Save(SaveStore.AutoSlot);
+        }
+
+        // ---- loop ----
+
+        void Update()
+        {
+            if (Player == null || Ui == null || !World.Ready) return;
+            if (Mode == GameMode.Paused || Mode == GameMode.Map)
+            {
+                bool back = Input.Pressed("Pause") | (Input.Pressed("Map") && Mode == GameMode.Map);
+                if (back && !Ui.Rebinding) SetMode(GameMode.Playing);
+                return;
+            }
+            if (Mode == GameMode.Title) { World.Follow(Player.transform.position); return; }
+            if (Mode != GameMode.Playing) return;
+
+            Story.Tick(Time.deltaTime);
+            World.Follow(Player.transform.position);
+            if (Story.Sky != sky) { sky = Story.Sky; Atmosphere.Current.SetSky(sky, 20); if (!Tallyman.Hunting) Save(SaveStore.AutoSlot); }
+            Recover(Time.deltaTime);
+            WatchFrameRate();
+
+            if (Input.Pressed("Pause")) { SetMode(GameMode.Paused); return; }
+            if (Input.Pressed("Map")) { SetMode(GameMode.Map); return; }
+            bool interact = Input.Pressed("Interact");
+            if (Time.time >= nextPoll || interact) { nextPoll = Time.time + 0.2f; Look(interact); }
+            if (Mode != GameMode.Playing) return;
+
+            if (toShow.Count > 0) { Ui.Card(toShow.Dequeue()); return; }
+            if (Story.Part == 2 && Story.SecondsIntoPart >= StoryClock.PartSeconds && !Story.Flags.Contains("finale")) { End(false, true); return; }
+            if (Time.time >= nextAutosave && !Tallyman.Hunting) Save(SaveStore.AutoSlot);
+        }
+
+        void Recover(float dt)
+        {
+            if (Tallyman.Hunting) return;
+            if (World.NearLamp(Player.transform.position, 7)) { Story.Vitals.Steady(2.5f * dt); Story.Vitals.Heal(1.2f * dt); }
+            else if (!Player.LampOn) Story.Vitals.Unnerve(0.12f * dt);
+        }
+
+        void Look(bool interact)
+        {
+            var p = Player.transform.position;
+            string prompt = "";
+            var box = NearestCallBox();
+            if (box != null)
+            {
+                Story.Flags.Add("stop_" + box.Id);
+                if (Story.Flags.Contains("line_open")) prompt = "Ring the Exchange";
+            }
+            StoryEvent side = null;
+            foreach (var e in Board.All)
+            {
+                if (Board.StatusOf(e.Id) == GateStatus.Fired || World.Flat(p, new Vector3(e.X, 0, e.Z)) > EventReach) continue;
+                if (e.Kind == EventKind.Main) { if (Board.Arrive(e.Id, Story)) return; }
+                else if (e.Gate.IsOpen(Story)) side = e;
+                else Board.Arrive(e.Id, Story); // records PENDING and hints once
+            }
+            Board.Refresh(Story);
+            if (side != null && !Tallyman.Hunting) prompt = side.Title;
+            Ui.Prompt(prompt);
+            if (!interact || prompt.Length == 0) return;
+            if (side != null && !Tallyman.Hunting) Board.Arrive(side.Id, Story);
+            else SetMode(GameMode.Map);
+        }
+
+        /// <summary>Called by the UI when a story card is closed.</summary>
+        public void CardClosed(StoryEvent e)
+        {
+            if (e.Id == "M13") return; // the last card asks for a choice and calls End
+            SetMode(GameMode.Playing);
+            Save(SaveStore.AutoSlot);
+        }
+
+        public void End(bool burnedLedger, bool outOfTime)
+        {
+            // No save here: the autosave stays just before the last card, so the other ending is one Continue away.
+            Ui.Ending(EndingRules.Resolve(Story, burnedLedger, outOfTime));
+            SetMode(GameMode.Ended);
+        }
+
+        /// <summary>He caught the player. It costs health and nerve, and at zero the last autosave is loaded.</summary>
+        public void Claimed()
+        {
+            Story.Vitals.Hurt(35);
+            Story.Vitals.Unnerve(30);
+            if (Story.Vitals.Health <= 0)
+            {
+                Ui.Toast("Counted. Begin again from the last lamp.");
+                if (Saves.Read(SaveStore.AutoSlot, out _) != null) { Load(SaveStore.AutoSlot); Story.Vitals.Steady(100); Story.Vitals.Heal(60); }
+                else NewGame();
+                return;
+            }
+            District best = TownPlan.Districts[1]; float d = float.MaxValue;
+            foreach (var t in TownPlan.Districts)
+            {
+                if (!Knows(t)) continue;
+                float v = World.Flat(Player.transform.position, World.StopAt(t.Id));
+                if (v < d) { d = v; best = t; }
+            }
+            Ui.Toast("One stroke of chalk. You wake at the call box.");
+            StartCoroutine(Arrive(World.StopAt(best.Id), Player.Yaw, false));
+        }
+
+        // On automatic quality, ten slow seconds in a row drop one tier.
+        void WatchFrameRate()
+        {
+            if (Prefs.quality >= 0 || autoTier == QualityTier.Low) return;
+            frameSum += Time.unscaledDeltaTime; frames++;
+            if (frameSum < 1) return;
+            slowTime = frameSum / frames > 1f / 25 ? slowTime + frameSum : 0;
+            frameSum = 0; frames = 0;
+            if (slowTime < 10) return;
+            slowTime = 0;
+            autoTier--;
+            ApplyPrefs();
+            Ui.Toast("Quality lowered to keep the game smooth.");
+        }
+
+        public string Objective()
+        {
+            string text = "Look around the funicular halt";
+            foreach (var e in StoryCatalogue.Main) if (Board.StatusOf(e.Id) == GateStatus.Fired) text = e.Objective;
+            return text;
+        }
+
+        public StoryEvent NextBeat()
+        {
+            foreach (var e in StoryCatalogue.Main) if (Board.StatusOf(e.Id) != GateStatus.Fired) return e;
+            return null;
+        }
+
+        void OnApplicationPause(bool paused)
+        {
+            if (!paused || Mode != GameMode.Playing || World == null || !World.Ready) return;
+            if (!Tallyman.Hunting) Save(SaveStore.AutoSlot);
+            SetMode(GameMode.Paused);
+        }
+
+        void OnDestroy() { Time.timeScale = 1; Input?.Dispose(); }
+    }
+}

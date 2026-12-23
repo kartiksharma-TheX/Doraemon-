@@ -1,0 +1,281 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Nightpost.Core;
+using NUnit.Framework;
+
+namespace Nightpost.Tests
+{
+    public class GateTests
+    {
+        static StoryEvent Find(string id) => StoryCatalogue.All.First(e => e.Id == id);
+
+        [Test]
+        public void NothingButTheFirstBeatIsOpenAtTheStart()
+        {
+            var s = new StoryState();
+            var open = StoryCatalogue.All.Where(e => e.Gate.IsOpen(s)).Select(e => e.Id).ToArray();
+            Assert.AreEqual(new[] { "M01" }, open);
+        }
+
+        [Test]
+        public void ArrivingEarlyIsPendingAndHintsOnce()
+        {
+            var s = new StoryState();
+            var board = new GateBoard(StoryCatalogue.All);
+            int hints = 0, fired = 0;
+            board.NotYet += (e, why) => hints++;
+            board.Fired += e => fired++;
+            Assert.IsFalse(board.Arrive("M05", s));
+            Assert.IsFalse(board.Arrive("M05", s));
+            Assert.AreEqual(GateStatus.Pending, board.StatusOf("M05"));
+            Assert.AreEqual(1, hints);
+            Assert.AreEqual(0, fired);
+            Assert.IsFalse(s.Flags.Contains("letter_1"));
+        }
+
+        [Test]
+        public void PendingFiresWhenTheLastConditionIsMet()
+        {
+            var s = new StoryState();
+            var here = new StoryEvent { Id = "here", Gate = new TriggerGate { Flags = new[] { "a", "b" } } };
+            var any = new StoryEvent { Id = "any", FiresAnywhere = true, Gate = new TriggerGate { Flags = new[] { "a", "b" } } };
+            var board = new GateBoard(new[] { here, any });
+            board.Arrive("here", s); board.Arrive("any", s);
+            s.Flags.Add("a");
+            Assert.AreEqual(0, board.Refresh(s));
+            s.Flags.Add("b");
+            Assert.AreEqual(1, board.Refresh(s));
+            Assert.AreEqual(GateStatus.Fired, board.StatusOf("any"));
+            Assert.AreEqual(GateStatus.Pending, board.StatusOf("here"));
+            Assert.IsTrue(board.Arrive("here", s));
+            Assert.IsFalse(board.Arrive("here", s), "events fire once");
+        }
+
+        [Test]
+        public void TheWholeStoryCanBeFinishedInOrder()
+        {
+            var s = new StoryState();
+            var board = new GateBoard(StoryCatalogue.All);
+            foreach (var e in StoryCatalogue.Main)
+            {
+                if (e.Id == "M13") s.SecondsIntoPart = StoryClock.PartSeconds * 0.7;
+                Assert.AreEqual(null, e.Gate.Blocker(s), e.Id);
+                Assert.IsTrue(board.Arrive(e.Id, s), e.Id);
+            }
+            Assert.AreEqual(6, s.Chapter);
+            foreach (var e in StoryCatalogue.Side) Assert.IsTrue(board.Arrive(e.Id, s), e.Id + " is unreachable");
+        }
+
+        [Test]
+        public void MainBeatsCannotBeSkipped()
+        {
+            // With every place visited each round, only the scripted order may unlock beats.
+            var s = new StoryState { SecondsIntoPart = 0 };
+            var board = new GateBoard(StoryCatalogue.Main);
+            var order = new List<string>();
+            board.Fired += e => order.Add(e.Id);
+            for (int round = 0; round < 20; round++)
+            {
+                foreach (var e in StoryCatalogue.Main.Reverse()) board.Arrive(e.Id, s);
+                if (s.Chapter == 6) s.SecondsIntoPart = StoryClock.PartSeconds * 0.7;
+            }
+            Assert.AreEqual(StoryCatalogue.Main.Select(e => e.Id).ToArray(), order.ToArray());
+        }
+
+        [Test]
+        public void PartOneNeverSendsThePlayerToAPartTwoDistrict()
+        {
+            foreach (var e in StoryCatalogue.Main.Take(8)) Assert.AreEqual(1, TownPlan.Get(e.District).Part, e.Id);
+            foreach (var e in StoryCatalogue.Side.Take(8)) Assert.AreEqual(1, TownPlan.Get(e.District).Part, e.Id);
+            Assert.AreEqual(8, StoryCatalogue.Side.Count(e => e.Gate.MinChapter <= 3));
+        }
+
+        [Test]
+        public void SideEventsAreFunFirstWithOneUneasyDetailLast()
+        {
+            Assert.AreEqual(16, StoryCatalogue.Side.Length);
+            foreach (var e in StoryCatalogue.Side)
+            {
+                Assert.IsNotEmpty(e.Play); Assert.IsNotEmpty(e.Unease);
+                Assert.GreaterOrEqual(e.PlaySeconds / (e.PlaySeconds + e.UneaseSeconds), 2f / 3f, e.Id);
+            }
+            Assert.GreaterOrEqual(StoryCatalogue.Side.Count(e => e.IsPromise), EndingRules.PromisesNeeded);
+        }
+    }
+
+    public class ScareTests
+    {
+        [Test]
+        public void AllTwelveFitWithTenMinutesBetweenThem()
+        {
+            var b = new ScareBudget();
+            double t = 300;
+            foreach (var id in StoryCatalogue.ScaresPart1) { Assert.AreEqual(ScareVerdict.Allowed, b.TrySpend(id, 1, t, SceneContext.None)); t += 600; }
+            Assert.LessOrEqual(t - 600, 3600);
+            foreach (var id in StoryCatalogue.ScaresPart2) { Assert.AreEqual(ScareVerdict.Allowed, b.TrySpend(id, 2, t, SceneContext.None)); t += 600; }
+            Assert.LessOrEqual(t - 600, 7200);
+            Assert.AreEqual(12, b.Used.Count());
+        }
+
+        [Test]
+        public void RefusesRepeatsCrowdingOverspendAndBadMoments()
+        {
+            var b = new ScareBudget();
+            Assert.AreEqual(ScareVerdict.WrongMoment, b.TrySpend("a", 1, 0, SceneContext.SideEventPlay));
+            Assert.AreEqual(ScareVerdict.WrongMoment, b.TrySpend("a", 1, 0, SceneContext.Dialogue | SceneContext.MapOpen));
+            Assert.AreEqual(ScareVerdict.Allowed, b.TrySpend("a", 1, 0, SceneContext.None));
+            Assert.AreEqual(ScareVerdict.TooSoon, b.TrySpend("b", 1, 599, SceneContext.None));
+            Assert.AreEqual(ScareVerdict.TooSoon, b.TrySpend("b", 2, 599, SceneContext.None), "the gap also spans the two parts");
+            Assert.AreEqual(ScareVerdict.AlreadyUsed, b.TrySpend("a", 2, 9000, SceneContext.None));
+            for (int i = 1; i < 6; i++) b.TrySpend("x" + i, 1, i * 600, SceneContext.None);
+            Assert.AreEqual(ScareVerdict.BudgetSpent, b.TrySpend("z", 1, 99999, SceneContext.None));
+        }
+    }
+
+    public class ClockTests
+    {
+        [Test]
+        public void PartsMeetAtHalfPastMidnight()
+        {
+            Assert.AreEqual("22:40", StoryClock.Label(StoryClock.MinuteAt(1, 0)));
+            Assert.AreEqual("00:30", StoryClock.Label(StoryClock.MinuteAt(1, 3600)));
+            Assert.AreEqual("00:30", StoryClock.Label(StoryClock.MinuteAt(2, 0)));
+            Assert.AreEqual("03:30", StoryClock.Label(StoryClock.MinuteAt(2, 9999)));
+            Assert.AreEqual(SkyPhase.RoseDusk, StoryClock.PhaseAt(StoryClock.MinuteAt(1, 1800)));
+            Assert.AreEqual(SkyPhase.DeepBlue, StoryClock.PhaseAt(StoryClock.MinuteAt(2, 60)));
+            Assert.AreEqual(SkyPhase.RedWater, StoryClock.PhaseAt(StoryClock.MinuteAt(2, 3000)));
+        }
+
+        [Test]
+        public void EndingsFollowTheRules()
+        {
+            var s = new StoryState();
+            s.Flags.Add("finale");
+            Assert.AreEqual(Ending.Counted, EndingRules.Resolve(s, false, false));
+            Assert.AreEqual(Ending.Miscounted, EndingRules.Resolve(s, true, false));
+            for (int i = 0; i < 4; i++) s.Flags.Add("promise_" + i);
+            Assert.AreEqual(Ending.Delivered, EndingRules.Resolve(s, false, false));
+            Assert.AreEqual(Ending.Counted, EndingRules.Resolve(s, false, true));
+        }
+
+        [Test]
+        public void FourGigabytePhonesStartOnMedium()
+        {
+            var q = QualityPolicy.Pick(3700, 1024, true);
+            Assert.AreEqual(QualityTier.Medium, q.Tier);
+            Assert.AreEqual(1500, q.PetalCap);
+        }
+    }
+
+    public class TallymanTests
+    {
+        static TallySenses Near(float d) => new TallySenses { Distance = d, SeesPlayer = true, Light = 1 };
+
+        [Test]
+        public void HeAlwaysWarnsBeforeHePursues()
+        {
+            var b = new TallymanBrain(); b.Wake();
+            float t = 0, warnedAt = -1, pursuedAt = -1;
+            b.Warned += () => { if (warnedAt < 0) warnedAt = t; };
+            for (; t < 60 && pursuedAt < 0; t += 0.05f) if (b.Tick(0.05f, Near(5), 6) == TallyState.Pursuing) pursuedAt = t;
+            Assert.Greater(pursuedAt, 0, "he should catch on eventually");
+            Assert.GreaterOrEqual(pursuedAt - warnedAt, TallymanBrain.WarnSeconds - 0.06f);
+        }
+
+        [Test]
+        public void HidingForSixSecondsBreaksAPursuit()
+        {
+            var b = Pursuing();
+            for (float t = 0; t < 6.2f; t += 0.05f) b.Tick(0.05f, new TallySenses { Distance = 8, Hidden = true }, 3);
+            Assert.AreEqual(TallyState.Searching, b.State);
+        }
+
+        [Test]
+        public void ATruceStopsAPursuitAndHeNeverClaimsAHiddenPlayer()
+        {
+            var b = Pursuing();
+            Assert.AreEqual(TallyState.Pursuing, b.Tick(0.05f, new TallySenses { Distance = 1, Hidden = true }, 3));
+            Assert.AreEqual(TallyState.Tallying, b.Tick(0.05f, new TallySenses { Distance = 5, SeesPlayer = true, Truce = true }, 3));
+        }
+
+        [Test]
+        public void StaringCostsNerveAndDrivesHimOffWhileHeShadowsYou()
+        {
+            var b = new TallymanBrain(); b.Wake();
+            var far = new TallySenses { Distance = 40 };
+            for (float t = 0; t < 21; t += 0.1f) b.Tick(0.1f, far, 1);
+            Assert.AreEqual(TallyState.Shadowing, b.State);
+            far.PlayerWatchesHim = true;
+            for (float t = 0; t < 3.0f; t += 0.1f) b.Tick(0.1f, far, 1);
+            Assert.Greater(b.NerveDrainPerSecond, 0);
+            for (float t = 0; t < 0.5f; t += 0.1f) b.Tick(0.1f, far, 1);
+            Assert.AreEqual(TallyState.Withdrawing, b.State);
+        }
+
+        static TallymanBrain Pursuing()
+        {
+            var b = new TallymanBrain(); b.Wake();
+            for (float t = 0; t < 60 && b.State != TallyState.Pursuing; t += 0.05f) b.Tick(0.05f, Near(5), 3);
+            Assert.AreEqual(TallyState.Pursuing, b.State);
+            return b;
+        }
+    }
+
+    public class SaveTests
+    {
+        sealed class FakeCodec : ISaveCodec
+        {
+            public string Encode(SaveData d) => d.chapter + "|" + d.playedSeconds + "|" + string.Join(",", d.flags) + "|" + string.Join(",", d.fired) + "|" + string.Join(",", d.scares) + "|" + d.scaresPart1 + "|" + d.lastScareAt;
+            public SaveData Decode(string t)
+            {
+                var p = t.Split('|');
+                return new SaveData { chapter = int.Parse(p[0]), playedSeconds = double.Parse(p[1]), flags = L(p[2]), fired = L(p[3]), scares = L(p[4]), scaresPart1 = int.Parse(p[5]), lastScareAt = double.Parse(p[6]) };
+            }
+            static List<string> L(string s) => s.Length == 0 ? new List<string>() : s.Split(',').ToList();
+        }
+
+        string dir;
+        SaveStore store;
+
+        [SetUp] public void Up() { dir = Path.Combine(Path.GetTempPath(), "np_" + Guid.NewGuid().ToString("N")); store = new SaveStore(dir, new FakeCodec()); }
+        [TearDown] public void Down() { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
+
+        [Test]
+        public void StoryGatesAndScaresSurviveASave()
+        {
+            var s = new StoryState(); var board = new GateBoard(StoryCatalogue.All); var scares = new ScareBudget();
+            board.Arrive("M01", s); board.Arrive("M02", s);
+            s.PlayedSeconds = 700; scares.TrySpend("lamp_dies", 1, 650, SceneContext.None);
+            store.Write(SaveStore.AutoSlot, SaveData.Capture(s, board, scares));
+
+            var s2 = new StoryState(); var board2 = new GateBoard(StoryCatalogue.All); var scares2 = new ScareBudget();
+            store.Read(SaveStore.AutoSlot, out bool backup).Apply(s2, board2, scares2);
+            Assert.IsFalse(backup);
+            Assert.AreEqual(GateStatus.Fired, board2.StatusOf("M02"));
+            Assert.AreEqual(ScareVerdict.AlreadyUsed, scares2.Check("lamp_dies", 1, 9999, SceneContext.None));
+            Assert.AreEqual(ScareVerdict.TooSoon, scares2.Check("window_face", 1, 1249, SceneContext.None));
+        }
+
+        [Test]
+        public void ADamagedSaveFallsBackAndNeverPoisonsTheBackup()
+        {
+            store.Write(1, new SaveData { chapter = 2 });
+            store.Write(1, new SaveData { chapter = 3 });
+            File.WriteAllText(store.PathOf(1), "NP1 0000\ngarbage");
+            Assert.AreEqual(2, store.Read(1, out bool backup).chapter);
+            Assert.IsTrue(backup);
+            store.Write(1, new SaveData { chapter = 4 });
+            File.Delete(store.PathOf(1));
+            Assert.AreEqual(2, store.Read(1, out _).chapter, "backup must still be the last good file");
+        }
+
+        [Test]
+        public void EmptySlotsReadAsNullAndBadSlotsThrow()
+        {
+            Assert.IsNull(store.Read(3, out _));
+            Assert.Throws<ArgumentOutOfRangeException>(() => store.PathOf(4));
+        }
+    }
+}

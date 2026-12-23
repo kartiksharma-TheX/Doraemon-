@@ -1,0 +1,6 @@
+{
+    "name": "Nightpost.Game",
+    "rootNamespace": "Nightpost.Game",
+    "references": ["Nightpost.Core", "Unity.InputSystem"],
+    "autoReferenced": true
+}
