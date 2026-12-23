@@ -126,6 +126,8 @@ namespace Nightpost.EditorTools
             var settings = new SerializedObject(Unsupported.GetSerializedAssetInterfaceSingleton("PlayerSettings"));
             var handler = settings.FindProperty("activeInputHandler") ?? throw new InvalidOperationException("Unity has no activeInputHandler setting. Set Active Input Handling to Input System by hand.");
             if (handler.intValue == 1) return;
+            // The editor has already compiled for the old input by now, so a build in this session would not match it.
+            if (Application.isBatchMode) throw new BuildFailedException("ProjectSettings.asset must have activeInputHandler: 1 before Unity starts.");
             handler.intValue = 1;
             settings.ApplyModifiedProperties();
             Debug.LogWarning("The Input System was switched on. Restart Unity once before pressing Play.");
