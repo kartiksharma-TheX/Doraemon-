@@ -1,0 +1,96 @@
+id,name,type,owner_tool,state,milestone,budget,source,licence,author,url,ai_tool,references,notes
+A-001,Homes,mesh,blender,integrated,vertical-slice,triangles=18184,original,original,,,,,"5 houses, near and far version. Tools/models/town.py"
+A-002,Landmarks,mesh,blender,integrated,vertical-slice,triangles=177177,original,original,,,,,"37 landmarks, near and far version. Tools/models/town.py"
+A-003,CS00_Room,cinematic,blender,integrated,vertical-slice,triangles=36806,original,original,,,,,"Night room, carrier, letters, telephone. Tools/models/room.py"
+A-004,white_plaster_02_colour,texture,polyhaven,integrated,vertical-slice,texture=2048,external,CC0-1.0,Rob Tuytel,https://polyhaven.com/a/white_plaster_02,,,With its bump and mask pictures
+A-005,roof_slates_02_colour,texture,polyhaven,integrated,vertical-slice,texture=2048,external,CC0-1.0,Rob Tuytel,https://polyhaven.com/a/roof_slates_02,,,With its bump and mask pictures
+A-006,red_brick_03_colour,texture,polyhaven,integrated,vertical-slice,texture=2048,external,CC0-1.0,Rob Tuytel,https://polyhaven.com/a/red_brick_03,,,With its bump and mask pictures
+A-007,cobblestone_floor_04_colour,texture,polyhaven,integrated,vertical-slice,texture=2048,external,CC0-1.0,Rob Tuytel,https://polyhaven.com/a/cobblestone_floor_04,,,With its bump and mask pictures
+A-008,weathered_brown_planks_colour,texture,polyhaven,integrated,vertical-slice,texture=2048,external,CC0-1.0,"Dimitrios Savva, Rico Cilliers",https://polyhaven.com/a/weathered_brown_planks,,,With its bump and mask pictures
+A-009,bark_brown_02_colour,texture,polyhaven,integrated,vertical-slice,texture=2048,external,CC0-1.0,Rob Tuytel,https://polyhaven.com/a/bark_brown_02,,,With its bump and mask pictures
+A-010,brown_mud_leaves_01_colour,texture,polyhaven,integrated,vertical-slice,texture=2048,external,CC0-1.0,Rob Tuytel,https://polyhaven.com/a/brown_mud_leaves_01,,,With its bump and mask pictures
+A-011,rock_wall_08_colour,texture,polyhaven,integrated,vertical-slice,texture=2048,external,CC0-1.0,Amal Kumar,https://polyhaven.com/a/rock_wall_08,,,With its bump and mask pictures
+A-012,street_lamp_01,mesh,polyhaven,integrated,vertical-slice,texture=1024,external,CC0-1.0,Josh Dean,https://polyhaven.com/a/street_lamp_01,,,"With its colour, bump and mask pictures"
+A-013,painted_wooden_bench,mesh,polyhaven,integrated,vertical-slice,texture=1024,external,CC0-1.0,Kirill Sannikov,https://polyhaven.com/a/painted_wooden_bench,,,"With its colour, bump and mask pictures"
+A-014,wine_barrel_01,mesh,polyhaven,integrated,vertical-slice,texture=1024,external,CC0-1.0,James Ray Cock,https://polyhaven.com/a/wine_barrel_01,,,"With its colour, bump and mask pictures"
+A-015,wooden_crate_02,mesh,polyhaven,integrated,vertical-slice,texture=1024,external,CC0-1.0,"James Ray Cock, Jurita Burger",https://polyhaven.com/a/wooden_crate_02,,,"With its colour, bump and mask pictures"
+A-016,Moon,texture,python,integrated,vertical-slice,texture=512,original,original,,,,,Tools/make-moon.py
+A-017,Cherry trees,mesh,unity,integrated,vertical-slice,,original,original,,,,,"Grown in code: Scripts/Core/CherryTree.cs, 5 shapes, 3 distances"
+A-018,Night sky,vfx,hlsl,integrated,vertical-slice,,original,original,,,,,Shaders/NightSky.hlsl; three phases
+A-019,Petals,vfx,unity,blockout,vertical-slice,,original,original,,,,,"Square flecks now. Wanted: VFX Graph on PC, particles on phones"
+A-020,mus_piano,music,python,integrated,vertical-slice,duration_s=32.0,original,original,,,,,"genny, original"
+A-021,mus_heart,music,python,integrated,vertical-slice,duration_s=32.0,original,original,,,,,"genny, original"
+A-022,mus_drone,music,python,integrated,vertical-slice,duration_s=32.0,original,original,,,,,"genny, original"
+A-023,mus_chase,music,python,integrated,vertical-slice,duration_s=32.0,original,original,,,,,"genny, original"
+A-024,amb_wind,ambience,python,integrated,vertical-slice,duration_s=26.0,external,CC0-1.0,See CREDITS_ASSETS.csv,https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds,,,CC0 recording + genny
+A-025,amb_river,ambience,python,integrated,vertical-slice,duration_s=14.0,external,CC0-1.0,See CREDITS_ASSETS.csv,https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds,,,CC0 recording
+A-026,amb_rain,ambience,python,integrated,vertical-slice,duration_s=20.0,external,CC0-1.0,See CREDITS_ASSETS.csv,https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds,,,CC0 recording
+A-027,amb_room,ambience,python,integrated,vertical-slice,duration_s=16.0,external,CC0-1.0,See CREDITS_ASSETS.csv,https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds,,,CC0 recording
+A-028,step_stone_1,sfx,python,integrated,vertical-slice,duration_s=0.3,external,CC0-1.0,See CREDITS_ASSETS.csv,https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds,,,CC0 recording
+A-029,step_stone_2,sfx,python,integrated,vertical-slice,duration_s=0.6,external,CC0-1.0,See CREDITS_ASSETS.csv,https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds,,,CC0 recording
+A-030,step_stone_3,sfx,python,integrated,vertical-slice,duration_s=0.2,external,CC0-1.0,See CREDITS_ASSETS.csv,https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds,,,CC0 recording
+A-031,step_dirt_1,sfx,python,integrated,vertical-slice,duration_s=0.2,external,CC0-1.0,See CREDITS_ASSETS.csv,https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds,,,CC0 recording
+A-032,step_dirt_2,sfx,python,integrated,vertical-slice,duration_s=0.2,external,CC0-1.0,See CREDITS_ASSETS.csv,https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds,,,CC0 recording
+A-033,step_dirt_3,sfx,python,integrated,vertical-slice,duration_s=0.2,external,CC0-1.0,See CREDITS_ASSETS.csv,https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds,,,CC0 recording
+A-034,step_dirt_4,sfx,python,integrated,vertical-slice,duration_s=0.3,external,CC0-1.0,See CREDITS_ASSETS.csv,https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds,,,CC0 recording
+A-035,step_dirt_5,sfx,python,integrated,vertical-slice,duration_s=0.3,external,CC0-1.0,See CREDITS_ASSETS.csv,https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds,,,CC0 recording
+A-036,step_grass_1,sfx,python,integrated,vertical-slice,duration_s=0.2,external,CC0-1.0,See CREDITS_ASSETS.csv,https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds,,,CC0 recording
+A-037,step_grass_2,sfx,python,integrated,vertical-slice,duration_s=0.2,external,CC0-1.0,See CREDITS_ASSETS.csv,https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds,,,CC0 recording
+A-038,step_grass_3,sfx,python,integrated,vertical-slice,duration_s=0.2,external,CC0-1.0,See CREDITS_ASSETS.csv,https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds,,,CC0 recording
+A-039,step_grass_4,sfx,python,integrated,vertical-slice,duration_s=0.1,external,CC0-1.0,See CREDITS_ASSETS.csv,https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds,,,CC0 recording
+A-040,step_grass_5,sfx,python,integrated,vertical-slice,duration_s=0.1,external,CC0-1.0,See CREDITS_ASSETS.csv,https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds,,,CC0 recording
+A-041,step_wood_1,sfx,python,integrated,vertical-slice,duration_s=0.2,external,CC0-1.0,See CREDITS_ASSETS.csv,https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds,,,CC0 recording
+A-042,step_wood_2,sfx,python,integrated,vertical-slice,duration_s=0.2,external,CC0-1.0,See CREDITS_ASSETS.csv,https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds,,,CC0 recording
+A-043,step_wood_3,sfx,python,integrated,vertical-slice,duration_s=0.1,external,CC0-1.0,See CREDITS_ASSETS.csv,https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds,,,CC0 recording
+A-044,step_wood_4,sfx,python,integrated,vertical-slice,duration_s=0.2,external,CC0-1.0,See CREDITS_ASSETS.csv,https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds,,,CC0 recording
+A-045,chalk_warn,sfx,python,integrated,vertical-slice,duration_s=3.3,original,original,,,,,made in Tools/make-audio.py
+A-046,chalk_count,sfx,python,integrated,vertical-slice,duration_s=5.4,original,original,,,,,made in Tools/make-audio.py
+A-047,sting_hunt,sfx,python,integrated,vertical-slice,duration_s=7.0,external,CC0-1.0,See CREDITS_ASSETS.csv,https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds,,,"CC0 recordings, layered"
+A-048,sting_claim,sfx,python,integrated,vertical-slice,duration_s=2.6,external,CC0-1.0,See CREDITS_ASSETS.csv,https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds,,,"CC0 recordings, layered"
+A-049,heartbeat,sfx,python,integrated,vertical-slice,duration_s=1.0,external,CC0-1.0,See CREDITS_ASSETS.csv,https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds,,,CC0 recording
+A-050,breath,sfx,python,integrated,vertical-slice,duration_s=1.0,external,CC0-1.0,See CREDITS_ASSETS.csv,https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds,,,CC0 recordings
+A-051,phone_ring,sfx,python,integrated,vertical-slice,duration_s=3.8,original,original,,,,,genny
+A-052,ui_click,sfx,python,integrated,vertical-slice,duration_s=0.6,external,CC0-1.0,See CREDITS_ASSETS.csv,https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds,,,CC0 recording
+A-053,letter,sfx,python,integrated,vertical-slice,duration_s=0.5,original,original,,,,,genny
+A-054,crow,sfx,python,integrated,vertical-slice,duration_s=3.0,original,original,,,,,genny
+A-055,owl,sfx,python,integrated,vertical-slice,duration_s=5.1,original,original,,,,,genny
+A-056,thunder,sfx,python,integrated,vertical-slice,duration_s=19.1,external,CC0-1.0,See CREDITS_ASSETS.csv,https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds,,,CC0 recording
+A-057,cs00_pencil,sfx,python,integrated,vertical-slice,duration_s=5.3,external,CC0-1.0,See CREDITS_ASSETS.csv,https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds,,,made in Tools/make-audio.py + CC0 recording
+A-058,cs00_sleep,sfx,python,integrated,vertical-slice,duration_s=8.0,external,CC0-1.0,See CREDITS_ASSETS.csv,https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds,,,CC0 recordings
+A-059,cs00_voice,voice,python,integrated,vertical-slice,duration_s=7.4,original,original,,,,,"genny speech, processed. Robot-like; wants an actor"
+A-060,cs00_satchel,sfx,python,integrated,vertical-slice,duration_s=1.4,external,CC0-1.0,See CREDITS_ASSETS.csv,https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds,,,CC0 recordings
+A-061,cs00_door,sfx,python,integrated,vertical-slice,duration_s=7.6,external,CC0-1.0,See CREDITS_ASSETS.csv,https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds,,,"CC0 recordings, layered"
+A-062,Tallyman,skeletal-mesh,blender,blockout,vertical-slice,triangles=15000;texture=2048,original,original,,,,,"Simple shapes now. Needs a body, coat, rig"
+A-063,Tallyman walk,animation,blender,brief,vertical-slice,,original,original,,,,,"Slow, uneven"
+A-064,Tallyman run,animation,blender,brief,vertical-slice,,original,original,,,,,Chase
+A-065,Tallyman search,animation,blender,brief,vertical-slice,,original,original,,,,,Looks and counts
+A-066,Tallyman claim,animation,blender,brief,vertical-slice,,original,original,,,,,Takes the player
+A-067,Player hands and lamp,skeletal-mesh,blender,brief,vertical-slice,triangles=6000,original,original,,,,,First person; carbide lamp of M02
+A-068,Odile,skeletal-mesh,blender,brief,alpha,triangles=12000;texture=2048,original,original,,,,,Named character. Look for a CC0 body first
+A-069,Corin,skeletal-mesh,blender,brief,alpha,triangles=12000;texture=2048,original,original,,,,,Named character. Look for a CC0 body first
+A-070,Wenna,skeletal-mesh,blender,brief,alpha,triangles=12000;texture=2048,original,original,,,,,Named character. Look for a CC0 body first
+A-071,Tobit,skeletal-mesh,blender,brief,alpha,triangles=12000;texture=2048,original,original,,,,,Named character. Look for a CC0 body first
+A-072,Sister Hale,skeletal-mesh,blender,brief,alpha,triangles=12000;texture=2048,original,original,,,,,Named character. Look for a CC0 body first
+A-073,Bas,skeletal-mesh,blender,brief,alpha,triangles=12000;texture=2048,original,original,,,,,Named character. Look for a CC0 body first
+A-074,Call box,mesh,blender,blockout,vertical-slice,triangles=1500,original,original,,,,,A plain box now
+A-075,Posting Square dressing,level,blender,brief,vertical-slice,,original,original,,,,,"D00: paving, kerbs, railings, signs, notice board"
+A-076,Hero district dressing D08,level,blender,brief,vertical-slice,,original,original,,,,,The second Milestone 2 district
+A-077,Fireflies,vfx,unity,brief,vertical-slice,,original,original,,,,,
+A-078,Crows in flight,vfx,unity,brief,vertical-slice,,original,original,,,,,
+A-079,Mist on the river,vfx,unity,brief,vertical-slice,,original,original,,,,,
+A-080,Lamp flame,vfx,unity,brief,vertical-slice,,original,original,,,,,
+A-081,CS-01,cinematic,unity,blockout,alpha,,original,original,,,,,A story card stands in
+A-082,CS-02,cinematic,unity,blockout,alpha,,original,original,,,,,A story card stands in
+A-083,CS-03,cinematic,unity,blockout,alpha,,original,original,,,,,A story card stands in
+A-084,CS-04,cinematic,unity,blockout,beta,,original,original,,,,,A story card stands in
+A-085,CS-05,cinematic,unity,blockout,beta,,original,original,,,,,A story card stands in
+A-086,CS-06,cinematic,unity,blockout,beta,,original,original,,,,,A story card stands in
+A-087,CS-07,cinematic,unity,blockout,beta,,original,original,,,,,A story card stands in
+A-088,CS-08,cinematic,unity,blockout,beta,,original,original,,,,,A story card stands in
+A-089,Letters and envelopes,mesh,blender,brief,alpha,triangles=300,original,original,,,,,"The four letters, held and read"
+A-090,House interiors,level,blender,brief,alpha,,original,original,,,,,Story rooms only; other doors stay shut
+A-091,Interface font,font,external,brief,vertical-slice,,original,original,,,,,OFL or CC0; Unity default now
+A-092,Touch icons,ui,python,brief,vertical-slice,texture=128,original,original,,,,,Words on circles now
+A-093,"Voices, Part 1",voice,external,brief,alpha,,original,original,,,,,Actor or an openly licensed voice; no lines recorded
+A-094,"Scare set, Part 1",cinematic,unity,brief,alpha,,original,original,,,,,6 scares; only the hunt sting exists
+A-095,"Scare set, Part 2",cinematic,unity,brief,beta,,original,original,,,,,6 scares

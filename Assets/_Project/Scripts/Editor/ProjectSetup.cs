@@ -148,7 +148,7 @@ namespace Nightpost.EditorTools
             string folder = Art + (urp ? "/URP/" : "/HDRP/");
             set.paints = Palette.Names.Select(name => Keep(folder + name + ".mat", () => urp ? UrpPaint(name) : HdrpPaint(name)))
                 .Concat(Props.Where(name => Map(name, "colour") != null).Select(name => Keep(folder + name + ".mat", () => PropPaint(name, urp)))).ToArray();
-            set.layers = new[] { Ground("brown_mud_leaves_01", 2.6f, new Vector4(0.42f, 0.5f, 0.75f, 1)), Ground("cobblestone_floor_04", 2, new Vector4(0.44f, 0.41f, 0.5f, 1)) }.Where(l => l != null).ToArray();
+            set.layers = new[] { Ground("brown_mud_leaves_01", 2.6f, new Vector4(0.42f, 0.5f, 0.75f, 1), 0.3f), Ground("cobblestone_floor_04", 2, new Vector4(0.44f, 0.41f, 0.5f, 1), 0.5f) }.Where(l => l != null).ToArray();
             set.land = Keep(folder + "Terrain.mat", () =>
             {
                 var m = new Material(Need(urp ? "Universal Render Pipeline/Terrain/Lit" : "HDRP/TerrainLit")) { enableInstancing = true };
@@ -253,14 +253,14 @@ namespace Nightpost.EditorTools
         }
 
         /// <summary>darken is worked out on linear colour: the photographs were taken by day.</summary>
-        static TerrainLayer Ground(string file, float metres, Vector4 darken)
+        static TerrainLayer Ground(string file, float metres, Vector4 darken, float shine)
         {
             var colour = Map(file, "colour");
             if (colour == null) return null;
             string path = Root + "/Art/Textures/" + file + ".terrainlayer";
             var layer = AssetDatabase.LoadAssetAtPath<TerrainLayer>(path);
             if (layer != null) return layer;
-            layer = new TerrainLayer { diffuseTexture = colour, normalMapTexture = Map(file, "normal"), maskMapTexture = Map(file, "mask"), tileSize = Vector2.one * metres, diffuseRemapMax = darken };
+            layer = new TerrainLayer { diffuseTexture = colour, normalMapTexture = Map(file, "normal"), maskMapTexture = Map(file, "mask"), tileSize = Vector2.one * metres, diffuseRemapMax = darken, maskMapRemapMax = new Vector4(1, 1, 1, shine) };
             AssetDatabase.CreateAsset(layer, path);
             return layer;
         }

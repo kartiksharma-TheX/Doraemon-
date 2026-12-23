@@ -214,8 +214,8 @@ namespace Nightpost.Game
                     float turn = Facing(at, 0, 90, 180, 270);
                     var post = Box(b.Name, parent, at + up * (b.Height / 2), new Vector3(0.14f, b.Height, 0.14f), "Iron");
                     var real = Prop("street_lamp_01", parent, at, turn, b.Height, 30, post.GetComponent<Renderer>());
-                    float lantern = real != null ? b.Height * 0.87f : b.Height + 0.15f;
-                    Decor(parent, at + up * lantern, Vector3.one * (real != null ? 0.13f : 0.36f), "Lamplight").GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+                    float lantern = real != null ? b.Height * 0.845f : b.Height + 0.15f;
+                    Decor(parent, at + up * lantern, real != null ? new Vector3(0.19f, 0.3f, 0.19f) : Vector3.one * 0.36f, "Lamplight").GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
                     var bulb = new GameObject("Bulb");
                     bulb.transform.SetParent(parent, false);
                     bulb.transform.position = at + up * (real != null ? lantern : b.Height - 0.2f);
@@ -280,6 +280,20 @@ namespace Nightpost.Game
                 var stand = house + Quaternion.Euler(0, front + 18, 0) * Vector3.forward * 13;
                 if (blocks.Exists(o => !(o.X == b.X && o.Z == b.Z) && Between(o, house, stand))) continue; // a neighbour is in the way
                 at = stand; at.y = Surface(at.x, at.z); yaw = front + 198;
+                return;
+            }
+        }
+
+        /// <summary>A place to look at a street lamp and its bench, for the picture tour.</summary>
+        public void LampView(string district, out Vector3 at, out float yaw)
+        {
+            at = StopAt(district); yaw = 0;
+            foreach (var b in TownPlan.Blocks(TownPlan.Get(district)))
+            {
+                if (b.Kind != BlockKind.Lamp || Pick(b) % 3 != 0) continue;
+                float turn = Facing(new Vector3(b.X, 0, b.Z), 0, 90, 180, 270);
+                at = new Vector3(b.X, 0, b.Z) + Quaternion.Euler(0, turn, 0) * new Vector3(0.7f, 0, 4.6f);
+                at.y = Surface(at.x, at.z); yaw = turn + 180;
                 return;
             }
         }

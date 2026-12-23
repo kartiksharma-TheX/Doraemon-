@@ -61,6 +61,13 @@ namespace Nightpost.Game
             yield return game.Visit(at, yaw, SkyPhase.RoseDusk);
             game.Player.Tilt(-7);
             yield return Stop("town-house");
+            foreach (string district in new[] { "D02", "D00" })
+            {
+                game.World.LampView(district, out at, out yaw);
+                yield return game.Visit(at, yaw, SkyPhase.DeepBlue);
+                game.Player.Tilt(-7);
+                yield return Stop("town-lamp-" + district);
+            }
             Debug.Log("NIGHTPOST TOUR END");
         }
 
