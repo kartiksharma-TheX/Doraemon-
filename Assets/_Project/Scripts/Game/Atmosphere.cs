@@ -9,7 +9,7 @@ namespace Nightpost.Game
     /// </summary>
     public interface IAtmosphere
     {
-        void Without(string part);
+        void Without(string part); // for the picture tour: turns one part of the picture off
         void Build(Transform parent);
         void SetSky(SkyPhase phase, float blendSeconds);
         void Configure(Camera camera, QualitySettingsPlan quality);
@@ -26,6 +26,7 @@ namespace Nightpost.Game
     /// <summary>Fallback when no pipeline module is present.</summary>
     sealed class PlainAtmosphere : IAtmosphere
     {
+        public void Without(string part) { }
         public void Build(Transform parent)
         {
             var go = new GameObject("Moon");
