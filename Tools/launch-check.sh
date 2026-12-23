@@ -22,7 +22,6 @@ echo "device ABIs: $(adb shell getprop ro.product.cpu.abilist)"
 adb install -r "$apk" || finish 1 "The APK would not install."
 adb logcat -G 16M; adb logcat -c
 activity=$(adb shell cmd package resolve-activity --brief -c android.intent.category.LAUNCHER $id | tail -1 | tr -d '\r')
-adb shell settings put secure immersive_mode_confirmations confirmed # no "Viewing full screen" box over the game
 adb shell am start -n "$activity"
 sleep 10
 
@@ -42,6 +41,7 @@ read -r W H colours <<< "$(python3 -c "import struct; d = open('/tmp/raw','rb').
 echo "screen: $W x $H, colours: $colours"
 [ "$colours" -gt 8 ] || finish 1 "The screen is blank."
 
+press 797 594 797 594 200; sleep 5; shot 1-title          # "Got it", on the box Android puts over the first full-screen app
 press 100 519 100 519 700; sleep 60; shot 2-new-game
 press 90 640 90 640 700; sleep 25; shot 3-street          # Go on
 press 750 400 550 400 1500; sleep 10; shot 4-turned
