@@ -49,7 +49,7 @@ Milestones 0 and 1 (greybox) are written, and milestone 2 has started with the c
 | `Assets/_Project/Scripts/Hdrp`, `Urp` | Sky, fog, lights and post effects for PC and Android |
 | `Assets/_Project/Scripts/Editor` | Project setup and builds |
 | `Assets/_Project/Tests` | EditMode tests |
-| `Tools/launch-check.sh` | Starts an APK on a device and checks that the title screen appears |
+| `Tools/launch-check.sh`, `Tools/launch-check.ps1` | Start the APK or PC version, play past the title and take pictures |
 | `Tools/OfflineCheck` | Runs those tests without Unity and draws the map above |
 | `Docs` | Design, decisions, third-party notes |
 

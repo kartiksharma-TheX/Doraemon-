@@ -1,0 +1,6 @@
+Run 51361837479, commit "Android: solid ground, glowing windows and a scene bright enough to see"
+
+2026-12-23 15:04  Android  UniversalRenderPipelineAsset  46.5 MB  built in 269 s
+2026-12-23 15:10  StandaloneWindows64  HDRenderPipelineAsset  139.1 MB  built in 12 s
+
+The build times are short because Unity's import cache was reused. From an almost empty cache: Android 1489 s, PC 599 s.

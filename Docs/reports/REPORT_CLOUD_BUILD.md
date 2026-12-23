@@ -6,55 +6,50 @@
 
 | Item | Result |
 |---|---|
-| Workflow `.github/workflows/build.yml` | Written, accepted by GitHub, and run |
-| Android (URP) build | **Not built: secrets missing** |
-| PC Windows (HDRP) build | **Not built: secrets missing** |
-| APK launched on a phone or emulator | **No.** There is no APK yet |
-| Build sizes, game screenshots | None yet, because nothing has been built |
+| Android APK (URP, ARM64, IL2CPP) | **Built.** 46.5 MB |
+| PC Windows (HDRP, Mono) | **Built.** 139.1 MB unpacked |
+| APK launched | **Yes, on an Android 16 emulator.** Title, new game, first story card, turning and walking |
+| PC version launched | **Yes, on a Windows server without a graphics card.** The same steps, plus the autosave |
+| Tried on a real phone or a real gaming PC | **No** |
 
-First run: https://github.com/kartiksharma-TheX/Doraemon-/actions/runs/51282510254
+Run with everything green: https://github.com/kartiksharma-TheX/Doraemon-/actions/runs/51361837479
 
-It stopped at the secrets check with this message:
+Pictures from those launches: `android-build.jpg` and `pc-build.jpg`. Sizes: `BUILD_SIZES.txt`.
 
-> secrets missing: Not set: UNITY_LICENSE.
+## Getting the APK
 
-`UNITY_EMAIL` and `UNITY_PASSWORD` are both set. Whether Unity accepts them has not been tested.
+1. Sign in to GitHub in the phone's browser and open the run above.
+2. Under Artifacts, download `android-apk`. It is a zip and is kept for 14 days.
+3. Open the zip and install `Nightpost.apk`. Allow installs from the browser or file manager if Android asks.
 
-## The licence file step in the plan probably cannot work
+Each build is signed with a new test key, so uninstall the old version before installing a newer one. That also deletes its saves.
 
-Plan 09 asks for the contents of `Unity_lic.ulf`, which needs a computer. Two findings from GameCI, the makers of the build tool, say this would not help even with a computer:
+## What had to be fixed
 
-- Unity stopped offline activation for free Personal accounts, so a usable file can no longer be made. Source: https://github.com/game-ci/cli/pull/246
-- A file made on one computer is refused on another with "Machine bindings don't match", and every cloud build is a different machine. Source: `activate.sh` in https://github.com/game-ci/cli
+| Problem | Cause | Fix |
+|---|---|---|
+| Both builds failed at the end | Unity started on the old input setting and changed half way | `ProjectSettings.asset` is now in the repository |
+| Android: the player fell through the ground | The Android build left out the ground's collider, because no code named it | The code names it, and the game will not start without solid ground |
+| Android: windows and lamps did not glow | A material flag made URP switch the glow off | Flag corrected |
+| Android: almost everything was black | The ACES colour curve and very low ambient light | Neutral curve, brighter moon and ambient |
 
-GameCI's version 4 guide still describes the old file method, so the sources do not fully agree.
+The last three were in a build whose checks were all green. The checks prove that the game starts, not that it looks right, so the screenshots have to be looked at each time.
 
-The newer method signs in with only the Unity email and password. **It needs no computer.** Another project reports it working with Unity 6000.3.28f1: https://github.com/jvanekel-pixel/Islandia/pull/8
+## About the emulator
 
-It means using `game-ci/unity-builder@v6` instead of `@v4`, and no longer requiring `UNITY_LICENSE`. Both differ from the instructions, so this needs the owner's decision. Things to know first:
+- The Android 14 emulator stops Unity at random with an illegal instruction. Another project has traced this to that emulator's ARM translator. Android 16 does not have the problem.
+- The emulator's usual OpenGL mode is too limited for URP and draws wrong colours and block letters. The check now uses its ANGLE mode.
+- The emulator used OpenGL. **Vulkan, which most phones will use, has not been tested.**
+- Everything was drawn in software, so frame rate, heat and memory use are still unknown.
 
-- Two-step sign-in must be off for the Unity account, because the build cannot answer a code.
-- GameCI advises a separate Unity account for builds, and calls sharing one a grey area in Unity's terms.
-- Unity does not document this sign-in method and could change it.
+## Unity sign-in
 
-## What the workflow does
+It works with `UNITY_EMAIL` and `UNITY_PASSWORD` alone, using `unity-builder@v6`. The log says the seat was given back after the build.
 
-1. Checks the three secrets. If any is missing it fails with "secrets missing" and builds nothing.
-2. Android: URP asset, IL2CPP, ARM64, API 26 to 36. Uploads `android-apk`.
-3. PC: HDRP asset, 64-bit Windows. Uploads `pc-windows`. It runs after Android, because there is one Unity seat, and still runs if the Android build fails.
-4. Both write `Builds/sizes.txt` with the size, the pipeline used and the build time.
-5. Starts the APK on an emulator, waits for the title screen and takes a screenshot. Unity does not support emulators, so a crash there would need checking on a phone.
-6. Copies any errors into a check on the commit, where they can be read and fixed.
-7. On a `v*` tag, publishes a GitHub Release with the APK, the PC version and the sizes.
+## Not tested yet
 
-The PC build uses Mono, not IL2CPP, because Unity can only make IL2CPP builds for Windows on Windows.
+- A full play through Part 1, the Tallyman hunting, the Door Map, saving and loading on Android.
+- Sound, because neither test machine has any.
+- Unity's own test runner. The rules pass 34 tests outside Unity, last run before these fixes, which did not touch the rules.
 
-## Names, districts and events are now data
-
-They are in three ScriptableObject tables in `Assets/_Project/Resources/Data`: `Names`, `Town` and `Story`. Text refers to names as `{odile}` or `{D02}`, so one change in a table reaches every line.
-
-The rules did not change. All 29 events have exactly the same content as before, and the generated town map is identical byte for byte. 34 tests pass outside Unity (31 before, 3 new).
-
-## Still unproven
-
-No version of Unity has opened this project yet. Import, shaders, rendering and both builds are untested, so the first real build will probably show errors to fix.
+This is still the greybox: plain houses and ground. The detailed Open Lot and Orchard, VFX Graph petals and Effekseer effects are milestone 2.

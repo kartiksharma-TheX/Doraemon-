@@ -31,7 +31,10 @@ Names, districts and events are ScriptableObjects in `Resources/Data`. `GameData
 - The APK is IL2CPP ARM64. The PC build uses Mono, because Unity can only make IL2CPP builds for Windows on Windows.
 - The two builds run one after the other, because there is one Unity seat. If Unity refuses the licence, the second build is skipped so the account is not locked out.
 - Each APK is signed with a new debug key, so an older one has to be uninstalled first. A fixed key is needed before release.
-- A third job starts the APK on an emulator. It does not affect the two builds. Unity does not support emulators, so a crash there needs checking on a phone, but a pass is a real launch.
+- The builds are then started: the APK on an Android 16 emulator, the PC version on a Windows server. Each plays past the title and takes pictures. A pass means it started. Someone still has to look at the pictures.
+- The emulator must be Android 16 with `-gpu swangle_indirect`. The Android 14 one stops Unity at random, and the plain OpenGL mode cannot run URP's main shader.
+- `ProjectSettings.asset` is kept in the repository, because the Input System has to be on before Unity first compiles.
+- To test an earlier build again without using Unity, run the workflow by hand with `read_run` set to its run id and `relaunch` ticked.
 
 ## World
 - The world is built from code at runtime. The scene list in the brief (one scene per area) becomes six streamed chunks. They can move to Addressables when real art replaces the greybox.
