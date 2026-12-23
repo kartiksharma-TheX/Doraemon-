@@ -65,32 +65,8 @@ namespace Nightpost.Game
             {
                 game.World.LampView(district, out at, out yaw);
                 yield return game.Visit(at, yaw, SkyPhase.DeepBlue);
-                game.Player.Tilt(-7);
+                game.Player.Tilt(5);
                 yield return Stop("town-lamp-" + district);
-            }
-            // Looking for what shades the ground under a lamp on PC: the same place with one more thing switched off each time.
-            if (Application.platform == RuntimePlatform.WindowsPlayer)
-            {
-                game.World.LampView("D02", out at, out yaw);
-                yield return game.Visit(at, yaw, SkyPhase.DeepBlue);
-                game.Player.Tilt(12);
-                yield return Stop("lampground-as-is");
-                foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None))
-                    if (l.type == LightType.Point && (l.transform.position - at).magnitude < 14) Debug.Log("LAMP " + l.transform.position + " height " + (l.transform.position.y - at.y) + " " + l.enabled + " " + l.shadows + " near " + l.shadowNearPlane + " bias " + l.shadowBias + " " + l.shadowNormalBias);
-                foreach (var r in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
-                {
-                    if (!r.bounds.Intersects(new Bounds(at, Vector3.one * 24))) continue;
-                    if (r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.Off) Debug.Log("CASTER " + r.name + " of " + (r.transform.parent != null ? r.transform.parent.name : "none") + " at " + r.bounds.center + " size " + r.bounds.size + " seen " + r.isVisible);
-                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                }
-                yield return Stop("lampground-no-things");
-                var land = FindFirstObjectByType<Terrain>();
-                Debug.Log("CASTER land " + land.shadowCastingMode);
-                land.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                yield return Stop("lampground-no-land");
-                World.LampsCast = false;
-                yield return Stop("lampground-no-shadows");
-                World.LampsCast = true;
             }
             Debug.Log("NIGHTPOST TOUR END");
         }
