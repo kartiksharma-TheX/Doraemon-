@@ -73,14 +73,8 @@ namespace Nightpost.Tests
             try
             {
                 var lost = new List<string>();
-                var joined = new HashSet<string> { "D01" };
-                for (bool grew = true; grew;)
-                {
-                    grew = false;
-                    foreach (var r in TownPlan.Roads)
-                        if (joined.Contains(r.A.Id) != joined.Contains(r.B.Id) && Follow(r)) { joined.Add(r.A.Id); joined.Add(r.B.Id); grew = true; }
-                }
-                lost.AddRange(TownPlan.Districts.Where(d => !joined.Contains(d.Id)).Select(d => d.Name));
+                foreach (var r in TownPlan.Roads) if (!Follow(r, out string where)) lost.Add(where);
+                foreach (var d in TownPlan.Districts) if (!TownPlan.Roads.Any(r => r.A == d || r.B == d)) lost.Add(d.Name + " has no road");
                 foreach (var e in StoryCatalogue.All)
                 {
                     var from = TownPlan.Districts.OrderBy(d => d.DistanceTo(e.X, e.Z)).First();
@@ -95,19 +89,20 @@ namespace Nightpost.Tests
         static Vector3 Stop(District d) { TownPlan.Stop(d, out float x, out float z); return OnLand(x, z); }
 
         /// <summary>From one call box to the next in steps of 50 m or less, over the bridges.</summary>
-        static bool Follow(Road r)
+        static bool Follow(Road r, out string where)
         {
-            float dx = r.B.X - r.A.X, dz = r.B.Z - r.A.Z;
-            int steps = Mathf.CeilToInt(Mathf.Sqrt(dx * dx + dz * dz) / 50);
+            float dx = r.B.X - r.A.X, dz = r.B.Z - r.A.Z, length = Mathf.Sqrt(dx * dx + dz * dz);
+            int steps = Mathf.CeilToInt(length / 50);
             var at = Stop(r.A);
             for (int i = 1; i <= steps; i++)
             {
-                float x = r.A.X + dx * i / steps, z = r.A.Z + dz * i / steps;
-                TownPlan.RoadDistance(r, x, z, out float y);
-                var next = i == steps ? Stop(r.B) : new Vector3(x, y, z);
+                var next = i == steps ? Stop(r.B) : OnLand(r.A.X + dx * i / steps, r.A.Z + dz * i / steps);
+                if (i < steps && next.z < TownPlan.RiverHeadZ && TownPlan.RiverDistance(next.x, next.z) < TownPlan.RiverBank) TownPlan.RoadDistance(r, next.x, next.z, out next.y); // on the deck, not the river bed
+                where = r.A.Name + " to " + r.B.Name + ", between " + length * (i - 1) / steps + " and " + length * i / steps + " m";
                 if (!Walk(at, next)) return false;
                 at = next;
             }
+            where = null;
             return true;
         }
 

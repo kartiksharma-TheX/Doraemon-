@@ -413,7 +413,7 @@ def mast(m, w, h, near):
 
 
 def crane(m, w, h, near, reach):
-    lattice(m, w * .45, w * .32, h * .78, near); y = h * .78; m.box("Timber", (0, y + 1.1, 0), (2.4, 2.2, 2.6)); m.box("Slate", (0, y + 2.3, 0), (2.8, .15, 3))
+    lattice(m, w * .8, w * .3, h * .78, near); y = h * .78; m.box("Timber", (0, y + 1.1, 0), (2.4, 2.2, 2.6)); m.box("Slate", (0, y + 2.3, 0), (2.8, .15, 3))
     a, b = V((0, y + .6, 1)), V((0, h, reach))
     for x in (-.5, .5): m.beam("Iron", a + X * x, b + X * x * .4, .14); m.beam("Iron", a + X * x + UP * 1, b + X * x * .4 + UP * .2, .1)
     for k in range(8 if near else 0): t = k / 8; q = (k + 1) / 8; p = a.lerp(b, t); o = a.lerp(b, q) + UP * (1 - .8 * q); m.beam("Iron", p - X * .4, o + X * .4, .06); m.beam("Iron", p + X * .4, o - X * .4, .06)
