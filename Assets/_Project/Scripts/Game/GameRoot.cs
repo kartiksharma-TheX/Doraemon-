@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Nightpost.Game
 {
-    public enum GameMode { Loading, Title, Playing, Paused, Map, Card, Travelling, Ended }
+    public enum GameMode { Loading, Title, Playing, Paused, Map, Card, Travelling, Cutscene, Ended }
 
     /// <summary>
     /// Starts the game in whatever scene is open, owns the story state and runs the main loop.
@@ -122,8 +122,8 @@ namespace Nightpost.Game
         {
             if (Mode == GameMode.Card && m == GameMode.Playing) truceUntil = Mathf.Max(truceUntil, Time.time + 4);
             Mode = m;
-            Time.timeScale = m == GameMode.Playing || m == GameMode.Travelling ? 1 : 0;
-            bool free = m != GameMode.Playing && m != GameMode.Travelling;
+            Time.timeScale = m == GameMode.Playing || m == GameMode.Travelling || m == GameMode.Cutscene ? 1 : 0;
+            bool free = m != GameMode.Playing && m != GameMode.Travelling && m != GameMode.Cutscene;
             Cursor.visible = free;
             Cursor.lockState = free || IsTouch ? CursorLockMode.None : CursorLockMode.Locked;
             Input.ClearTaps();
@@ -135,7 +135,41 @@ namespace Nightpost.Game
         {
             Fresh();
             Player.Extinguish();
-            StartCoroutine(Arrive(World.StopAt("D01"), 60, false));
+            StartCoroutine(Opening());
+        }
+
+        // The opening plays on every new game and can always be skipped. The town loads behind it.
+        IEnumerator Opening()
+        {
+            var home = World.StopAt("D01");
+            yield return Stage(home);
+            yield return cutscene.Play();
+            Strike();
+            yield return Arrive(home, 60, false);
+        }
+
+        Cutscene cutscene;
+
+        IEnumerator Stage(Vector3 next)
+        {
+            SetMode(GameMode.Cutscene);
+            Silent = true;
+            Tallyman.Dismiss();
+            Player.Place(next, 60);
+            yield return null; // the black screen is up before the set is built
+            Atmosphere.Current.SetSky(SkyPhase.DeepBlue, 0);
+            cutscene = new GameObject("Cutscene").AddComponent<Cutscene>();
+            cutscene.Build(this, "cs00", "CS00_Room");
+        }
+
+        void Strike() { Destroy(cutscene.gameObject); cutscene = null; Silent = false; }
+
+        /// <summary>For the launch check: every shot of the opening, held still past its middle.</summary>
+        public IEnumerator Rehearse(System.Func<string, IEnumerator> stop)
+        {
+            yield return Stage(World.StopAt("D01"));
+            foreach (var s in cutscene.Plan.shots) { cutscene.Freeze(Mathf.Lerp(s.start, s.end, 0.72f)); yield return stop("cs00-shot" + s.shot); }
+            Strike();
         }
 
         public void Load(int slot)
@@ -240,7 +274,7 @@ namespace Nightpost.Game
                 if (back && !Ui.Rebinding) SetMode(GameMode.Playing);
                 return;
             }
-            if (Mode == GameMode.Title) { World.Follow(Player.transform.position); return; }
+            if (Mode == GameMode.Title || Mode == GameMode.Cutscene) { World.Follow(Player.transform.position); return; }
             if (Mode != GameMode.Playing) return;
             if (Touring) { World.Follow(Player.transform.position); return; }
 
@@ -318,7 +352,7 @@ namespace Nightpost.Game
             {
                 Ui.Toast(GameData.Line("caught"));
                 if (Saves.Read(SaveStore.AutoSlot, out _) != null) { Load(SaveStore.AutoSlot); Story.Vitals.Steady(100); Story.Vitals.Heal(60); }
-                else NewGame();
+                else StartCoroutine(StartOver());
                 return;
             }
             District best = TownPlan.Districts[1]; float d = float.MaxValue;
@@ -331,6 +365,8 @@ namespace Nightpost.Game
             Ui.Toast(GameData.Line("woken"));
             StartCoroutine(Arrive(World.StopAt(best.Id), Player.Yaw, false));
         }
+
+        IEnumerator StartOver() { Fresh(); Player.Extinguish(); yield return Arrive(World.StopAt("D01"), 60, false); }
 
         // On automatic quality, ten slow seconds in a row drop one tier.
         void WatchFrameRate()

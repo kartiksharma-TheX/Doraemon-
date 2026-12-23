@@ -1,0 +1,45 @@
+Title: NIGHTPOST - CS-00, The Night Before
+Credit: cutscene script
+
+INT. THE CARRIER'S ROOM - 22:12
+
+[[goal: The carrier wants one night in which nobody needs anything from them. The line wants them to stay at home.]]
+[[skip: yes]]
+[[control: none]]
+
+Black. Rain on glass. A pencil writes, hurried. It snaps.
+
+[[hold: 4s]]
+
+NIGHTPOST (V.O.)
+Nobody asked for the last round. Nobody would have noticed it stop. [[line: cs00.dark.001]]
+
+A rented room, blue with moonlight. The bed has not been slept in. The carrier stands at the window, back to us, cap on. The head turns towards the wall telephone.
+
+[[hold: 6s]]
+
+Four letters on the table, square in the moonlight. Beside them, a pencil in two pieces.
+
+[[hold: 5s]]
+
+The telephone's receiver hangs off its hook, swinging. Nobody has touched it.
+
+THE CARRIER
+(a whisper)
+One night. They'd not miss me. [[line: cs00.room.001]]
+
+The four letters drop into a satchel. The flap closes. A buckle.
+
+[[hold: 5s]]
+
+The receiver, close. It stops swinging by itself. The bell above it does not ring.
+
+VOICE ON THE LINE
+(sinking as it goes)
+Do not carry post to a town that is not on the map. [[line: cs00.room.002]]
+
+Black. A door opens. Then nothing, not even the rain.
+
+[[hold: 5s]]
+
+[[control: full]]

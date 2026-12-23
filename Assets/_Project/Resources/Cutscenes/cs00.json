@@ -1,0 +1,43 @@
+{
+  "id": "cs00",
+  "seconds": 43,
+  "_units": "Unity space: metres, x right, y up, z forward. fov is vertical degrees of the full 16:9 frame; the bars crop it to 2.39:1.",
+  "shots": [
+    { "shot": 2, "start": 9.0, "end": 15.5, "from": [-1.62, 1.5, -1.5], "to": [-1.45, 1.46, -1.22], "lookFrom": [0.25, 1.08, 1.3], "lookTo": [0.28, 1.08, 1.3], "fovFrom": 44, "fovTo": 41, "dutchFrom": 0, "dutchTo": 0 },
+    { "shot": 3, "start": 15.5, "end": 21.0, "from": [0.86, 1.22, 0.52], "to": [0.52, 1.1, 0.6], "lookFrom": [0.24, 0.76, 1.14], "lookTo": [0.16, 0.76, 1.12], "fovFrom": 27, "fovTo": 27, "dutchFrom": 0, "dutchTo": 0 },
+    { "shot": 4, "start": 21.0, "end": 26.0, "from": [0.62, 1.22, -0.72], "to": [0.78, 1.2, -0.56], "lookFrom": [1.98, 1.12, 0.62], "lookTo": [1.98, 1.1, 0.62], "fovFrom": 31, "fovTo": 30, "dutchFrom": 0, "dutchTo": 0 },
+    { "shot": 5, "start": 26.0, "end": 31.0, "from": [-1.02, 1.16, -0.52], "to": [-0.94, 1.1, -0.44], "lookFrom": [-0.12, 0.6, 0.42], "lookTo": [-0.12, 0.57, 0.42], "fovFrom": 30, "fovTo": 30, "dutchFrom": 0, "dutchTo": 0 },
+    { "shot": 6, "start": 31.0, "end": 38.0, "from": [1.36, 0.92, 0.02], "to": [1.6, 0.86, 0.24], "lookFrom": [1.93, 0.8, 0.62], "lookTo": [1.93, 0.8, 0.62], "fovFrom": 26, "fovTo": 22, "dutchFrom": 0, "dutchTo": 9 }
+  ],
+  "_lights": "Soft lamps nobody sees, added to the moon. shots: which shots each is on for. power is in Blender watts; the game scales it per pipeline.",
+  "lights": [
+    { "name": "Window spill", "shots": [2, 3, 5], "at": [0.5, 1.75, 1.5], "colour": [0.55, 0.68, 1.0], "power": 9, "size": 0.35, "shadow": true },
+    { "name": "Room fill", "shots": [2], "at": [-1.2, 2.1, -1.0], "colour": [0.45, 0.58, 1.0], "power": 5, "size": 0.5, "shadow": false },
+    { "name": "Telephone edge", "shots": [2, 4, 6], "at": [1.35, 1.75, 1.45], "colour": [0.6, 0.72, 1.0], "power": 9, "size": 0.2, "shadow": true },
+    { "name": "Telephone fill", "shots": [4, 6], "at": [0.9, 0.9, -0.5], "colour": [0.45, 0.55, 0.95], "power": 2.2, "size": 0.4, "shadow": false },
+    { "name": "Satchel fill", "shots": [5], "at": [-0.9, 1.6, -0.5], "colour": [0.55, 0.65, 1.0], "power": 6, "size": 0.4, "shadow": false }
+  ],
+  "moves": [
+    { "node": "Receiver", "what": "roll", "times": [9, 10.2, 11.4, 12.6, 13.8, 15, 21, 22.2, 23.4, 24.6, 25.8, 31, 32.2, 33.4, 34.6, 35.8, 38], "values": [-5, 5, -4.6, 4.4, -4, 3.8, -3.5, 3.3, -3, 2.8, -2.6, -2, 1.8, -1.4, 1, 0, 0] },
+    { "node": "Head", "what": "yaw", "times": [9, 12.6, 13.8, 15.5], "values": [0, 0, 38, 41] },
+    { "node": "Post", "what": "up", "times": [9, 25.99, 26, 26.8, 27.0, 27.2, 31], "values": [0, 0, 0.75, 0.75, 0.55, 0, 0] },
+    { "node": "Letters", "what": "up", "times": [9, 25.99, 26, 38], "values": [0, 0, -1.2, -1.2] },
+    { "node": "Flap", "what": "pitch", "times": [9, 25.99, 26, 28.6, 29.3, 29.45, 29.6, 31], "values": [0, 0, 110, 110, 0, 6, 0, 0] }
+  ],
+  "sounds": [
+    { "clip": "amb_rain", "at": 0.3, "until": 38.0, "volume": 0.55, "fadeIn": 2.5, "fadeOut": 0.04 },
+    { "clip": "amb_room", "at": 9.0, "until": 38.0, "volume": 0.8, "fadeIn": 1.0, "fadeOut": 0.04 },
+    { "clip": "cs00_pencil", "at": 0.2, "volume": 0.9 },
+    { "clip": "breath", "at": 21.6, "volume": 0.5 },
+    { "clip": "cs00_satchel", "at": 28.5, "volume": 0.8 },
+    { "clip": "cs00_voice", "at": 31.3, "volume": 0.9 },
+    { "clip": "cs00_door", "at": 37.0, "volume": 1.0 }
+  ],
+  "captions": [
+    { "line": "cs00.dark.001", "at": 4.2, "until": 8.9, "style": "title" },
+    { "line": "cs00.room.001", "at": 22.4, "until": 25.6, "style": "line" },
+    { "line": "cs00.room.002", "at": 31.4, "until": 37.6, "style": "line" }
+  ],
+  "blackTimes": [0, 9.0, 10.6, 37.98, 38.0, 43],
+  "blackValues": [1, 1, 0, 0, 1, 1]
+}

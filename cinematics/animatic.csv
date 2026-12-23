@@ -1,0 +1,9 @@
+scene,panel,shot,duration_s,image,dialogue,transition,audio,cut_reason,notes
+cs00,1,1,4.0,panels/cs00_1.jpg,,hold,rain; pencil writing,,nothing to see: listen
+cs00,2,1,5.0,panels/cs00_1.jpg,Nobody asked for the last round. Nobody would have noticed it stop.,fade,the pencil snaps,,the sentence explains the snap
+cs00,3,2,6.5,panels/cs00_2.jpg,,cut,rain; room tone,the head turns to something we cannot see,a person as a shape
+cs00,4,3,5.5,panels/cs00_3.jpg,,cut,rain,we look away from the carrier as the carrier does,four letters: the whole of part 1 on one table
+cs00,5,4,5.0,panels/cs00_4.jpg,One night. They'd not miss me.,cut,a breath,the answer to where the head turned,nobody touched the receiver
+cs00,6,5,5.0,panels/cs00_5.jpg,,cut,buckle,the decision is made in the hands,no way back after the flap
+cs00,7,6,7.0,panels/cs00_6.jpg,Do not carry post to a town that is not on the map.,smash-cut,the voice sinks,the line speaks,the frame leans with the voice
+cs00,8,7,5.0,panels/cs00_1.jpg,,fade,a door; then silence,,silence is the last sound

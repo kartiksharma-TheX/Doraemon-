@@ -46,7 +46,19 @@ function Click($x, $y) {
   [Win]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); Start-Sleep 5; [Win]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero)
 }
 function Turn($by) { foreach ($i in 1..20) { [Win]::mouse_event(1, [uint32]$by, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 300 } }
-Click 100 268; Start-Sleep 90; Shot '2-new-game'
+Click 100 268
+# The opening plays through by itself. It ends with a line in the log, so nothing below depends on how fast this machine is.
+$cut = $null
+foreach ($i in 1..120) {
+  $cut = Select-String 'NIGHTPOST CUTSCENE cs00 END.*' $log | Select-Object -First 1
+  if ($cut) { break }
+  if ($game.HasExited) { Finish 1 'The game closed during the opening.' }
+  if ($i % 6 -eq 1) { Shot ('1-opening-{0:000}' -f $i) }
+  Start-Sleep 5
+}
+if (!$cut) { Finish 1 'The opening did not finish.' }
+$cut = $cut.Matches[0].Value
+Start-Sleep 60; Shot '2-new-game'
 Click 90 346; Start-Sleep 30; Shot '3-street' # Go on
 Turn 25; Start-Sleep 20; Shot '4-turned'
 [Win]::keybd_event(0x57, 0x11, 0, [IntPtr]::Zero); Start-Sleep 20; [Win]::keybd_event(0x57, 0x11, 2, [IntPtr]::Zero) # W
@@ -60,7 +72,7 @@ $game.Kill(); Start-Sleep 5
 Copy-Item $log "$Out/play.log"; Remove-Item $log
 $game = Start-Process $Exe -PassThru -ArgumentList '-tour', '-screen-fullscreen', '0', '-screen-width', '960', '-screen-height', '540', '-logFile', "`"$log`""
 $seen = 0; $name = ''; $stops = @()
-foreach ($i in 1..1200) {
+foreach ($i in 1..1500) {
   Start-Sleep 1
   if ($game.HasExited) { Finish 1 "The game closed during the tour, after: $name" }
   if (!(Test-Path $log)) { continue }
@@ -72,4 +84,4 @@ foreach ($i in 1..1200) {
 }
 if ($name -ne 'END') { Finish 1 "The tour did not finish. Last stop: $name" }
 $sound = ($stops | Where-Object { $_.Matches[0].Groups[2].Value } | ForEach-Object { $_.Matches[0].Groups[1].Value + $_.Matches[0].Groups[2].Value }) -join ', '
-Finish 0 "Launched. $title. Tour finished, $($seen - 1) stops. $sound"
+Finish 0 "Launched. $title. $cut. Tour finished, $($seen - 1) stops. $sound"

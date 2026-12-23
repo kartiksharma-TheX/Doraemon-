@@ -118,6 +118,8 @@ namespace Nightpost.Urp
             asset.renderScale = oldScale; asset.shadowDistance = oldShadows; asset.msaaSampleCount = oldMsaa; asset.shadowCascadeCount = oldCascades;
         }
 
+        public override float MoonLux => moon.intensity / CandelaToUrp;
+
         public override Light AddLight(GameObject on, LightType type, float lumens, float range, Color colour)
         {
             var l = on.AddComponent<Light>();

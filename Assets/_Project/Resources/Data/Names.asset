@@ -44,6 +44,14 @@ MonoBehaviour:
     text: "Nothing here will answer to you yet."
   - key: not_yet_side
     text: "Someone should be here. Not yet."
+  - key: cut_skip
+    text: "Hold to skip"
+  - key: cs00.dark.001
+    text: "Nobody asked for the last round. Nobody would have noticed it stop."
+  - key: cs00.room.001
+    text: "One night. They'd not miss me."
+  - key: cs00.room.002
+    text: "Do not carry post to a town that is not on the map."
   - key: arriving
     text: "The last car is coming down"
   - key: travelling

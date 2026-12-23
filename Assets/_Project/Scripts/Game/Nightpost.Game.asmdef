@@ -1,6 +1,6 @@
 {
     "name": "Nightpost.Game",
     "rootNamespace": "Nightpost.Game",
-    "references": ["Nightpost.Core", "Unity.InputSystem"],
+    "references": ["Nightpost.Core", "Unity.InputSystem", "Unity.Timeline", "Unity.Cinemachine"],
     "autoReferenced": true
 }

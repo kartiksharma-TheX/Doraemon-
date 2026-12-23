@@ -166,7 +166,8 @@ namespace Nightpost.EditorTools
         {
             var m = new Material(Need(shader)) { enableInstancing = true };
             m.SetColor("_BaseColor", Palette.Of(name));
-            m.SetFloat("_Smoothness", name == "Water" ? 0.94f : 0.25f);
+            m.SetFloat("_Smoothness", Palette.Smooth(name));
+            if (name == "Brass") m.SetFloat("_Metallic", 0.8f);
             return m;
         }
 

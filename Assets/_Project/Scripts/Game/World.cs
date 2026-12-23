@@ -467,7 +467,8 @@ namespace Nightpost.Game
 
     public static class Palette
     {
-        public static readonly string[] Names = { "Plaster", "Slate", "Brick", "Timber", "Iron", "Bark", "Blossom", "Petal", "Window", "Lamplight", "Water", "CallBox", "Coat", "Chalk" };
+        public static readonly string[] Names = { "Plaster", "Slate", "Brick", "Timber", "Iron", "Bark", "Blossom", "Petal", "Window", "Lamplight", "Water", "CallBox", "Coat", "Chalk",
+            "Boards", "Wallpaper", "Linen", "Wool", "Paper", "Ink", "Leather", "Brass", "Bakelite", "Skin", "Graphite", "Wax" };
 
         public static Color Of(string name)
         {
@@ -486,7 +487,33 @@ namespace Nightpost.Game
                 case "Water": return new Color(0.03f, 0.06f, 0.08f);
                 case "CallBox": return new Color(0.10f, 0.30f, 0.27f);
                 case "Coat": return new Color(0.05f, 0.05f, 0.06f);
+                case "Boards": return new Color(0.35f, 0.27f, 0.21f);
+                case "Wallpaper": return new Color(0.58f, 0.61f, 0.58f);
+                case "Linen": return new Color(0.81f, 0.80f, 0.77f);
+                case "Wool": return new Color(0.40f, 0.42f, 0.47f);
+                case "Paper": return new Color(0.87f, 0.83f, 0.75f);
+                case "Ink": return new Color(0.19f, 0.19f, 0.25f);
+                case "Leather": return new Color(0.44f, 0.30f, 0.21f);
+                case "Brass": return new Color(0.77f, 0.65f, 0.40f);
+                case "Bakelite": return new Color(0.11f, 0.105f, 0.11f);
+                case "Skin": return new Color(0.70f, 0.56f, 0.47f);
+                case "Graphite": return new Color(0.25f, 0.25f, 0.25f);
+                case "Wax": return new Color(0.63f, 0.19f, 0.19f);
                 default: return new Color(0.85f, 0.84f, 0.80f);
+            }
+        }
+
+        /// <summary>0 for cloth, 1 for a mirror.</summary>
+        public static float Smooth(string name)
+        {
+            switch (name)
+            {
+                case "Water": return 0.94f;
+                case "Bakelite": return 0.78f;
+                case "Brass": return 0.62f;
+                case "Leather": case "Boards": return 0.42f;
+                case "Linen": case "Wool": case "Wallpaper": case "Paper": return 0.08f;
+                default: return 0.25f;
             }
         }
 

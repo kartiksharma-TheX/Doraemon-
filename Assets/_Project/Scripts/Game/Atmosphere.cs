@@ -13,6 +13,8 @@ namespace Nightpost.Game
         void SetSky(SkyPhase phase, float blendSeconds);
         void Configure(Camera camera, QualitySettingsPlan quality);
         Light AddLight(GameObject on, LightType type, float lumens, float range, Color colour);
+        /// <summary>The moon's strength now, in the lux that AddLight's lumens would give, so a lamp can be set as a share of it.</summary>
+        float MoonLux { get; }
     }
 
     public static class Atmosphere
@@ -36,6 +38,8 @@ namespace Nightpost.Game
         public void SetSky(SkyPhase phase, float blendSeconds)
             => RenderSettings.fogColor = phase == SkyPhase.RoseDusk ? new Color(0.36f, 0.24f, 0.32f)
                 : phase == SkyPhase.DeepBlue ? new Color(0.07f, 0.09f, 0.18f) : new Color(0.22f, 0.05f, 0.06f);
+
+        public float MoonLux => 1.5f;
 
         public void Configure(Camera camera, QualitySettingsPlan quality) { }
 

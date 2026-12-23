@@ -1,0 +1,8 @@
+scene,shot,duration_s,size,axis_side,player_control,skippable,handoff,notes
+cs00,1,9.0,insert,-,none,yes,,"Black. Rain, a pencil writing, the snap at 4.0 s. On-screen text."
+cs00,2,6.5,ws,-,none,yes,,"26 mm look (44 degrees), slow push. The carrier at the window with their back to us; the unslept bed in front."
+cs00,3,5.5,insert,-,none,yes,,"45 mm look, slide along the table edge. Four letters, one broken pencil."
+cs00,4,5.0,ms,-,none,yes,,"40 mm look, almost still. The receiver swings. Whispered line."
+cs00,5,5.0,insert,-,none,yes,,"High three-quarter on the satchel. Letters in, flap down, buckle at 29.4 s."
+cs00,6,7.0,ecu,-,none,yes,,"Push from 48 to 57 mm while the frame leans 9 degrees. The voice sinks; the receiver stops dead."
+cs00,7,5.0,insert,-,none,yes,"Cut from black to the gameplay camera, already standing at the funicular halt with the first card up","Black. A door that starts to move under shot 6, then silence from 42 s."

@@ -48,7 +48,17 @@ echo "screen: $W x $H, colours: $colours"
 [ "$colours" -gt 8 ] || finish 1 "The screen is blank."
 
 press 797 594 797 594 200; sleep 5; shot 1-title          # "Got it", on the box Android puts over the first full-screen app
-press 100 519 100 519 700; sleep 60; shot 2-new-game
+press 100 519 100 519 700
+# The opening plays through by itself. It ends with a line in the log, so nothing below depends on how fast this machine is.
+cut=""
+for i in $(seq 60); do
+  cut=$(adb logcat -d | grep -o 'NIGHTPOST CUTSCENE cs00 END.*' | tr -d '\r'); [ -n "$cut" ] && break
+  alive || finish 1 "The app closed during the opening."
+  [ $((i % 3)) = 1 ] && shot "1-opening-$(printf %02d "$i")"
+  sleep 5
+done
+[ -n "$cut" ] || finish 1 "The opening did not finish."
+sleep 40; shot 2-new-game
 press 90 640 90 640 700; sleep 25; shot 3-street          # Go on
 press 750 400 550 400 1500; sleep 10; shot 4-turned
 press 140 740 140 560 12000; sleep 10; shot 5-walked
@@ -61,7 +71,7 @@ adb logcat -d > "$out/logcat-play.txt"
 adb shell am force-stop $id; adb logcat -c
 start -e tour 1
 seen=0
-for _ in $(seq 400); do
+for _ in $(seq 700); do
   stops=$(adb logcat -d | grep -o 'NIGHTPOST TOUR .*' | tr -d '\r')
   now=$(echo "$stops" | grep -c 'NIGHTPOST TOUR')
   if [ "$now" -gt "$seen" ]; then
@@ -74,4 +84,4 @@ for _ in $(seq 400); do
   sleep 1
 done
 [ "${name:-}" = END ] || finish 1 "The tour did not finish. Last stop: ${name:-none}"
-finish 0 "Launched. $title. Tour finished, $((seen - 1)) stops. $(echo "$stops" | grep -o '[^ ]* sound .*' | tr '\n' ',')"
+finish 0 "Launched. $title. $cut. Tour finished, $((seen - 1)) stops. $(echo "$stops" | grep -o '[^ ]* sound .*' | tr '\n' ',')"

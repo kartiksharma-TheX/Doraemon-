@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Nightpost.Game
 {
     /// <summary>
-    /// A fixed walk through the game for Tools/launch-check, started with "-tour" on PC or the "tour" extra on Android.
+    /// A fixed walk through the opening and the sky for Tools/launch-check, started with "-tour" on PC or the "tour" extra on Android.
     /// It logs each stop and then holds still, so the script can take a picture of every sky without playing for two hours.
     /// </summary>
     public sealed class Tour : MonoBehaviour
@@ -34,6 +34,7 @@ namespace Nightpost.Game
 
         IEnumerator Walk()
         {
+            yield return game.Rehearse(Stop);
             var home = game.World.StopAt("D01");
             foreach (SkyPhase phase in Enum.GetValues(typeof(SkyPhase)))
             {

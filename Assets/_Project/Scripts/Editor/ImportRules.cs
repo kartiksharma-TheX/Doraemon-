@@ -6,7 +6,7 @@ namespace Nightpost.EditorTools
     /// <summary>Import settings by folder, so new files need no hand setup.</summary>
     sealed class ImportRules : AssetPostprocessor
     {
-        const string Audio = "Assets/_Project/Resources/Audio/", Sky = "Assets/_Project/Resources/Sky/";
+        const string Audio = "Assets/_Project/Resources/Audio/", Sky = "Assets/_Project/Resources/Sky/", Cutscenes = "Assets/_Project/Resources/Cutscenes/";
 
         void OnPreprocessAudio()
         {
@@ -23,6 +23,20 @@ namespace Nightpost.EditorTools
             s.quality = loop ? 0.55f : 0.7f;
             s.preloadAudioData = true;
             a.defaultSampleSettings = s;
+        }
+
+        // The game swaps the file's materials for its own by name, so the imported ones only carry the names.
+        void OnPreprocessModel()
+        {
+            if (!assetPath.StartsWith(Cutscenes)) return;
+            var m = (ModelImporter)assetImporter;
+            m.importCameras = m.importLights = m.importBlendShapes = m.importAnimation = false;
+            m.animationType = ModelImporterAnimationType.None;
+            m.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
+            m.materialLocation = ModelImporterMaterialLocation.InPrefab;
+            m.importNormals = ModelImporterNormals.Import;
+            m.importTangents = ModelImporterTangents.CalculateMikk;
+            m.isReadable = false;
         }
 
         void OnPreprocessTexture()

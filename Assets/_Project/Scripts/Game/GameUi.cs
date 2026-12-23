@@ -116,6 +116,43 @@ namespace Nightpost.Game
             else if (m == GameMode.Title) Title();
             else if (m == GameMode.Paused) Pause();
             else if (m == GameMode.Map) Map();
+            else if (m == GameMode.Cutscene) CutScreen();
+        }
+
+        // ---- cutscenes ----
+
+        VisualElement curtain, barTop, barBottom;
+        Label cutTitle, cutLine, cutHint;
+
+        void CutScreen()
+        {
+            Blank(true);
+            screen.Clear();
+            screen.style.backgroundColor = Color.clear;
+            curtain = Pane(screen); curtain.style.backgroundColor = Color.black;
+            barTop = Pane(screen); barTop.style.backgroundColor = Color.black; barTop.style.bottom = StyleKeyword.Auto;
+            barBottom = Pane(screen); barBottom.style.backgroundColor = Color.black; barBottom.style.top = StyleKeyword.Auto;
+            var middle = Pane(screen); middle.style.justifyContent = Justify.Center; middle.style.alignItems = Align.Center;
+            cutTitle = Text(middle, "", 42); cutTitle.style.maxWidth = 1100; cutTitle.style.unityTextAlign = TextAnchor.MiddleCenter;
+            var low = Pane(screen); low.style.top = StyleKeyword.Auto; low.style.bottom = 150; low.style.alignItems = Align.Center;
+            cutLine = Text(low, "", 34); cutLine.style.maxWidth = 1300; cutLine.style.unityTextAlign = TextAnchor.MiddleCenter;
+            cutLine.style.textShadow = new TextShadow { offset = new Vector2(0, 2), blurRadius = 6, color = Color.black };
+            var corner = Pane(screen); corner.style.top = StyleKeyword.Auto; corner.style.bottom = 40; corner.style.right = 60; corner.style.alignItems = Align.FlexEnd;
+            cutHint = Text(corner, GameData.Line("cut_skip"), 26);
+            Cut(1, null, -1);
+        }
+
+        /// <summary>One frame of a cutscene's screen: how black it is, what is written on it, and how far a skip has been held (below 0 for no hint).</summary>
+        public void Cut(float black, CutCaption caption, float skip)
+        {
+            curtain.style.opacity = black;
+            float w = root.resolvedStyle.width, h = root.resolvedStyle.height;
+            float bar = w > 0 && h > 0 ? Mathf.Max(0, (h - w / 2.39f) / 2) : 0;
+            barTop.style.height = bar; barBottom.style.height = bar;
+            bool title = caption != null && caption.style == "title";
+            cutTitle.text = title ? GameData.Line(caption.line) : "";
+            cutLine.text = caption != null && !title ? GameData.Line(caption.line) : "";
+            cutHint.style.opacity = skip < 0 ? 0 : 0.45f + 0.55f * skip;
         }
 
         VisualElement Blank(bool on, bool scroll = false)

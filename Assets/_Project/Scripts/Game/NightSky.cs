@@ -36,6 +36,7 @@ namespace Nightpost.Game
         protected abstract void Apply(NightLook look);
         public abstract void Build(Transform parent);
         public abstract void Configure(Camera camera, QualitySettingsPlan quality);
+        public abstract float MoonLux { get; }
         public abstract Light AddLight(GameObject on, LightType type, float lumens, float range, Color colour);
 
         public void SetSky(SkyPhase phase, float seconds)
