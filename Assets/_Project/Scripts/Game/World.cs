@@ -612,6 +612,8 @@ namespace Nightpost.Game
             return true;
         }
 
+        public static bool LampsCast = true;
+
         void SortLamps(Vector3 p)
         {
             if (Time.unscaledTime < nextLampSort) return;
@@ -624,7 +626,7 @@ namespace Nightpost.Game
             for (int i = 0; i < near.Count; i++)
             {
                 near[i].enabled = i < lit && (near[i].transform.position - p).sqrMagnitude < 90 * 90;
-                near[i].shadows = i < casting ? LightShadows.Soft : LightShadows.None;
+                near[i].shadows = i < casting && LampsCast ? LightShadows.Soft : LightShadows.None;
             }
         }
 
