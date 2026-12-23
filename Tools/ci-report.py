@@ -5,6 +5,7 @@ REPO, RUN, SHA = (os.environ[k] for k in ("GITHUB_REPOSITORY", "RUN", "GITHUB_SH
 LIMIT = 60000  # a check holds 65535 characters
 ERROR = re.compile(r"error CS|Shader error|\bException\b|\berror\b:|##\[error\]|FAILURE:|BuildFailed|Aborting batchmode|cannot be found|No space left|No seat|\berrors?\b", re.I)
 NOISE = re.compile(r"Start importing|Licensing::|0 errors|\(at \./Library|echo \"::error")
+WARNING = re.compile(r"Art/Downloaded|Resources/Props|get-assets|^\w+ ok$|\bwarning\b(?!.*(?:PackageCache|CS\d{4}))|failed to import|Cache (?:hit|not|restored|saved)", re.I)
 STOP = re.compile(r"BuildFailedException|threw exception|Aborting batchmode|Scripts have compiler errors")
 
 
@@ -39,10 +40,15 @@ def post(name, summary, text):
 
 
 for job in api(f"actions/runs/{RUN}/attempts/1/jobs?per_page=50")["jobs"]:
-    if job["conclusion"] != "failure":
+    built = job["conclusion"] == "success" and "(" in job["name"]
+    if job["conclusion"] != "failure" and not built:
         continue
     # Drop the time stamp in front of each line.
     lines = [l.split(" ", 1)[-1] for l in log_of(job["id"]).splitlines()]
+    if built:  # a green build can still have skipped something
+        said = list(dict.fromkeys(l for l in lines if WARNING.search(l)))
+        post(f"Notes: {job['name']}", f"{len(lines)} lines, {len(said)} worth a look", "\n".join(l[:300] for l in said))
+        continue
     errors = list(dict.fromkeys(l for l in lines if ERROR.search(l) and not NOISE.search(l)))
     stop = next((i for i, l in enumerate(lines) if STOP.search(l)), len(lines))
     post(f"Log: {job['name']}", f"{len(lines)} lines, {len(errors)} different error lines", "ERRORS\n" + "\n".join(l[:600] for l in errors)[:20000] + "\n\nBEFORE IT STOPPED\n" + "\n".join(l[:400] for l in lines[max(0, stop - 400):stop + 15])[-39000:])
