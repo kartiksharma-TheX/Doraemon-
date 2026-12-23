@@ -146,8 +146,16 @@ namespace Nightpost.EditorTools
                 AssetDatabase.CreateAsset(set, path);
             }
             string folder = Art + (urp ? "/URP/" : "/HDRP/");
-            set.paints = Array.ConvertAll(Palette.Names, name => Keep(folder + name + ".mat", () => urp ? UrpPaint(name) : HdrpPaint(name)));
-            set.land = Keep(folder + "Terrain.mat", () => new Material(Need(urp ? "Universal Render Pipeline/Terrain/Lit" : "HDRP/TerrainLit")) { enableInstancing = true });
+            set.paints = Palette.Names.Select(name => Keep(folder + name + ".mat", () => urp ? UrpPaint(name) : HdrpPaint(name)))
+                .Concat(Props.Where(name => Map(name, "colour") != null).Select(name => Keep(folder + name + ".mat", () => PropPaint(name, urp)))).ToArray();
+            set.layers = new[] { Ground("brown_mud_leaves_01", 2.6f, new Vector4(0.42f, 0.5f, 0.75f, 1)), Ground("cobblestone_floor_04", 2, new Vector4(0.44f, 0.41f, 0.5f, 1)) }.Where(l => l != null).ToArray();
+            set.land = Keep(folder + "Terrain.mat", () =>
+            {
+                var m = new Material(Need(urp ? "Universal Render Pipeline/Terrain/Lit" : "HDRP/TerrainLit")) { enableInstancing = true };
+                if (set.layers.Length > 0) { m.EnableKeyword("_NORMALMAP"); m.EnableKeyword("_MASKMAP"); }
+                return m;
+            });
+            if (set.layers.Length == 0) Debug.LogWarning("The downloaded textures are missing, so the town will have plain colours. Run Tools/get-assets.py.");
             set.sky = Keep(folder + "Sky.mat", () => new Material(Need(urp ? "Nightpost/Night Sky" : "Nightpost/HD Night Sky")));
             EditorUtility.SetDirty(set);
         }
@@ -160,6 +168,85 @@ namespace Nightpost.EditorTools
             m = make();
             AssetDatabase.CreateAsset(m, path);
             return m;
+        }
+
+        // ---- downloaded textures, from Tools/get-assets.py ----
+
+        static readonly string[] Props = { "street_lamp_01", "painted_wooden_bench", "wine_barrel_01", "wooden_crate_02" };
+
+        /// <summary>Paints that have a photographed surface: its file, how many metres one copy covers, and a tint.</summary>
+        static bool Surface(string paint, out string file, out float metres, out Color tint)
+        {
+            switch (paint)
+            {
+                case "Plaster": file = "white_plaster_02"; metres = 2.2f; tint = new Color(0.94f, 0.92f, 0.93f); return true;
+                case "Brick": file = "red_brick_03"; metres = 1; tint = new Color(1, 0.88f, 0.82f); return true;
+                case "Stone": file = "rock_wall_08"; metres = 1.8f; tint = Color.white; return true;
+                case "Slate": file = "roof_slates_02"; metres = 3; tint = new Color(0.42f, 0.47f, 0.62f); return true;
+                case "Timber": file = "weathered_brown_planks"; metres = 1.8f; tint = new Color(0.76f, 0.71f, 0.67f); return true;
+                case "Bark": file = "bark_brown_02"; metres = 1; tint = new Color(0.58f, 0.48f, 0.53f); return true;
+                default: file = null; metres = 1; tint = Color.white; return false;
+            }
+        }
+
+        static Texture2D Map(string file, string kind)
+        {
+            string path = Root + "/Art/Downloaded/" + file + "_" + kind;
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path + ".jpg") ?? AssetDatabase.LoadAssetAtPath<Texture2D>(path + ".png");
+        }
+
+        /// <summary>Colour, bumps, and a mask of metal, shade and smoothness, which both Lit shaders read the same way.</summary>
+        static void Photograph(Material m, string file, float metres, Color tint, bool urp)
+        {
+            var colour = Map(file, "colour");
+            if (colour == null) return;
+            var mask = Map(file, "mask");
+            string slot = urp ? "_BaseMap" : "_BaseColorMap"; // its tiling is used for the other maps too
+            m.SetTexture(slot, colour);
+            m.SetTextureScale(slot, Vector2.one / metres);
+            m.SetColor("_BaseColor", tint);
+            m.SetTexture(urp ? "_BumpMap" : "_NormalMap", Map(file, "normal"));
+            m.SetFloat("_Smoothness", 1); // URP multiplies the mask by it
+            if (!urp) { m.SetTexture("_MaskMap", mask); return; }
+            m.SetTexture("_MetallicGlossMap", mask); m.SetTexture("_OcclusionMap", mask);
+            m.EnableKeyword("_NORMALMAP"); m.EnableKeyword("_METALLICSPECGLOSSMAP"); m.EnableKeyword("_OCCLUSIONMAP");
+        }
+
+        static Material PropPaint(string name, bool urp)
+        {
+            var m = new Material(Need(urp ? "Universal Render Pipeline/Lit" : "HDRP/Lit")) { enableInstancing = true };
+            Photograph(m, name, 1, Color.white, urp);
+            if (name == "street_lamp_01") Holes(m, urp, 0.5f); // its panes, so that the light inside shows
+            if (!urp) HDMaterial.ValidateMaterial(m);
+            return m;
+        }
+
+        /// <summary>Leaves out the parts of a texture that are see-through, and draws both sides.</summary>
+        static void Holes(Material m, bool urp, float cut)
+        {
+            if (urp)
+            {
+                m.SetFloat("_AlphaClip", 1); m.SetFloat("_Cutoff", cut); m.SetFloat("_Cull", (float)CullMode.Off);
+                m.EnableKeyword("_ALPHATEST_ON");
+                m.SetOverrideTag("RenderType", "TransparentCutout");
+                m.renderQueue = (int)RenderQueue.AlphaTest;
+                return;
+            }
+            m.SetFloat("_AlphaCutoffEnable", 1); m.SetFloat("_AlphaCutoff", cut);
+            m.SetFloat("_DoubleSidedEnable", 1); m.SetFloat("_DoubleSidedNormalMode", 2); // 2 = leave normals alone
+        }
+
+        /// <summary>darken is worked out on linear colour: the photographs were taken by day.</summary>
+        static TerrainLayer Ground(string file, float metres, Vector4 darken)
+        {
+            var colour = Map(file, "colour");
+            if (colour == null) return null;
+            string path = Root + "/Art/Textures/" + file + ".terrainlayer";
+            var layer = AssetDatabase.LoadAssetAtPath<TerrainLayer>(path);
+            if (layer != null) return layer;
+            layer = new TerrainLayer { diffuseTexture = colour, normalMapTexture = Map(file, "normal"), maskMapTexture = Map(file, "mask"), tileSize = Vector2.one * metres, diffuseRemapMax = darken };
+            AssetDatabase.CreateAsset(layer, path);
+            return layer;
         }
 
         static Material Plain(string shader, string name)
@@ -175,12 +262,8 @@ namespace Nightpost.EditorTools
         {
             var m = Plain("HDRP/Lit", name);
             if (Palette.Glows(name)) HDMaterial.SetEmissiveColor(m, Palette.Of(name).linear * (name == "Window" ? 6 : 14));
-            if (name == "Blossom")
-            {
-                CutOut(m, "_BaseColorMap");
-                m.SetFloat("_AlphaCutoffEnable", 1); m.SetFloat("_AlphaCutoff", 0.35f);
-                m.SetFloat("_DoubleSidedEnable", 1); m.SetFloat("_DoubleSidedNormalMode", 2); // 2 = leave normals alone
-            }
+            if (name == "Blossom") { CutOut(m, "_BaseColorMap"); Holes(m, false, 0.35f); }
+            if (Surface(name, out string file, out float metres, out Color tint)) Photograph(m, file, metres, tint, false);
             HDMaterial.ValidateMaterial(m);
             return m;
         }
@@ -188,14 +271,8 @@ namespace Nightpost.EditorTools
         static Material UrpPaint(string name)
         {
             var m = Plain("Universal Render Pipeline/Lit", name);
-            if (name == "Blossom")
-            {
-                CutOut(m, "_BaseMap");
-                m.SetFloat("_AlphaClip", 1); m.SetFloat("_Cutoff", 0.35f); m.SetFloat("_Cull", (float)CullMode.Off);
-                m.EnableKeyword("_ALPHATEST_ON");
-                m.SetOverrideTag("RenderType", "TransparentCutout");
-                m.renderQueue = (int)RenderQueue.AlphaTest;
-            }
+            if (name == "Blossom") { CutOut(m, "_BaseMap"); Holes(m, true, 0.35f); }
+            if (Surface(name, out string file, out float metres, out Color tint)) Photograph(m, file, metres, tint, true);
             if (!Palette.Glows(name)) return m;
             m.EnableKeyword("_EMISSION");
             m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive; // with None, URP turns the glow off again

@@ -10,6 +10,7 @@ namespace Nightpost.Game
     {
         public Material land, sky;
         public Material[] paints = new Material[0];
+        public TerrainLayer[] layers = new TerrainLayer[0]; // open ground, then roads; empty if the textures were not fetched
 
         static MaterialSet active;
         public static MaterialSet Active => active != null ? active : active = Resources.Load<MaterialSet>("Materials");

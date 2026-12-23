@@ -8,7 +8,7 @@ using UnityEngine.Rendering;
 
 namespace Nightpost.Game
 {
-    /// <summary>Builds the greybox town from TownPlan, streams it in chunks, and keeps a NavMesh around the player.</summary>
+    /// <summary>Builds the town from TownPlan, streams it in chunks, and keeps a NavMesh around the player.</summary>
     public sealed class World : MonoBehaviour
     {
         const int TreeKinds = 5, TreeLevels = 3;
@@ -27,7 +27,7 @@ namespace Nightpost.Game
         readonly Dictionary<GameObject, List<Vector3>> coverOf = new Dictionary<GameObject, List<Vector3>>();
         readonly Dictionary<string, Material> materials = new Dictionary<string, Material>();
         readonly List<Light> near = new List<Light>();
-        Mesh gable;
+        readonly Dictionary<Vector3, Mesh> blocks = new Dictionary<Vector3, Mesh>();
         List<Bridge> bridges;
         ParticleSystem petals;
         NavMeshData nav;
@@ -69,21 +69,31 @@ namespace Nightpost.Game
 
         // ---- building ----
 
+        const int HeightSamples = 1025;
+
+        /// <summary>The ground as Unity's terrain wants it: rows from south to north, 0 to 1. Slow, but safe on any thread.</summary>
+        public static float[,] Heights()
+        {
+            const int n = HeightSamples;
+            var heights = new float[n, n];
+            Parallel.For(0, n, j =>
+            {
+                for (int i = 0; i < n; i++)
+                    heights[j, i] = TownPlan.Height(-TownPlan.Half + TownPlan.Size * i / (n - 1), -TownPlan.Half + TownPlan.Size * j / (n - 1)) / TownPlan.MaxHeight;
+            });
+            return heights;
+        }
+
         public IEnumerator Build()
         {
             bridges = TownPlan.Bridges();
-            gable = Gable();
-            const int n = 1025, a = 512;
-            var heights = new float[n, n];
+            const int n = HeightSamples, a = 512;
+            float[,] heights = null;
             var paint = new float[a, a, 2];
             // TownPlan is plain C# and never changes, so rows can be worked out in parallel.
             var job = Task.Run(() =>
             {
-                Parallel.For(0, n, j =>
-                {
-                    for (int i = 0; i < n; i++)
-                        heights[j, i] = TownPlan.Height(-TownPlan.Half + TownPlan.Size * i / (n - 1), -TownPlan.Half + TownPlan.Size * j / (n - 1)) / TownPlan.MaxHeight;
-                });
+                heights = Heights();
                 Parallel.For(0, a, j =>
                 {
                     for (int i = 0; i < a; i++)
@@ -100,7 +110,8 @@ namespace Nightpost.Game
 
             var data = new TerrainData { heightmapResolution = n, alphamapResolution = a, size = new Vector3(TownPlan.Size, TownPlan.MaxHeight, TownPlan.Size) };
             data.SetHeights(0, 0, heights);
-            data.terrainLayers = new[] { Layer(new Color(0.16f, 0.17f, 0.15f), 5), Layer(new Color(0.36f, 0.31f, 0.27f), 3) };
+            var set = MaterialSet.Active;
+            data.terrainLayers = set != null && set.layers.Length == 2 ? set.layers : new[] { Layer(new Color(0.16f, 0.17f, 0.15f), 5), Layer(new Color(0.36f, 0.31f, 0.27f), 3) };
             data.SetAlphamaps(0, 0, paint);
             var land = Terrain.CreateTerrainGameObject(data);
             land.name = "Land";
@@ -178,34 +189,37 @@ namespace Nightpost.Game
             switch (b.Kind)
             {
                 case BlockKind.Building:
-                    Box(b.Name, parent, at + up * (b.Height / 2 - 0.5f), new Vector3(b.SizeX, b.Height + 1, b.SizeZ), "Plaster");
-                    var roof = new GameObject("Roof");
-                    roof.transform.SetParent(parent, false);
-                    roof.transform.position = at + up * b.Height;
-                    roof.transform.localScale = new Vector3(b.SizeX + 0.8f, b.SizeX * 0.42f, b.SizeZ + 0.8f);
-                    roof.AddComponent<MeshFilter>().sharedMesh = gable;
-                    roof.AddComponent<MeshRenderer>().sharedMaterial = Paint("Slate");
-                    Decor(parent, at + new Vector3(b.SizeX * 0.24f, 1.7f, b.SizeZ / 2), new Vector3(1.1f, 1.3f, 0.12f), "Window");
-                    Decor(parent, at + new Vector3(-b.SizeX * 0.24f, 1.05f, b.SizeZ / 2), new Vector3(1.1f, 2.1f, 0.12f), "Timber");
+                    int home = Home(b, out float facing);
+                    var walls = Homes[home];
+                    var house = Model("Town/Homes", "Home" + home, parent, at, facing, out _);
+                    house.name = b.Name;
+                    var body = house.AddComponent<BoxCollider>();
+                    body.center = up * (walls.y / 2 - 0.45f); body.size = new Vector3(walls.x, walls.y + 0.9f, walls.z);
+                    if (Pick(b) % 3 == 0) Prop(Pick(b) % 2 == 0 ? "wine_barrel_01" : "wooden_crate_02", parent, at + house.transform.rotation * new Vector3(walls.x / 2 + 0.6f, 0, 1.5f), facing + 90, Pick(b) % 2 == 0 ? 0.87f : 0.46f, 40);
                     break;
                 case BlockKind.Landmark:
                     if (b.IsTree) { Tree(b, at, parent, 1.3f); break; }
-                    Box(b.Name, parent, at + up * (b.Height / 2 - 0.5f), new Vector3(b.SizeX, b.Height + 1, b.SizeZ), "Brick");
-                    if (b.Height > 5 && b.SizeX > 9)
-                        for (float x = -b.SizeX / 2 + 3; x < b.SizeX / 2 - 2; x += 6)
-                            Decor(parent, at + new Vector3(x, 2.4f, b.SizeZ / 2), new Vector3(1.4f, 2, 0.12f), "Window");
+                    var mark = Model("Town/Landmarks", b.Model, parent, at, Facing(at, 0, 180), out var far);
+                    mark.name = b.Name;
+                    // Halls are solid. Things made of posts and steps are as hollow as they look.
+                    if (System.Array.IndexOf(Open, b.Model) >= 0) far.gameObject.AddComponent<MeshCollider>().sharedMesh = far.GetComponent<MeshFilter>().sharedMesh;
+                    else { var box = mark.AddComponent<BoxCollider>(); box.center = up * (b.Height * 0.4f - 0.45f); box.size = new Vector3(b.SizeX, b.Height * 0.8f + 0.9f, b.SizeZ); }
                     break;
                 case BlockKind.Tree: Tree(b, at, parent, 1); break;
                 case BlockKind.Low:
-                    Box(b.Name, parent, at + up * (b.Height / 2 - 0.2f), new Vector3(b.SizeX, b.Height + 0.4f, b.SizeZ), "Brick");
+                    Box(b.Name, parent, at + up * (b.Height / 2 - 0.2f), new Vector3(b.SizeX, b.Height + 0.4f, b.SizeZ), "Stone");
                     for (float x = -b.SizeX / 2 + 1; x < b.SizeX / 2; x += 2) cover.Add(at + new Vector3(x, 0, 0));
                     break;
                 case BlockKind.Lamp:
-                    Box(b.Name, parent, at + up * (b.Height / 2), new Vector3(0.14f, b.Height, 0.14f), "Iron");
-                    var glass = Decor(parent, at + up * (b.Height + 0.15f), Vector3.one * 0.36f, "Lamplight");
+                    float turn = Facing(at, 0, 90, 180, 270);
+                    var post = Box(b.Name, parent, at + up * (b.Height / 2), new Vector3(0.14f, b.Height, 0.14f), "Iron");
+                    var real = Prop("street_lamp_01", parent, at, turn, b.Height, 30, post.GetComponent<Renderer>());
+                    float lantern = real != null ? b.Height * 0.87f : b.Height + 0.15f;
+                    Decor(parent, at + up * lantern, Vector3.one * (real != null ? 0.13f : 0.36f), "Lamplight").GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
                     var bulb = new GameObject("Bulb");
-                    bulb.transform.SetParent(glass.transform.parent, false);
-                    bulb.transform.position = at + up * (b.Height - 0.2f);
+                    bulb.transform.SetParent(parent, false);
+                    bulb.transform.position = at + up * (real != null ? lantern : b.Height - 0.2f);
+                    if (Pick(b) % 3 == 0) Prop("painted_wooden_bench", parent, at + Quaternion.Euler(0, turn, 0) * new Vector3(1.4f, 0, 0), turn, 0.89f, 45);
                     var l = Atmosphere.Current.AddLight(bulb, LightType.Point, 1100, 15, new Color(1f, 0.72f, 0.42f));
                     l.enabled = false;
                     lamps.Add(l);
@@ -213,9 +227,127 @@ namespace Nightpost.Game
             }
         }
 
+        // ---- models ----
+
+        /// <summary>Width, height to the eaves and depth of the five houses in Tools/models/town.py.</summary>
+        static readonly Vector3[] Homes = { new Vector3(9, 5.6f, 8), new Vector3(10, 5.9f, 8.2f), new Vector3(11, 5.7f, 9), new Vector3(9, 3.5f, 9.6f), new Vector3(11.4f, 8.3f, 9.4f) };
+
+        /// <summary>Landmarks a person can walk into, under or up.</summary>
+        static readonly string[] Open = { "D00_3", "D01_2", "D03_1", "D06_2", "D08_1", "D10_1", "D11_0", "D11_2" };
+
+        static int Pick(Block b) => Mathf.Abs(Mathf.RoundToInt(b.X * 7 + b.Z * 13));
+
+        /// <summary>The house for this plot, and the way it faces: whichever fitting side is nearest a road.</summary>
+        static int Home(Block b, out float yaw)
+        {
+            var fit = new List<int>();
+            for (int i = 0; i < Homes.Length; i++) if (Fits(Homes[i].x, Homes[i].z, b) || Fits(Homes[i].z, Homes[i].x, b)) fit.Add(i);
+            int home = fit.Count > 0 ? fit[Pick(b) % fit.Count] : 0;
+            var h = Homes[home];
+            bool along = Fits(h.x, h.z, b), across = Fits(h.z, h.x, b);
+            var at = new Vector3(b.X, 0, b.Z);
+            yaw = along && across ? Facing(at, 0, 90, 180, 270) : across ? Facing(at, 90, 270) : Facing(at, 0, 180);
+            return home;
+        }
+
+        static bool Fits(float x, float z, Block b) => x <= b.SizeX && z <= b.SizeZ;
+
+        static float Facing(Vector3 at, params float[] ways)
+        {
+            float best = 1e9f, pick = 0;
+            foreach (float yaw in ways)
+            {
+                var p = at + Quaternion.Euler(0, yaw, 0) * Vector3.forward * 8;
+                foreach (var r in TownPlan.Roads)
+                {
+                    float d = TownPlan.RoadDistance(r, p.x, p.z, out _);
+                    if (d < best) { best = d; pick = yaw; }
+                }
+            }
+            return pick;
+        }
+
+        /// <summary>A place to look at a house from the street, for the picture tour.</summary>
+        public void HouseView(string district, out Vector3 at, out float yaw)
+        {
+            at = StopAt(district); yaw = 0;
+            foreach (var b in TownPlan.Blocks(TownPlan.Get(district)))
+            {
+                if (b.Kind != BlockKind.Building) continue;
+                Home(b, out float front);
+                at = new Vector3(b.X, 0, b.Z) + Quaternion.Euler(0, front + 18, 0) * Vector3.forward * 13;
+                at.y = Surface(at.x, at.z); yaw = front + 198;
+                return;
+            }
+        }
+
+        /// <summary>A model from Tools/models with its near and far versions, in this pipeline's paints.</summary>
+        GameObject Model(string file, string name, Transform parent, Vector3 at, float yaw, out Transform far)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
+            var source = Resources.Load<GameObject>(file).transform;
+            var steps = new LOD[2];
+            far = null;
+            for (int level = 0; level < 2; level++)
+            {
+                far = Instantiate(source.Find(name + "_L" + level), go.transform, false);
+                var skin = far.GetComponent<MeshRenderer>();
+                var paints = skin.sharedMaterials;
+                for (int i = 0; i < paints.Length; i++) paints[i] = Paint(paints[i].name);
+                skin.sharedMaterials = paints;
+                steps[level].renderers = new Renderer[] { skin };
+            }
+            Fade(go, steps, 45, 900);
+            return go;
+        }
+
+        /// <summary>A downloaded prop, scaled to a height in metres, or null if it was not fetched. far, if given, takes over at a distance.</summary>
+        GameObject Prop(string name, Transform parent, Vector3 at, float yaw, float height, float seenTo, Renderer far = null)
+        {
+            var source = Resources.Load<GameObject>("Props/" + name);
+            var paint = MaterialSet.Active != null ? MaterialSet.Active.Find(name) : null;
+            if (source == null || paint == null) return null;
+            var go = new GameObject(name);
+            var body = Instantiate(source, go.transform, false).transform;
+            var skins = body.GetComponentsInChildren<Renderer>();
+            var size = skins[0].bounds;
+            foreach (var s in skins)
+            {
+                size.Encapsulate(s.bounds);
+                var paints = s.sharedMaterials;
+                for (int i = 0; i < paints.Length; i++) paints[i] = paint;
+                s.sharedMaterials = paints;
+                if (far != null) s.shadowCastingMode = ShadowCastingMode.Off; // a lantern would shade its own light
+            }
+            float k = height / size.size.y;
+            body.localScale *= k;
+            body.localPosition = new Vector3(-size.center.x, -size.min.y, -size.center.z) * k;
+            if (far == null) { var solid = go.AddComponent<BoxCollider>(); solid.center = Vector3.up * height / 2; solid.size = size.size * k; }
+            go.transform.SetParent(parent, false);
+            go.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
+            if (far == null) Fade(go, new[] { new LOD(0, skins) }, seenTo, seenTo);
+            else Fade(go, new[] { new LOD(0, skins), new LOD(0, new[] { far }) }, seenTo, 400);
+            return go;
+        }
+
+        /// <summary>Swaps a thing for its simple version at near metres (more for a large thing) and hides it at gone metres.</summary>
+        static void Fade(GameObject go, LOD[] steps, float near, float gone)
+        {
+            var group = go.AddComponent<LODGroup>();
+            for (int i = 0; i < steps.Length; i++) steps[i].screenRelativeTransitionHeight = 0.5f / (i + 1);
+            group.SetLODs(steps);
+            group.RecalculateBounds();
+            // Share of the picture's height that something this size fills at that distance, with a 60 degree view.
+            float share = 0.866f * group.size;
+            for (int i = 0; i < steps.Length; i++) steps[i].screenRelativeTransitionHeight = i == steps.Length - 1 ? Mathf.Min(share / gone, 0.4f) : Mathf.Min(share / (near + group.size * 0.8f), 0.8f);
+            group.SetLODs(steps);
+        }
+
         void Tree(Block b, Vector3 at, Transform parent, float girth)
         {
-            int pick = Mathf.Abs(Mathf.RoundToInt(b.X * 7 + b.Z * 13));
+            int pick = Pick(b);
             var go = new GameObject(b.Name);
             go.transform.SetParent(parent, false);
             go.transform.position = at;
@@ -255,7 +387,7 @@ namespace Nightpost.Game
             }
             var m = new Mesh { name = "Cherry " + kind + "." + level, vertices = p, normals = n, uv = uv, subMeshCount = 2 };
             m.SetTriangles(shape.Wood, 0); m.SetTriangles(shape.Blossom, 1);
-            m.RecalculateBounds();
+            m.RecalculateBounds(); m.RecalculateTangents(); // the bark has a normal map
             m.UploadMeshData(true);
             return treeMeshes[at] = m;
         }
@@ -274,8 +406,36 @@ namespace Nightpost.Game
             go.transform.SetParent(parent, false);
             go.transform.position = centre;
             go.transform.localScale = size;
+            if (paint == "Timber" || paint == "Stone") go.GetComponent<MeshFilter>().sharedMesh = MetreCube(size);
             go.GetComponent<Renderer>().sharedMaterial = Paint(paint);
             return go;
+        }
+
+        /// <summary>Unity's cube, but with its texture in metres, so that boards and stones keep their size on a long wall.</summary>
+        Mesh MetreCube(Vector3 size)
+        {
+            if (blocks.TryGetValue(size, out var m)) return m;
+            var v = new Vector3[24]; var uv = new Vector2[24]; var n = new Vector3[24]; var t = new int[36];
+            for (int f = 0; f < 6; f++)
+            {
+                int axis = f / 2; float side = f % 2 == 0 ? 1 : -1;
+                Vector3 normal = Vector3.zero; normal[axis] = side;
+                Vector3 right = axis == 0 ? Vector3.forward : Vector3.right, over = axis == 1 ? Vector3.forward : Vector3.up;
+                for (int c = 0; c < 4; c++)
+                {
+                    float a = c == 1 || c == 2 ? 0.5f : -0.5f, b = c > 1 ? 0.5f : -0.5f;
+                    v[f * 4 + c] = normal * 0.5f + right * a + over * b;
+                    n[f * 4 + c] = normal;
+                    uv[f * 4 + c] = new Vector2(a * Vector3.Dot(right, size), b * Vector3.Dot(over, size));
+                }
+                bool flip = Vector3.Dot(Vector3.Cross(over, right), normal) < 0; // clockwise from outside
+                int k = f * 4, i = f * 6;
+                t[i] = k; t[i + 1] = flip ? k + 1 : k + 2; t[i + 2] = flip ? k + 2 : k + 1;
+                t[i + 3] = k; t[i + 4] = flip ? k + 2 : k + 3; t[i + 5] = flip ? k + 3 : k + 2;
+            }
+            m = new Mesh { name = "Block", vertices = v, normals = n, uv = uv, triangles = t };
+            m.RecalculateBounds(); m.RecalculateTangents();
+            return blocks[size] = m;
         }
 
         GameObject Decor(Transform parent, Vector3 centre, Vector3 size, string paint)
@@ -341,16 +501,6 @@ namespace Nightpost.Game
             go.AddComponent<MeshRenderer>().sharedMaterial = Paint("Water");
         }
 
-        static Mesh Gable()
-        {
-            Vector3 a = new Vector3(-0.5f, 0, -0.5f), b = new Vector3(0.5f, 0, -0.5f), c = new Vector3(0.5f, 0, 0.5f), d = new Vector3(-0.5f, 0, 0.5f), e = new Vector3(0, 1, -0.5f), f = new Vector3(0, 1, 0.5f);
-            var v = new[] { a, e, b, d, c, f, a, d, f, e, b, e, f, c, a, b, c, d }; // split corners keep the edges hard
-            var t = new[] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 8, 9, 10, 11, 12, 10, 12, 13, 14, 15, 16, 14, 16, 17 };
-            var m = new Mesh { name = "Gable", vertices = v, triangles = t };
-            m.RecalculateNormals(); m.RecalculateBounds();
-            return m;
-        }
-
         void Petals()
         {
             var go = new GameObject("Petals");
@@ -378,6 +528,7 @@ namespace Nightpost.Game
         {
             Quality = q;
             QualitySettings.lodBias = q.LodBias;
+            QualitySettings.globalTextureMipmapLimit = q.Tier == QualityTier.Low ? 1 : 0; // half-size textures
             if (petals == null) return;
             var main = petals.main; main.maxParticles = q.PetalCap;
             var rate = petals.emission; rate.rateOverTime = q.PetalCap / 9f;
@@ -433,8 +584,14 @@ namespace Nightpost.Game
             var bounds = new Bounds(new Vector3(p.x, 70, p.z), new Vector3(NavReach * 2, 160, NavReach * 2));
             var sources = new List<NavMeshBuildSource>();
             NavMeshBuilder.CollectSources(bounds, Physics.DefaultRaycastLayers, NavMeshCollectGeometry.PhysicsColliders, 0, new List<NavMeshBuildMarkup>(), sources);
-            // Rivers are solid to him: a box over the water carves it out.
-            for (float z = p.z - NavReach; z < p.z + NavReach; z += 8)
+            Rivers(p.z - NavReach, p.z + NavReach, sources);
+            navJob = NavMeshBuilder.UpdateNavMeshDataAsync(nav, Walker(), sources, bounds);
+        }
+
+        /// <summary>Rivers are solid to him: a box over the water carves it out.</summary>
+        public static void Rivers(float from, float to, List<NavMeshBuildSource> sources)
+        {
+            for (float z = from; z < to; z += 8)
             {
                 if (z > TownPlan.RiverHeadZ || z < -TownPlan.Half) continue;
                 sources.Add(new NavMeshBuildSource
@@ -444,10 +601,15 @@ namespace Nightpost.Game
                     transform = Matrix4x4.Translate(new Vector3(TownPlan.RiverX(z), TownPlan.WaterLevel(z) - 1.4f, z))
                 });
             }
+        }
+
+        /// <summary>The size of whoever uses the NavMesh.</summary>
+        public static NavMeshBuildSettings Walker()
+        {
             var settings = NavMesh.GetSettingsByID(0);
             settings.agentRadius = 0.4f; settings.agentHeight = 2.2f; settings.agentSlope = 42; settings.agentClimb = 0.45f;
             settings.overrideVoxelSize = true; settings.voxelSize = 0.2f;
-            navJob = NavMeshBuilder.UpdateNavMeshDataAsync(nav, settings, sources, bounds);
+            return settings;
         }
 
         public bool NearLamp(Vector3 p, float metres)
@@ -468,7 +630,7 @@ namespace Nightpost.Game
     public static class Palette
     {
         public static readonly string[] Names = { "Plaster", "Slate", "Brick", "Timber", "Iron", "Bark", "Blossom", "Petal", "Window", "Lamplight", "Water", "CallBox", "Coat", "Chalk",
-            "Boards", "Wallpaper", "Linen", "Wool", "Paper", "Ink", "Leather", "Brass", "Bakelite", "Skin", "Graphite", "Wax" };
+            "Boards", "Wallpaper", "Linen", "Wool", "Paper", "Ink", "Leather", "Brass", "Bakelite", "Skin", "Graphite", "Wax", "Stone", "Trim", "Shutter", "Glass" };
 
         public static Color Of(string name)
         {
@@ -499,6 +661,10 @@ namespace Nightpost.Game
                 case "Skin": return new Color(0.70f, 0.56f, 0.47f);
                 case "Graphite": return new Color(0.25f, 0.25f, 0.25f);
                 case "Wax": return new Color(0.63f, 0.19f, 0.19f);
+                case "Stone": return new Color(0.31f, 0.29f, 0.27f);
+                case "Trim": return new Color(0.62f, 0.60f, 0.54f);
+                case "Shutter": return new Color(0.16f, 0.27f, 0.25f);
+                case "Glass": return new Color(0.05f, 0.06f, 0.08f);
                 default: return new Color(0.85f, 0.84f, 0.80f);
             }
         }
@@ -509,6 +675,7 @@ namespace Nightpost.Game
             switch (name)
             {
                 case "Water": return 0.94f;
+                case "Glass": return 0.9f;
                 case "Bakelite": return 0.78f;
                 case "Brass": return 0.62f;
                 case "Leather": case "Boards": return 0.42f;

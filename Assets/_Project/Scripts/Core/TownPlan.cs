@@ -31,6 +31,7 @@ namespace Nightpost.Core
         public BlockKind Kind;
         public float X, Z, SizeX, SizeZ, Height;
         public bool IsTree; // a landmark that is grown, not built
+        public string Model; // for a built landmark: its district and place in the table, such as "D05_0"
     }
 
     /// <summary>
@@ -161,14 +162,14 @@ namespace Nightpost.Core
             return list;
         }
 
-        /// <summary>Greybox volumes for one district: landmarks first, then houses, lamps and trees.</summary>
-        public static List<Block> Blocks(District d)
+        /// <summary>What stands in one district: landmarks first, then houses, lamps and trees. The game uses shuffle 0; the tests try others.</summary>
+        public static List<Block> Blocks(District d, int shuffle = 0)
         {
             var list = new List<Block>();
             foreach (var l in d.Landmarks)
-                list.Add(new Block { Name = l.name, Kind = BlockKind.Landmark, IsTree = l.isTree, X = d.X + l.x, Z = d.Z + l.z, SizeX = l.sizeX, SizeZ = l.sizeZ, Height = l.height });
+                list.Add(new Block { Name = l.name, Model = d.Id + "_" + list.Count, Kind = BlockKind.Landmark, IsTree = l.isTree, X = d.X + l.x, Z = d.Z + l.z, SizeX = l.sizeX, SizeZ = l.sizeZ, Height = l.height });
 
-            var rng = new Random(d.Id[1] * 31 + d.Id[2] * 977);
+            var rng = new Random(d.Id[1] * 31 + d.Id[2] * 977 + shuffle * 7919);
             bool orchard = d.Orchard;
             float step = orchard ? 13 : 22;
             int n = 0;

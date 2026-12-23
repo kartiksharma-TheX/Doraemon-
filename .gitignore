@@ -22,3 +22,9 @@
 /.claude/skills/genny/
 /.claude/skills/blender-pro-modeling/
 __pycache__/
+
+# Fetched by Tools/get-assets.py
+/Assets/_Project/Art/Downloaded/
+/Assets/_Project/Art/Downloaded.meta
+/Assets/_Project/Resources/Props/
+/Assets/_Project/Resources/Props.meta

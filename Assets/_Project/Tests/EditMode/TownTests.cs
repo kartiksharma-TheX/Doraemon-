@@ -52,6 +52,25 @@ namespace Nightpost.Tests
             Assert.IsEmpty(lost, "Cut off: " + string.Join(", ", lost));
         }
 
+        /// <summary>The scattered houses come from one roll of the dice. Other rolls must hold too, so a change to the table cannot break the town by luck.</summary>
+        [Test]
+        public void TheTownStaysWalkableHoweverTheHousesFall()
+        {
+            var bad = new List<string>();
+            var start = TownPlan.Get("D01");
+            for (int shuffle = 1; shuffle <= 8; shuffle++)
+            {
+                var walk = new WalkGrid(4f, shuffle);
+                walk.Flood(start.X, start.Z);
+                bad.AddRange(TownPlan.Districts.Where(d => !walk.Reached(d.X, d.Z)).Select(d => shuffle + ": " + d.Name));
+                bad.AddRange(StoryCatalogue.All.Where(e => !walk.Reached(e.X, e.Z)).Select(e => shuffle + ": " + e.Id));
+                foreach (var d in TownPlan.Districts)
+                    foreach (var b in TownPlan.Blocks(d, shuffle).Where(b => b.Kind != BlockKind.Landmark))
+                        if (TownPlan.InWater(b.X, b.Z) || TownPlan.Roads.Any(r => TownPlan.RoadDistance(r, b.X, b.Z, out _) < TownPlan.RoadHalfWidth)) bad.Add(shuffle + ": " + d.Id + " " + b.Name);
+            }
+            Assert.IsEmpty(bad, string.Join(", ", bad));
+        }
+
         [Test]
         public void ArrivalPointsAreDryAndClear()
         {
@@ -102,7 +121,7 @@ namespace Nightpost.Tests
         public readonly bool[] Blocked, Seen;
         readonly float[] y;
 
-        public WalkGrid(float cell)
+        public WalkGrid(float cell, int shuffle = 0)
         {
             Cell = cell; N = (int)(TownPlan.Size / cell);
             Blocked = new bool[N * N]; Seen = new bool[N * N]; y = new float[N * N];
@@ -112,7 +131,7 @@ namespace Nightpost.Tests
                 y[j * N + i] = TownPlan.Height(x, z);
                 Blocked[j * N + i] = TownPlan.InWater(x, z);
             }
-            foreach (var d in TownPlan.Districts) foreach (var b in TownPlan.Blocks(d))
+            foreach (var d in TownPlan.Districts) foreach (var b in TownPlan.Blocks(d, shuffle))
                 Cells(b.X - b.SizeX / 2, b.X + b.SizeX / 2, b.Z - b.SizeZ / 2, b.Z + b.SizeZ / 2, (k, x, z) => Blocked[k] = true);
             foreach (var b in TownPlan.Bridges())
             {

@@ -92,6 +92,22 @@ jobs:
           key: Library-${{ env.TARGET }}-${{ env.UNITY_VERSION }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: Library-${{ env.TARGET }}-${{ env.UNITY_VERSION }}-
 
+      # CC0 textures and models that are too big for Git. Each one is checked against the md5 in Tools/assets.csv.
+      - name: Downloaded assets
+        id: assets
+        uses: actions/cache@v6
+        with:
+          path: |
+            Assets/_Project/Art/Downloaded
+            Assets/_Project/Resources/Props
+          key: assets-${{ hashFiles('Tools/assets.csv', 'Tools/get-assets.py') }}
+      - name: Fetch them
+        if: steps.assets.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y python3-pil >/dev/null
+          python3 Tools/get-assets.py
+      - run: python3 Tools/meta.py
+
       # The build method picks the pipeline asset, makes the materials and the Boot scene, builds, and writes Builds/sizes.txt.
       - name: Build
         uses: game-ci/unity-builder@v6

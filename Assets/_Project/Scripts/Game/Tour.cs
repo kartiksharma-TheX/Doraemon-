@@ -45,6 +45,22 @@ namespace Nightpost.Game
                 game.Player.Place(home, NightSky.GlowYaw); game.Player.Tilt(-8);
                 yield return Stop("sky-" + phase + "-glow");
             }
+            // The town: what stands in four districts, then one house from the street.
+            var phases = new[] { SkyPhase.RoseDusk, SkyPhase.RoseDusk, SkyPhase.DeepBlue, SkyPhase.RedWater };
+            var places = new[] { "D00", "D01", "D02", "D09" };
+            for (int i = 0; i < places.Length; i++)
+            {
+                var d = TownPlan.Get(places[i]);
+                var stand = game.World.StopAt(places[i]);
+                var mark = TownPlan.Blocks(d)[0];
+                yield return game.Visit(stand, Mathf.Atan2(mark.X - stand.x, mark.Z - stand.z) * Mathf.Rad2Deg, phases[i]);
+                game.Player.Tilt(-7);
+                yield return Stop("town-" + places[i]);
+            }
+            game.World.HouseView("D02", out var at, out float yaw);
+            yield return game.Visit(at, yaw, SkyPhase.RoseDusk);
+            game.Player.Tilt(-7);
+            yield return Stop("town-house");
             Debug.Log("NIGHTPOST TOUR END");
         }
 

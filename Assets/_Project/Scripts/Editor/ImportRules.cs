@@ -6,7 +6,7 @@ namespace Nightpost.EditorTools
     /// <summary>Import settings by folder, so new files need no hand setup.</summary>
     sealed class ImportRules : AssetPostprocessor
     {
-        const string Audio = "Assets/_Project/Resources/Audio/", Sky = "Assets/_Project/Resources/Sky/", Cutscenes = "Assets/_Project/Resources/Cutscenes/";
+        const string Audio = "Assets/_Project/Resources/Audio/", Sky = "Assets/_Project/Resources/Sky/", Models = "Assets/_Project/Resources/", Downloaded = "Assets/_Project/Art/Downloaded/";
 
         void OnPreprocessAudio()
         {
@@ -28,7 +28,7 @@ namespace Nightpost.EditorTools
         // The game swaps the file's materials for its own by name, so the imported ones only carry the names.
         void OnPreprocessModel()
         {
-            if (!assetPath.StartsWith(Cutscenes)) return;
+            if (!assetPath.StartsWith(Models)) return;
             var m = (ModelImporter)assetImporter;
             m.importCameras = m.importLights = m.importBlendShapes = m.importAnimation = false;
             m.animationType = ModelImporterAnimationType.None;
@@ -36,13 +36,26 @@ namespace Nightpost.EditorTools
             m.materialLocation = ModelImporterMaterialLocation.InPrefab;
             m.importNormals = ModelImporterNormals.Import;
             m.importTangents = ModelImporterTangents.CalculateMikk;
-            m.isReadable = false;
+            m.isReadable = assetPath.Contains("/Town/"); // some landmarks are their own collider
+            if (assetPath.Contains("/Props/")) m.materialImportMode = ModelImporterMaterialImportMode.None; // each has one paint, made by ProjectSetup
         }
 
         void OnPreprocessTexture()
         {
+            if (!(assetImporter is TextureImporter t)) return;
+            if (assetPath.StartsWith(Downloaded))
+            {
+                if (assetPath.Contains("_normal")) t.textureType = TextureImporterType.NormalMap;
+                else t.sRGBTexture = assetPath.Contains("_colour");
+                t.anisoLevel = 4;
+                t.maxTextureSize = 2048;
+                t.textureCompression = TextureImporterCompression.CompressedHQ;
+                var phone = t.GetPlatformTextureSettings("Android");
+                phone.overridden = true; phone.maxTextureSize = 1024; phone.format = TextureImporterFormat.ASTC_6x6;
+                t.SetPlatformTextureSettings(phone);
+                return;
+            }
             if (!assetPath.StartsWith(Sky)) return;
-            var t = (TextureImporter)assetImporter;
             t.wrapMode = TextureWrapMode.Clamp;
             t.maxTextureSize = 512;
             t.textureCompression = TextureImporterCompression.CompressedHQ;

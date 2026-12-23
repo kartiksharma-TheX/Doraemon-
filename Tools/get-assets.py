@@ -42,10 +42,11 @@ def describe(out, ids):
 def fetch():
     from PIL import Image, ImageChops
     import io
-    by = {}
+    by = {}; folder = OUT["texture"]
     for r in csv.DictReader(open(LIST, newline="")): by.setdefault((r["kind"], r["id"]), []).append(r)
     for (kind, name), rows in by.items():
-        folder = OUT[kind]; folder.mkdir(parents=True, exist_ok=True)
+        for f in OUT.values(): f.mkdir(parents=True, exist_ok=True)
+        clear = None
         for r in rows:
             data = get(r["url"]); got = hashlib.md5(data).hexdigest()
             if got != r["md5"]: sys.exit(f"::error title=Asset changed::{r['url']} has md5 {got}, the list says {r['md5']}. Nothing was used.")
@@ -53,7 +54,11 @@ def fetch():
             if m == "arm":  # shade, roughness, metal -> what both Lit shaders read: metal, shade, detail, smoothness
                 shade, rough, metal = Image.open(io.BytesIO(data)).convert("RGB").split()
                 Image.merge("RGBA", (metal, shade, Image.new("L", shade.size, 255), ImageChops.invert(rough))).save(folder / f"{name}_mask.png", compress_level=1)
-            else: (folder / f"{name}{ {'Diffuse': '_colour.jpg', 'nor_gl': '_normal.jpg', 'fbx': '.fbx'}[m] }").write_bytes(data)
+            elif m == "opacity": clear = Image.open(io.BytesIO(data)).convert("L")
+            elif m == "fbx": (OUT["model"] / f"{name}.fbx").write_bytes(data)
+            else: (folder / f"{name}_{ {'Diffuse': 'colour', 'nor_gl': 'normal'}[m] }.jpg").write_bytes(data)
+        if clear:  # see-through parts go into the colour picture
+            colour = folder / f"{name}_colour.jpg"; im = Image.open(colour).convert("RGB"); im.putalpha(clear); im.save(folder / f"{name}_colour.png"); colour.unlink()
         print(name, "ok")
 
 
