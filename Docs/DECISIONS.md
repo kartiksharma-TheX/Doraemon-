@@ -37,9 +37,16 @@ Names, districts and events are ScriptableObjects in `Resources/Data`. `GameData
 - To test an earlier build again without using Unity, run the workflow by hand with `read_run` set to its run id and `relaunch` ticked.
 
 ## World
-- The world is built from code at runtime. The scene list in the brief (one scene per area) becomes six streamed chunks. They can move to Addressables when real art replaces the greybox.
+- The world is built from code at runtime. The scene list in the brief (one scene per area) becomes six streamed chunks. They can move to Addressables later.
 - The NavMesh covers 180 m around the player and rebuilds as they move. One bake for the whole map would be too heavy for phones.
+- The terrain is not drawn instanced. In that mode its slopes come from a picture that stays black for a terrain made while the game runs, and the ground is then lit from the wrong side.
 - North is +Z in code. The brief used -Z.
+
+## Town models and textures
+- Houses and landmarks are modelled by `Tools/models/town.py` in Blender, each with a near and a far version, and placed from the town table.
+- Textures and small props are CC0 files from Poly Haven. They are not in Git: `Tools/get-assets.py` fetches them by the list in `Tools/assets.csv` and checks each md5. Without them the editor falls back to plain colours, but a cloud build stops.
+- `ImportRules.cs` must set everything a picture needs, because `Tools/meta.py` writes only an id. Raise its version number with every change, or cached imports keep the old settings.
+- `Docs/assets.csv` is the asset plan. Milestones: vertical-slice is M2, alpha is Part 1, beta is Part 2.
 
 ## Night sky
 Both versions paint the same night (`Shaders/NightSky.hlsl`): gradient, last light, stars, thin clouds and the moon. On PC it is painted behind HDRP's Physically Based Sky, which adds moonlight scattered by the air. Letting HDRP work out the whole sky was tried and dropped: at night it left the town almost unlit. Both use the Neutral curve, because ACES turns dark scenes solid black.

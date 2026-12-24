@@ -1,6 +1,8 @@
-Run 51361837479, commit "Android: solid ground, glowing windows and a scene bright enough to see"
+Run 51473895106, commit 528d197 "Ground: always use the mesh slopes"
 
-2026-12-23 15:04  Android  UniversalRenderPipelineAsset  46.5 MB  built in 269 s
-2026-12-23 15:10  StandaloneWindows64  HDRenderPipelineAsset  139.1 MB  built in 12 s
+2026-12-24 00:42  Android  UniversalRenderPipelineAsset  83.5 MB  built in 137 s  48 tests passed
+2026-12-24 00:49  StandaloneWindows64  HDRenderPipelineAsset  306.6 MB  built in 13 s  48 tests passed
 
 The build times are short because Unity's import cache was reused. From an almost empty cache: Android 1489 s, PC 599 s.
+
+The downloaded textures took Android from 52.3 to 83.5 MB and PC from 162.7 to 306.6 MB.

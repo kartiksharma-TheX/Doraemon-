@@ -1,20 +1,20 @@
 # Cloud build report
 
-23 December 2026, branch `arena/37edd8f6-doraemon`
+24 December 2026, branch `arena/37edd8f6-doraemon`
 
 ## Status
 
 | Item | Result |
 |---|---|
-| Android APK (URP, ARM64, IL2CPP) | **Built.** 46.5 MB |
-| PC Windows (HDRP, Mono) | **Built.** 139.1 MB unpacked |
-| APK launched | **Yes, on an Android 16 emulator.** Title, new game, first story card, turning and walking |
+| Android APK (URP, ARM64, IL2CPP) | **Built.** 83.5 MB |
+| PC Windows (HDRP, Mono) | **Built.** 306.6 MB unpacked |
+| APK launched | **Yes, on an Android 16 emulator.** Title, opening cutscene, new game, turning, walking, and a tour of 21 places |
 | PC version launched | **Yes, on a Windows server without a graphics card.** The same steps, plus the autosave |
 | Tried on a real phone or a real gaming PC | **No** |
 
-Run with everything green: https://github.com/kartiksharma-TheX/Doraemon-/actions/runs/51361837479
+Run with everything green: https://github.com/kartiksharma-TheX/Doraemon-/actions/runs/51473895106
 
-Pictures from those launches: `android-build.jpg` and `pc-build.jpg`. Sizes: `BUILD_SIZES.txt`.
+Pictures from those launches: `town.jpg`, `opening.jpg` and `skies.jpg`. Sizes: `BUILD_SIZES.txt`.
 
 ## Getting the APK
 
@@ -49,7 +49,8 @@ It works with `UNITY_EMAIL` and `UNITY_PASSWORD` alone, using `unity-builder@v6`
 ## Not tested yet
 
 - A full play through Part 1, the Tallyman hunting, the Door Map, saving and loading on Android.
-- Sound, because neither test machine has any.
-- Unity's own test runner. The rules pass 34 tests outside Unity, last run before these fixes, which did not touch the rules.
+- Sound by ear. The builds measure that it plays, but the test machines have no speakers.
 
-This is still the greybox: plain houses and ground. The detailed Open Lot and Orchard, VFX Graph petals and Effekseer effects are milestone 2.
+Unity runs 48 tests before each build and stops if one fails.
+
+The detailed Open Lot and Orchard, VFX Graph petals and Effekseer effects are milestone 2.
