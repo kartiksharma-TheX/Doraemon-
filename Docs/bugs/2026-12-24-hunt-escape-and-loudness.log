@@ -58,3 +58,6 @@ Run 51655061151, commit fbf16b2. Android green, 3 of 3. PC 1 of 3. All four flig
 I. PC 944.07 he listens, the player slips away; 962.07 Hunt > Wander, he loses interest with no chase; 1097.07 he listens again at 3.8 m and the player stands there; 1098.74 chase at 3.5 m.
    "fled" was cleared only by an escape, so the player slipped away once and never again. Now it is cleared whenever he goes back to wandering without a chase.
    Red command: only the launch check itself. The trial needs Unity, and no quicker one was found.
+
+Run 51663266459, commit e76e543, all green, and the same build twice more (51667089743, 51667109659): 18 escapes of 18, three in each of six launches. I did not come back.
+One of the six was red for another reason: see 2026-12-24-loud-catch-hits-late.log.

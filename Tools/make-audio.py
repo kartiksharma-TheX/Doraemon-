@@ -5,6 +5,7 @@ Music and invented sounds come from genny (our own synthesis). Real-world sounds
 audio-sfx skill. Both are put on one loudness scale, checked for clean loops, and the mix is measured.
 Needs: genny on PATH, and Python with numpy, scipy, soundfile and pyloudnorm.   python3 Tools/make-audio.py
 With --cs01 it makes only the ride down: that needs espeakng-loader instead of genny, and leaves every other sound alone.
+--claim makes only the loud catch, and needs neither.
 """
 import json, pathlib, subprocess, sys, tempfile
 import numpy as np, pyloudnorm, soundfile
@@ -143,6 +144,21 @@ def line(text, sink, crackle):
     return fade(room(y, .5, .12, 2600), .04, .25)
 
 
+def late(x):
+    """Seconds until a sound first comes within 6 dB of its loudest 50 ms."""
+    n = RATE // 20; level = np.array([np.sqrt((x[i:i + n] ** 2).mean()) for i in range(0, len(x) - n, n)])
+    return int(np.argmax(level > level.max() / 2)) * n / RATE
+
+
+def claim():
+    """The one loud moment. He is seen for as little as 0.6 s, so it must hit at once: silence before it would leave him gone when it comes."""
+    grab = np.zeros(int(2.6 * RATE))
+    for name, at, gain, speed in (("cymbal_swell_01", 0, .5, 1.3), ("slam_wood_02", .02, 1, .7), ("growl_02", 0, .6, .6), ("drum_deep_02", .02, .9, .7)):
+        x = pitch(take(name), speed); a = int(at * RATE); m = min(len(x), len(grab) - a); grab[a:a + m] += gain * x[:m]
+    assert late(grab) < .1, f"sting_claim hits {late(grab):.2f} s late"
+    save("sting_claim", fade(grab, .002, .5), peak=-1.5, source="CC0 recordings, layered")
+
+
 def cs01():
     """The ride down on the last car."""
     n = int(18 * RATE); motor = loop(pitch(take("machine_01"), .72), 18); y = band(motor, 45, 900) / np.abs(motor).max() * .5
@@ -205,10 +221,7 @@ def main():
     for name, at, gain, speed in (("drum_deep_01", 0, 1, .8), ("metal_sheet_02", .02, .5, .55), ("gong_01", .05, .45, .5)):
         x = pitch(take(name), speed); a = int(at * RATE); m = min(len(x), len(hit) - a); hit[a:a + m] += gain * x[:m]
     save("sting_hunt", fade(room(fade(hit, .001, .8), 2.5, .3), .001, .8), peak=-2, source="CC0 recordings, layered")
-    grab = np.zeros(int(2.6 * RATE))
-    for name, at, gain, speed in (("cymbal_swell_01", 0, .5, 1.3), ("slam_wood_02", .72, 1, .7), ("growl_02", .7, .6, .6), ("drum_deep_02", .72, .9, .7)):
-        x = pitch(take(name), speed); a = int(at * RATE); m = min(len(x), len(grab) - a); grab[a:a + m] += gain * x[:m]
-    save("sting_claim", fade(grab, .002, .5), peak=-1.5, source="CC0 recordings, layered")
+    claim()
 
     # ---- the player
     thump = np.zeros(RATE)
@@ -277,5 +290,6 @@ def main():
     sys.exit(1 if bad else 0)
 
 
-if "--cs01" in sys.argv: cs01(); note(list(made)); [print(f"{k}: {len(x) / RATE:.1f} s, {lufs(x):.1f} LUFS") for k, (x, _) in made.items()]
+if "--claim" in sys.argv: claim()
+elif "--cs01" in sys.argv: cs01(); note(list(made)); [print(f"{k}: {len(x) / RATE:.1f} s, {lufs(x):.1f} LUFS") for k, (x, _) in made.items()]
 else: main()

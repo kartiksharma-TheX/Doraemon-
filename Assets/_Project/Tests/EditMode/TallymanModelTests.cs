@@ -37,6 +37,19 @@ namespace Nightpost.Tests
         }
 
         [Test]
+        public void TheLoudCatchIsHeardTheMomentHeIsSeen()
+        {
+            var clip = Resources.Load<AudioClip>("Audio/sting_claim");
+            clip.LoadAudioData();
+            var wave = new float[clip.samples * clip.channels];
+            Assert.IsTrue(clip.GetData(wave, 0), "the sound could not be read");
+            int n = clip.frequency * clip.channels / 20; // 50 ms
+            var level = Enumerable.Range(0, wave.Length / n).Select(i => Mathf.Sqrt(wave.Skip(i * n).Take(n).Sum(v => v * v) / n)).ToList();
+            float late = level.FindIndex(v => v > level.Max() / 2) * 0.05f;
+            Assert.Less(late, 0.1f, "he can be gone after 0.6 s"); // it once began with 0.7 s of near silence
+        }
+
+        [Test]
         public void EveryMovementStandsOnTheGroundAndFacesAhead()
         {
             CollectionAssert.AreEquivalent(new[] { "Stand", "Count", "Listen", "Walk", "Search", "Run", "Reach" }, clips.Keys);

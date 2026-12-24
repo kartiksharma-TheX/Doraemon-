@@ -1,0 +1,13 @@
+Run 51667089743, a repeat of the build of commit e76e543, Android red:
+FAIL  the catches were heard at [-34, -25, -24] dB, the later ones well below the first
+21:41:04.353 caught, loud, in front ... 21:41:05.634 heard at -34 dB. The same build read -14 dB in two other launches.
+
+Possible causes, likeliest first:
+ 1. The hit comes late in the sound, near the end of the time he is seen, so a slow machine can miss it.
+ 2. The sound is read from storage for the first time at the catch.
+ 3. The emulator's sound thread stalled.
+Cause 1, measured from the file in steps of 50 ms: 0.7 s at -47 to -55 dB, then -14 dB. He is seen for 0.6 to 1.4 s, 0.9 s when he is in front.
+This is a fault in the game and not only in the check: in the "too close" staging he was gone before the hit. A swell was laid before it on purpose, but far too quiet to be heard as one.
+Red commands: python3 Tools/make-audio.py --claim ("sting_claim hits 0.70 s late"), and the Unity test TheLoudCatchIsHeardTheMomentHeIsSeen.
+Fix: the slam, the growl and the drum start with the picture. The first 50 ms are now at -14 dB.
+2 and 3 are not ruled out. If a loud catch is ever measured quiet again, look there.
