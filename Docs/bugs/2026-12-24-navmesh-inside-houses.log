@@ -7,3 +7,6 @@ Possible causes, likeliest first:
 Red: the picture above. The NavMesh needs Unity, so there is no quick command for this one; the test at the end of
 TownModelTests.TheNavMeshJoinsEveryDistrictAndEvent counts the islands and checks that CanWalk refuses each of them.
 Fix: a place counts only if a whole path leads from it to the player.
+
+Outcome: 57bfa7b, run 51505513123 green. No house that CanWalk was asked about has a way out through its walls, and the hunt pictures are all outdoors.
+Not known: how many houses have such ground inside. The test logs the number, but the build report does not show that line.

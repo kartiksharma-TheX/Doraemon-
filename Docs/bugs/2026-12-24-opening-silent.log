@@ -47,3 +47,6 @@ NIGHTPOST TOUR town-D09 sound -29 dB
 NIGHTPOST TOUR town-house sound -34 dB
 NIGHTPOST TOUR town-lamp-D00 sound -34 dB
 NIGHTPOST TOUR town-lamp-D02 sound -38 dB
+
+Outcome: there was no silent opening. Runs 51488657011 and 51505513123 measured it while it plays: -16 to -31 dB on Android, and the PC passes the same check.
+The -120 dB lines come from the tour, which holds the shots still, without sound. The check now skips those stills and judges the playing scene.

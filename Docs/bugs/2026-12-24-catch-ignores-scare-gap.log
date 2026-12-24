@@ -5,3 +5,7 @@ Second fault: GameRoot.Load() makes a new ScareBudget and restores LastAt from t
 
 Red first: CatchTests.ASecondCatchWithinTenMinutesIsQuiet and LoadingAnOlderSaveDoesNotBringTheNextScareForward
 (bash Tools/OfflineCheck/run.sh: error CS1061, 'ScareBudget' does not contain a definition for 'MayStartle').
+
+Outcome: fixed in 9523559. Both tests pass, 64 of 64 in both builds. Run 51505513123, a real hunt in each build: first catch loud (-14 dB Android, -24 dB PC),
+second catch 25 seconds later quiet (-23 dB, -31 dB). tools: Tour.Hunt and check-tour.py keep checking it.
+The loading fault is proven by its test only: the launch check does not load a save.

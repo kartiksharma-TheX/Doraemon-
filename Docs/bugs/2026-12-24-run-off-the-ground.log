@@ -7,3 +7,5 @@ Possible causes, likeliest first:
    0.00 -0.006 | 0.29 -0.002 | 0.41 0.083 | 0.53 -0.001 | 0.76 -0.002 | 0.88 0.062 | 0.94 0.047 | 1.00 -0.006. Confirmed, the two agree.
 2. Unity's key reduction lifts the feet. Ruled out: every other part and movement is within 5 cm, and planted feet move at the right speed.
 Fix: the test expects the leap, and still wants the ground everywhere else. The model was right.
+
+Outcome: 67b6849, green in both builds since.
