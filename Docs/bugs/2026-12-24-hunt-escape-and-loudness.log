@@ -36,3 +36,8 @@ E. Possible causes, likeliest first:
  1. The spot is too far from the wall. The script took any walkable ground within 1.5 m of its mark, so up to 3.5 m from the wall. The game counts cover within 2.2 m.
  2. The lamp was still on. Ruled out: the script puts it out in every frame of the flight.
    Now the spot must be within 1.4 m of the wall, the log says so if it is not, and the trial must escape three times in each run instead of once.
+
+Run 51626460198, commit 65eb7c0. PC green, 3 escapes of 3. Android 1 of 3; E did not come back.
+F. 775.57 "is met again 15.0 m away", 794.72 noticed at 5.0 m, 796.39 chase at 4.3 m, 804.95 behind the wall with him 6.2 m away, caught. For 19 s he searched with his back turned,
+   then the script's limit of 20 s ran out and it walked the player up to him. From so near the way is lost, as GetsAway says. Now the trial never walks up to him before an escape:
+   after 6 s unnoticed, or if he comes nearer than 11 m, it meets him again 14 to 15 m ahead of where he looks.

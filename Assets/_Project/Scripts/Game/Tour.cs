@@ -105,7 +105,7 @@ namespace Nightpost.Game
             var player = game.Player;
             int caught = 0;
             bool fled = false, ran = false, loaded = false, ready = false;
-            int escapes = 0; float escaped = -99;
+            int escapes = 0; float escaped = -99, met = 0;
             Vector3[] route = null, planned = null; int next = 0;
             var shown = TallyState.Dormant;
             float from = Time.time, since = Time.time;
@@ -169,19 +169,22 @@ namespace Nightpost.Game
                         player.Place(hit.position, yaw); break;
                     }
                 }
-                bool far = !ran && state == TallyState.Hunt && way.magnitude < 16 && Time.time < since + 20; // near enough to be noticed with a lamp, far enough to get away
+                bool far = !ran && state == TallyState.Hunt && way.magnitude < 16; // near enough to be noticed with a lamp, far enough to get away
                 bool closer = him.Present && !far && ((state == TallyState.Stalk && (way.magnitude < 17 || Time.time > since + 15)) || (state == TallyState.Hunt && Time.time > since + 5));
-                if (far && !ready)
+                if (far && (!ready || Time.time > met + 6 || (way.magnitude < 11 && Time.time > met + 1)))
                 {
                     // He walks where he likes, so the two may have met with no wall in reach. The trial is about hiding: it must begin where that can be done.
-                    ready = true;
+                    // And he may be searching with his back turned, or come too near by chance: then meet him again, where he looks.
+                    bool again = ready;
+                    ready = true; met = Time.time;
                     Vector3 his = him.transform.position, me = player.transform.position;
                     planned = HidingPlace(me, his);
-                    bool found = planned != null && !Physics.Linecast(me + Vector3.up * 1.6f, his + Vector3.up * 2.2f);
-                    for (int i = 0; i < 72 && !found; i++)
+                    bool found = !again && planned != null && !Physics.Linecast(me + Vector3.up * 1.6f, his + Vector3.up * 2.2f);
+                    for (int i = 0; i < 48 && !found; i++)
                     {
-                        var to = his + Quaternion.Euler(0, yaw + 180 + i * 30, 0) * Vector3.forward * (15 + i / 12 * 1.5f);
-                        if (!NavMesh.SamplePosition(to, out var hit, 3, NavMesh.AllAreas) || World.Flat(hit.position, his) < 13 || Physics.Linecast(hit.position + Vector3.up * 1.6f, his + Vector3.up * 2.2f)) continue;
+                        int turn = i % 24; // 0, 15, -15, 30, -30 ... degrees from straight ahead of him
+                        var to = his + Quaternion.Euler(0, him.transform.eulerAngles.y + (turn + 1) / 2 * (turn % 2 == 0 ? -15 : 15), 0) * Vector3.forward * (i < 24 ? 15 : 14);
+                        if (!NavMesh.SamplePosition(to, out var hit, 1.5f, NavMesh.AllAreas) || World.Flat(hit.position, his) < 12.5f || World.Flat(hit.position, his) > 15.9f || Physics.Linecast(hit.position + Vector3.up * 1.6f, his + Vector3.up * 2.2f)) continue;
                         var route2 = Tallyman.CanWalk(hit.position, his) ? HidingPlace(hit.position, his) : null;
                         if (route2 == null) continue;
                         found = true; planned = route2;
