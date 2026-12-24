@@ -62,13 +62,13 @@ namespace Nightpost.Game
             {
                 Playing = playing,
                 Hunted = him.Hunting,
-                Stalked = him.Present && (state == TallyState.Shadowing || state == TallyState.Listening || state == TallyState.Searching),
+                Stalked = him.Present && (state == TallyState.Stalk || state == TallyState.Listen || state == TallyState.Hunt),
                 HisDistance = distance,
                 Nerve = game.Story.Vitals.Nerve,
                 Chapter = game.Story.Chapter,
                 MusicSeconds = AudioSettings.dspTime - startedAt
             });
-            if (game.Silent) want = new MusicLevels { FadeSeconds = 0.4f };
+            if (game.Silent || game.Mode == GameMode.Caught) want = new MusicLevels { FadeSeconds = 0.4f };
             float step = Time.unscaledDeltaTime / Mathf.Max(0.05f, want.FadeSeconds);
             Fade(piano, want.Piano, step); Fade(heart, want.Heart, step); Fade(drone, want.Drone, step); Fade(chase, want.Chase, step); Fade(wind, want.Wind, step);
             Fade(river, game.Silent ? 0 : 0.8f, step);
@@ -78,23 +78,19 @@ namespace Nightpost.Game
             Hunt(him);
             Body(player);
             Far(p);
-            if (him.Present && state == TallyState.Tallying && Time.time >= nextCount)
+            if (him.Present && (state == TallyState.Wander || state == TallyState.Stalk) && Time.time >= nextCount)
             {
                 nextCount = Time.time + Random.Range(25f, 45f);
-                Sfx.At("chalk_count", him.transform.position + Vector3.up * 2, 0.8f, 80); // he counts where he stands
+                Sfx.At("chalk_count", him.transform.position + Vector3.up * 2, 0.8f, 80); // he counts as he goes
             }
         }
 
         static void Fade(AudioSource s, float to, float step) => s.volume = Mathf.MoveTowards(s.volume, to, step);
 
-        // The loud hit when a hunt begins is a jumpscare, so it has to be paid for. Without budget the music carries it alone.
+        // A chase is announced by the chalk scrape, so this hit is an accent and no jumpscare. The one loud moment is kept for being caught.
         void Hunt(Tallyman him)
         {
-            if (him.Hunting && !wasHunting)
-            {
-                var story = game.Story;
-                if (game.Scares.TrySpend("hunt_ch" + story.Chapter, story.Part, story.PlayedSeconds, SceneContext.None) == ScareVerdict.Allowed) Sfx.Play("sting_hunt");
-            }
+            if (him.Hunting && !wasHunting) Sfx.Play("sting_hunt", 0.3f);
             wasHunting = him.Hunting;
         }
 
@@ -112,7 +108,8 @@ namespace Nightpost.Game
             {
                 var way = Quaternion.Euler(0, Random.Range(0f, 360f), 0) * Vector3.forward;
                 var sky = game.Story.Sky;
-                if (sky == SkyPhase.RedWater && Random.value < 0.5f) Sfx.Play("thunder", 0.5f);
+                if (game.Tallyman.Brain.State == TallyState.Dormant && Random.value < 0.3f) Sfx.At("chalk_count", p + way * 30 + Vector3.up * 2, 0.7f, 90); // before he walks, he is only heard
+                else if (sky == SkyPhase.RedWater && Random.value < 0.5f) Sfx.Play("thunder", 0.5f);
                 else Sfx.At(Random.value < 0.6f ? "owl" : "crow", p + way * Random.Range(25f, 45f) + Vector3.up * 8, 0.9f, 120);
             }
             nextFar = Time.time + Random.Range(28f, 70f);

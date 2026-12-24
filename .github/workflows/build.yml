@@ -53,6 +53,15 @@ jobs:
             exit 1
           fi
 
+  skills:
+    name: Agent skills load
+    if: ${{ !inputs.read_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash Tools/check-skills.sh
+
   android:
     name: Android (URP)
     needs: secrets

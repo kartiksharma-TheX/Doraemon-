@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Nightpost.Game
 {
-    public enum GameMode { Loading, Title, Playing, Paused, Map, Card, Travelling, Cutscene, Ended }
+    public enum GameMode { Loading, Title, Playing, Paused, Map, Card, Travelling, Cutscene, Caught, Ended }
 
     /// <summary>
     /// Starts the game in whatever scene is open, owns the story state and runs the main loop.
@@ -99,6 +99,7 @@ namespace Nightpost.Game
             Board = new GateBoard(StoryCatalogue.All);
             Scares = new ScareBudget();
             toShow.Clear();
+            if (Tallyman != null) Tallyman.Forget();
             Board.Fired += e => { toShow.Enqueue(e); if (e.Id == "M04") truceUntil = Time.time + 12; };
             Board.NotYet += (e, why) => Ui.Toast(e.NotYetHint);
         }
@@ -122,8 +123,8 @@ namespace Nightpost.Game
         {
             if (Mode == GameMode.Card && m == GameMode.Playing) truceUntil = Mathf.Max(truceUntil, Time.time + 4);
             Mode = m;
-            Time.timeScale = m == GameMode.Playing || m == GameMode.Travelling || m == GameMode.Cutscene ? 1 : 0;
-            bool free = m != GameMode.Playing && m != GameMode.Travelling && m != GameMode.Cutscene;
+            Time.timeScale = m == GameMode.Playing || m == GameMode.Travelling || m == GameMode.Cutscene || m == GameMode.Caught ? 1 : 0;
+            bool free = m != GameMode.Playing && m != GameMode.Travelling && m != GameMode.Cutscene && m != GameMode.Caught;
             Cursor.visible = free;
             Cursor.lockState = free || IsTouch ? CursorLockMode.None : CursorLockMode.Locked;
             Input.ClearTaps();
@@ -176,8 +177,10 @@ namespace Nightpost.Game
         {
             var data = Saves.Read(slot, out bool backup);
             if (data == null) { Ui.Toast("That save could not be read."); return; }
+            var scares = Scares; double at = Story.PlayedSeconds;
             Fresh();
             data.Apply(Story, Board, Scares);
+            Scares.KeepGap(scares, at, Story.PlayedSeconds);
             Player.Extinguish();
             if (backup) Ui.Toast("That save was damaged, so the backup was used.");
             // Height comes from the ground, so saves survive changes to the terrain.
@@ -348,6 +351,7 @@ namespace Nightpost.Game
         {
             Story.Vitals.Hurt(35);
             Story.Vitals.Unnerve(30);
+            Story.Vitals.Steady(Mathf.Max(0, 40 - Story.Vitals.Nerve)); // or he would be back at once
             if (Story.Vitals.Health <= 0)
             {
                 Ui.Toast(GameData.Line("caught"));

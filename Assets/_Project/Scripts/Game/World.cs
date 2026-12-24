@@ -621,8 +621,9 @@ namespace Nightpost.Game
             near.Clear();
             foreach (var list in lampsOf.Values) near.AddRange(list);
             near.Sort((a, b) => (a.transform.position - p).sqrMagnitude.CompareTo((b.transform.position - p).sqrMagnitude));
-            int lit = Quality.ShadowLights * 4;
-            int casting = Application.isMobilePlatform ? Mathf.Min(1, Quality.ShadowLights - 1) : Quality.ShadowLights - 1; // each lamp costs six shadow passes
+            bool phone = Application.isMobilePlatform;
+            int lit = phone ? Quality.PhoneLamps : Quality.ShadowLights * 4;
+            int casting = phone ? Quality.PhoneLampShadows : Quality.ShadowLights - 1;
             for (int i = 0; i < near.Count; i++)
             {
                 near[i].enabled = i < lit && (near[i].transform.position - p).sqrMagnitude < 90 * 90;
@@ -682,7 +683,7 @@ namespace Nightpost.Game
     public static class Palette
     {
         public static readonly string[] Names = { "Plaster", "Slate", "Brick", "Timber", "Iron", "Bark", "Blossom", "Petal", "Window", "Lamplight", "Water", "CallBox", "Coat", "Chalk",
-            "Boards", "Wallpaper", "Linen", "Wool", "Paper", "Ink", "Leather", "Brass", "Bakelite", "Skin", "Graphite", "Wax", "Stone", "Trim", "Shutter", "Glass" };
+            "Boards", "Wallpaper", "Linen", "Wool", "Paper", "Ink", "Leather", "Brass", "Bakelite", "Skin", "Graphite", "Wax", "Stone", "Trim", "Shutter", "Glass", "Ash", "Tablet" };
 
         public static Color Of(string name)
         {
@@ -717,6 +718,8 @@ namespace Nightpost.Game
                 case "Trim": return new Color(0.62f, 0.60f, 0.54f);
                 case "Shutter": return new Color(0.16f, 0.27f, 0.25f);
                 case "Glass": return new Color(0.05f, 0.06f, 0.08f);
+                case "Ash": return new Color(0.44f, 0.42f, 0.39f); // his hands, grey with chalk
+                case "Tablet": return new Color(0.09f, 0.10f, 0.11f);
                 default: return new Color(0.85f, 0.84f, 0.80f);
             }
         }

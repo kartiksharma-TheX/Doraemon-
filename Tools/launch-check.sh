@@ -71,7 +71,7 @@ adb logcat -d > "$out/logcat-play.txt"
 adb shell am force-stop $id; adb logcat -c
 start -e tour 1
 seen=0
-for _ in $(seq 700); do
+for _ in $(seq 1500); do
   stops=$(adb logcat -d | grep -o 'NIGHTPOST TOUR .*' | tr -d '\r')
   now=$(echo "$stops" | grep -c 'NIGHTPOST TOUR')
   if [ "$now" -gt "$seen" ]; then

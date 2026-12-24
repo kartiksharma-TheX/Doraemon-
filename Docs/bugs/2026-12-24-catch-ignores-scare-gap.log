@@ -1,0 +1,7 @@
+Found by reading, commit e3d505e. Never reported by a player.
+Tallyman.cs Update(): state Claiming -> Sfx.Play("sting_claim") with no call to ScareBudget. The loudest sound in the game, on every catch.
+ScareBudget.MinGapSeconds is 600, and the brain may catch again after 20 s: up to 30 loud catches in ten minutes.
+Second fault: GameRoot.Load() makes a new ScareBudget and restores LastAt from the save, so loading a save from before a scare allows the next one at once.
+
+Red first: CatchTests.ASecondCatchWithinTenMinutesIsQuiet and LoadingAnOlderSaveDoesNotBringTheNextScareForward
+(bash Tools/OfflineCheck/run.sh: error CS1061, 'ScareBudget' does not contain a definition for 'MayStartle').

@@ -16,8 +16,9 @@ def check(ok, said):
 
 
 stops = dict(re.findall(r"NIGHTPOST TOUR (\S+) sound (-?\d+) dB", text))
-check(len(stops) >= 21, f"{len(stops)} stops logged")
+check(len(stops) >= 25, f"{len(stops)} stops logged")
 for name, level in stops.items():
+    if name.startswith("cs00-"): continue  # a still from the opening is silent on purpose; the opening is judged below, while it plays
     check(int(level) > QUIET, f"{name} sounds at {level} dB")
 
 played = re.search(r"NIGHTPOST CUTSCENE cs00 END[^\n]*", text)
@@ -25,6 +26,20 @@ heard = re.findall(r"shot (\d+) (-?\d+) dB", played.group(0)) if played else []
 check(len(heard) >= 5, f"the opening was measured while it played, {len(heard)} shots")
 for shot, level in heard:
     check(int(level) > QUIET, f"the opening, playing, shot {shot} at {level} dB")
+
+# The Tallyman: the trial hunt at the end of the tour, played with the real rules.
+him = re.findall(r"NIGHTPOST TALLYMAN ([\d.]+) ([^\r\n]*)", text)
+moves = [(float(t), *m.groups()) for t, said in him if (m := re.match(r"(\w+) > (\w+) at ([\d.]+) m, warned ([\d.]+) s ago, ground (-?[\d.]+)", said))]
+reached = {to for _, _, to, *_ in moves}
+want = {"Wander", "Stalk", "Listen", "Hunt", "Chase", "Jumpscare", "Vanish", "Reset"}
+check(reached >= want, f"he went through {len(reached & want)} of {len(want)} states" + (f", not {', '.join(sorted(want - reached))}" if want - reached else ""))
+for t, _, to, metres, warned, ground in moves:
+    if to in ("Chase", "Jumpscare"): check(float(warned) >= 1.45, f"at {t:.0f} s he was heard {warned} s before the {to.lower()}")
+    if float(metres) < 900: check(abs(float(ground)) < .35, f"at {t:.0f} s ({to}) his feet were {ground} m off the ground")
+near = [float(m.group(1)) for _, said in him if (m := re.match(r"appears at ([\d.]+) m", said))]
+check(near and min(near) >= 8, f"he appeared {len(near)} times, never nearer than {min(near, default=0):.0f} m")
+catches = [said.split(", ")[1] for _, said in him if said.startswith("caught")]
+check(catches == ["loud", "quiet"], f"two catches inside ten minutes: {', '.join(catches) or 'none'} (the first loud, the second quiet)")
 
 from PIL import Image, ImageStat
 lamps = [f for f in glob.glob(folder + "/*tour-*town-lamp*") if platform in os.path.basename(f) or f.endswith(".png")]

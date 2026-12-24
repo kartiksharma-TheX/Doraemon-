@@ -6,10 +6,10 @@ namespace Nightpost.EditorTools
     /// <summary>Import settings by folder, so new files need no hand setup.</summary>
     sealed class ImportRules : AssetPostprocessor
     {
-        const string Audio = "Assets/_Project/Resources/Audio/", Sky = "Assets/_Project/Resources/Sky/", Models = "Assets/_Project/Resources/", Downloaded = "Assets/_Project/Art/Downloaded/";
+        const string Audio = "Assets/_Project/Resources/Audio/", Sky = "Assets/_Project/Resources/Sky/", Models = "Assets/_Project/Resources/", People = "Assets/_Project/Resources/Characters/", Downloaded = "Assets/_Project/Art/Downloaded/";
 
         /// <summary>Raise this with every change here, or files that are already imported keep their old settings.</summary>
-        public override uint GetVersion() => 2;
+        public override uint GetVersion() => 3;
 
         void OnPreprocessAudio()
         {
@@ -33,8 +33,11 @@ namespace Nightpost.EditorTools
         {
             if (!assetPath.StartsWith(Models)) return;
             var m = (ModelImporter)assetImporter;
-            m.importCameras = m.importLights = m.importBlendShapes = m.importAnimation = false;
-            m.animationType = ModelImporterAnimationType.None;
+            bool moves = assetPath.StartsWith(People);
+            m.importCameras = m.importLights = m.importBlendShapes = false;
+            m.importAnimation = moves;
+            m.animationType = moves ? ModelImporterAnimationType.Legacy : ModelImporterAnimationType.None; // clips are played by name, so no state machine is needed
+            if (moves) m.animationCompression = ModelImporterAnimationCompression.KeyframeReduction;
             m.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
             m.materialLocation = ModelImporterMaterialLocation.InPrefab;
             m.importNormals = ModelImporterNormals.Import;

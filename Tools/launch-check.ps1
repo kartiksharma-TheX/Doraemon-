@@ -72,7 +72,7 @@ $game.Kill(); Start-Sleep 5
 Copy-Item $log "$Out/play.log"; Remove-Item $log
 $game = Start-Process $Exe -PassThru -ArgumentList '-tour', '-screen-fullscreen', '0', '-screen-width', '960', '-screen-height', '540', '-logFile', "`"$log`""
 $seen = 0; $name = ''; $stops = @()
-foreach ($i in 1..1500) {
+foreach ($i in 1..2400) {
   Start-Sleep 1
   if ($game.HasExited) { Finish 1 "The game closed during the tour, after: $name" }
   if (!(Test-Path $log)) { continue }

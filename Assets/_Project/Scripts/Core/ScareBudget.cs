@@ -44,6 +44,26 @@ namespace Nightpost.Core
             return v;
         }
 
+        /// <summary>
+        /// Asks for the loud version of being caught, and spends it if it is allowed. If not, the catch must be quiet.
+        /// Each one gets its own id, so each gets its own Staging.
+        /// </summary>
+        public bool MayStartle(int part, double playedSeconds)
+            => TrySpend("caught_" + (used.Count + 1), part, playedSeconds, SceneContext.None) == ScareVerdict.Allowed;
+
+        /// <summary>Which Staging the next startle uses.</summary>
+        public int NextStaging => used.Count;
+
+        /// <summary>
+        /// A loaded save may be older than the last scare, and would allow the next one at once. The player still remembers it,
+        /// so the time since then counts from the game just left.
+        /// </summary>
+        public void KeepGap(ScareBudget left, double leftAt, double nowAt)
+        {
+            double since = leftAt - left.lastAt;
+            if (since < MinGapSeconds) lastAt = Math.Max(lastAt, nowAt - since);
+        }
+
         public void Restore(IEnumerable<string> usedIds, int part1, int part2, double last)
         {
             used.Clear();

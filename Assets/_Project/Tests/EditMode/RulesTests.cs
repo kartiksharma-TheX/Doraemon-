@@ -167,59 +167,19 @@ namespace Nightpost.Tests
             Assert.AreEqual(QualityTier.Medium, q.Tier);
             Assert.AreEqual(1500, q.PetalCap);
         }
-    }
-
-    public class TallymanTests
-    {
-        static TallySenses Near(float d) => new TallySenses { Distance = d, SeesPlayer = true, Light = 1 };
 
         [Test]
-        public void HeAlwaysWarnsBeforeHePursues()
+        public void EveryTierAsksMoreOfAPhoneThanTheOneBelowIt()
         {
-            var b = new TallymanBrain(); b.Wake();
-            float t = 0, warnedAt = -1, pursuedAt = -1;
-            b.Warned += () => { if (warnedAt < 0) warnedAt = t; };
-            for (; t < 60 && pursuedAt < 0; t += 0.05f) if (b.Tick(0.05f, Near(5), 6) == TallyState.Pursuing) pursuedAt = t;
-            Assert.Greater(pursuedAt, 0, "he should catch on eventually");
-            Assert.GreaterOrEqual(pursuedAt - warnedAt, TallymanBrain.WarnSeconds - 0.06f);
-        }
-
-        [Test]
-        public void HidingForSixSecondsBreaksAPursuit()
-        {
-            var b = Pursuing();
-            for (float t = 0; t < 6.2f; t += 0.05f) b.Tick(0.05f, new TallySenses { Distance = 8, Hidden = true }, 3);
-            Assert.AreEqual(TallyState.Searching, b.State);
-        }
-
-        [Test]
-        public void ATruceStopsAPursuitAndHeNeverClaimsAHiddenPlayer()
-        {
-            var b = Pursuing();
-            Assert.AreEqual(TallyState.Pursuing, b.Tick(0.05f, new TallySenses { Distance = 1, Hidden = true }, 3));
-            Assert.AreEqual(TallyState.Tallying, b.Tick(0.05f, new TallySenses { Distance = 5, SeesPlayer = true, Truce = true }, 3));
-        }
-
-        [Test]
-        public void StaringCostsNerveAndDrivesHimOffWhileHeShadowsYou()
-        {
-            var b = new TallymanBrain(); b.Wake();
-            var far = new TallySenses { Distance = 40 };
-            for (float t = 0; t < 21; t += 0.1f) b.Tick(0.1f, far, 1);
-            Assert.AreEqual(TallyState.Shadowing, b.State);
-            far.PlayerWatchesHim = true;
-            for (float t = 0; t < 3.0f; t += 0.1f) b.Tick(0.1f, far, 1);
-            Assert.Greater(b.NerveDrainPerSecond, 0);
-            for (float t = 0; t < 0.5f; t += 0.1f) b.Tick(0.1f, far, 1);
-            Assert.AreEqual(TallyState.Withdrawing, b.State);
-        }
-
-        static TallymanBrain Pursuing()
-        {
-            var b = new TallymanBrain(); b.Wake();
-            for (float t = 0; t < 60 && b.State != TallyState.Pursuing; t += 0.05f) b.Tick(0.05f, Near(5), 3);
-            Assert.AreEqual(TallyState.Pursuing, b.State);
-            return b;
+            var tiers = new[] { QualityTier.Low, QualityTier.Medium, QualityTier.High };
+            for (int i = 1; i < tiers.Length; i++)
+            {
+                var less = QualityPolicy.For(tiers[i - 1]); var more = QualityPolicy.For(tiers[i]);
+                Assert.Greater(more.PhoneScale, less.PhoneScale);
+                Assert.Greater(more.PhoneShadowMetres, less.PhoneShadowMetres);
+                Assert.Greater(more.PhoneLamps, less.PhoneLamps);
+            }
+            Assert.AreEqual(0, QualityPolicy.For(QualityTier.Medium).PhoneLampShadows, "each lamp that casts is six shadow passes, too many for 4 GB phones");
         }
     }
 

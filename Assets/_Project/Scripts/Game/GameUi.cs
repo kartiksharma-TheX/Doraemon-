@@ -16,10 +16,10 @@ namespace Nightpost.Game
         public bool Rebinding { get; private set; }
 
         GameRoot game;
-        VisualElement root, safe, hud, screen, toastBox, health, nerve, stamina, shade;
+        VisualElement root, safe, hud, screen, toastBox, health, nerve, stamina, shade, lids;
         Label clock, objective, prompt, toast;
         TouchControls touch;
-        float toastUntil;
+        float toastUntil, blinkUntil;
 
         public void Setup(GameRoot g)
         {
@@ -46,6 +46,7 @@ namespace Nightpost.Game
             toast = Text(toastBox, "", 26);
             toast.style.backgroundColor = Ink; Pad(toast, 12, 24); toast.pickingMode = PickingMode.Ignore; toast.visible = false;
             root.Add(toastBox);
+            lids = Pane(root); lids.pickingMode = PickingMode.Ignore; lids.style.backgroundColor = Color.black; lids.style.display = DisplayStyle.None;
         }
 
         void FitSafeArea()
@@ -87,6 +88,7 @@ namespace Nightpost.Game
         void Update()
         {
             if (game == null) return;
+            if (blinkUntil > 0 && Time.unscaledTime > blinkUntil) { blinkUntil = 0; Lids(false); }
             if (toast.visible && Time.unscaledTime > toastUntil) toast.visible = false;
             if (game.Mode != GameMode.Playing) return;
             hud.style.opacity = game.Touring ? 0 : 1;
@@ -103,6 +105,11 @@ namespace Nightpost.Game
         string Key(string action) => game.Input.Map.FindAction(action, true).GetBindingDisplayString(0);
 
         public void Toast(string text) { toast.text = text; toast.visible = true; toastUntil = Time.unscaledTime + 3.2f; }
+
+        /// <summary>The player's eyes, shut or open: over everything else on the screen.</summary>
+        public void Lids(bool shut) => lids.style.display = shut ? DisplayStyle.Flex : DisplayStyle.None;
+
+        public void Blink() { Lids(true); blinkUntil = Time.unscaledTime + 0.13f; }
 
         // ---- screens ----
 

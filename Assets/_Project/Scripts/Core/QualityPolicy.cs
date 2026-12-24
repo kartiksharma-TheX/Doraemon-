@@ -6,6 +6,10 @@ namespace Nightpost.Core
     {
         public QualityTier Tier;
         public int PetalCap, ShadowLights;
+        /// <summary>Phones only: street lamps that light, and how many of those also cast shadows. One that casts costs six shadow passes.</summary>
+        public int PhoneLamps, PhoneLampShadows;
+        /// <summary>Phones only: share of the screen's resolution, and how far shadows reach.</summary>
+        public float PhoneScale, PhoneShadowMetres;
         public float ChunkLoadMetres, ChunkUnloadMetres, LodBias;
     }
 
@@ -24,14 +28,15 @@ namespace Nightpost.Core
         {
             switch (t)
             {
-                case QualityTier.Low: return Plan(t, 700, 1, 220, 340, 0.7f);
-                case QualityTier.Medium: return Plan(t, 1500, 2, 300, 460, 1f);
-                case QualityTier.High: return Plan(t, 3000, 4, 350, 550, 1.5f);
-                default: return Plan(t, 12000, 8, 500, 750, 2f);
+                case QualityTier.Low: return Plan(t, 700, 1, 220, 340, 0.7f, 4, 0, 0.7f, 20);
+                // Medium is set for 4 GB phones: shadow passes and pixels are what they run out of first, so only the moon and the player's own lamp cast.
+                case QualityTier.Medium: return Plan(t, 1500, 2, 300, 460, 1f, 6, 0, 0.75f, 28);
+                case QualityTier.High: return Plan(t, 3000, 4, 350, 550, 1.5f, 16, 1, 1, 60);
+                default: return Plan(t, 12000, 8, 500, 750, 2f, 16, 1, 1, 60);
             }
         }
 
-        static QualitySettingsPlan Plan(QualityTier t, int petals, int lights, float load, float unload, float lod)
-            => new QualitySettingsPlan { Tier = t, PetalCap = petals, ShadowLights = lights, ChunkLoadMetres = load, ChunkUnloadMetres = unload, LodBias = lod };
+        static QualitySettingsPlan Plan(QualityTier t, int petals, int lights, float load, float unload, float lod, int lamps, int casting, float scale, float shadows)
+            => new QualitySettingsPlan { Tier = t, PetalCap = petals, ShadowLights = lights, ChunkLoadMetres = load, ChunkUnloadMetres = unload, LodBias = lod, PhoneLamps = lamps, PhoneLampShadows = casting, PhoneScale = scale, PhoneShadowMetres = shadows };
     }
 }

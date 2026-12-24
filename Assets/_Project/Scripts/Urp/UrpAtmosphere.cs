@@ -105,8 +105,8 @@ namespace Nightpost.Urp
                 asset = (UniversalRenderPipelineAsset)GraphicsSettings.currentRenderPipeline;
                 oldScale = asset.renderScale; oldShadows = asset.shadowDistance; oldMsaa = asset.msaaSampleCount; oldCascades = asset.shadowCascadeCount;
             }
-            asset.renderScale = low ? 0.7f : high ? 1 : 0.85f;
-            asset.shadowDistance = low ? 25 : high ? 60 : 40;
+            asset.renderScale = q.PhoneScale;
+            asset.shadowDistance = q.PhoneShadowMetres;
             asset.msaaSampleCount = low ? 1 : high ? 4 : 2;
             asset.shadowCascadeCount = high ? 2 : 1;
         }

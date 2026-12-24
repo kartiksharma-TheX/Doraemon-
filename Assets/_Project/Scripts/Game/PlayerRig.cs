@@ -7,7 +7,7 @@ namespace Nightpost.Game
     [RequireComponent(typeof(CharacterController))]
     public sealed class PlayerRig : MonoBehaviour
     {
-        const float Walk = 2.6f, Run = 5.2f, Crouch = 1.4f, Tall = 1.75f, Low = 1.05f;
+        const float Tall = 1.75f, Low = 1.05f;
 
         public Camera View { get; private set; }
         public bool Crouched { get; private set; }
@@ -16,6 +16,10 @@ namespace Nightpost.Game
         public bool Hidden { get; private set; }
         public float Yaw => yaw;
         public bool Winded => winded;
+        public bool Running { get; private set; }
+        /// <summary>For the launch check: walk or run this way instead of listening to the controls.</summary>
+        public Vector2? Drive;
+        public bool DriveFast;
 
         CharacterController body;
         AudioSource feet;
@@ -63,12 +67,14 @@ namespace Nightpost.Game
         public void Tilt(float down) => pitch = down;
 
         public void Extinguish() => SetLamp(false);
+        public void LightUp() => SetLamp(true);
+        public void Face(float newYaw) => yaw = newYaw;
 
         void SetLamp(bool on) { LampOn = on; lamp.enabled = on; }
 
         void Update()
         {
-            if (game == null || game.Mode != GameMode.Playing) { Noise = 0; return; }
+            if (game == null || game.Mode != GameMode.Playing) { Noise = 0; Running = false; return; }
             float dt = Time.deltaTime;
             var input = game.Input;
             var prefs = game.Prefs;
@@ -83,16 +89,18 @@ namespace Nightpost.Game
             if (input.Pressed("Crouch") && (!Crouched || HasHeadroom())) Crouched = !Crouched;
             if (input.Pressed("Lamp") && game.Story.Items.Contains("lamp")) SetLamp(!LampOn);
 
-            var stick = input.Move;
+            var stick = Drive ?? input.Move;
             bool moving = stick.sqrMagnitude > 0.02f;
             if (prefs.runToggles) { if (input.Pressed("Run")) runLatched = !runLatched; if (!moving) runLatched = false; }
             bool wantsRun = (prefs.runToggles ? runLatched || input.TouchRun : input.RunHeld) && moving && !Crouched;
+            if (Drive != null) wantsRun = DriveFast && moving;
             if (vitals.Stamina <= 0.5f) winded = true;
             if (vitals.Stamina > 25) winded = false;
             bool running = wantsRun && !winded;
-            if (running) vitals.Tire(11 * dt); else vitals.Rest((moving ? 7 : 14) * dt);
+            Running = running;
+            if (running) vitals.Tire(Gait.RunTire * dt); else vitals.Rest((moving ? 7 : 14) * dt);
 
-            float speed = Crouched ? Crouch : running ? Run : Walk;
+            float speed = Gait.Speed(running, Crouched, moving, game.Tallyman.ChaseSeconds, winded);
             if (body.isGrounded && fall < 0) fall = -2;
             fall -= 18 * dt;
             var velocity = transform.TransformDirection(new Vector3(stick.x, 0, stick.y)) * speed;
@@ -102,7 +110,7 @@ namespace Nightpost.Game
             float height = Mathf.MoveTowards(body.height, Crouched ? Low : Tall, 4 * dt);
             body.height = height; body.center = new Vector3(0, height / 2, 0);
 
-            Noise = !moving ? 0 : Crouched ? 2 : running ? 14 : 6;
+            Noise = !moving ? 0 : Crouched ? 1.5f : running ? 10 : 4;
             if (moving && body.isGrounded)
             {
                 stride += speed * stick.magnitude * dt;

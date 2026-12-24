@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using Nightpost.Core;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace Nightpost.Game
 {
@@ -68,7 +69,72 @@ namespace Nightpost.Game
                 game.Player.Tilt(5);
                 yield return Stop("town-lamp-" + district);
             }
+            yield return Him();
             Debug.Log("NIGHTPOST TOUR END");
+        }
+
+        // The Tallyman: how he looks standing, running and catching, and then a real hunt with the real rules.
+        IEnumerator Him()
+        {
+            var him = game.Tallyman;
+            game.World.LampView("D02", out var at, out float yaw);
+            yield return game.Visit(at, yaw, SkyPhase.DeepBlue);
+            var ahead = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
+            Vector3 Ground(float metres) { var p = at + ahead * metres; p.y = game.World.Surface(p.x, p.z); return p; }
+            him.Pose("Stand", 0, Ground(3.4f), yaw + 165);
+            yield return Stop("him-stands");
+            him.Pose("Run", 0.2f, Ground(4), yaw + 195);
+            yield return Stop("him-runs");
+            him.Release();
+            foreach (int way in new[] { 0, 8 })
+            {
+                him.Hold(way);
+                yield return Stop("him-catches-" + way);
+                him.Release();
+            }
+            yield return game.Visit(game.World.StopAt("D02"), 60, SkyPhase.DeepBlue);
+            yield return Hunt(him);
+        }
+
+        // Plays the player: waits, runs up to him, slips away when he listens, comes back with the lamp on and is caught. Then loses all nerve.
+        IEnumerator Hunt(Tallyman him)
+        {
+            var player = game.Player;
+            int caught = 0;
+            bool fled = false;
+            var shown = TallyState.Dormant;
+            float from = Time.time, since = Time.time;
+            him.Tell = said =>
+            {
+                Debug.Log("NIGHTPOST TALLYMAN " + Time.time.ToString("0.00") + " " + said);
+                if (said.StartsWith("caught")) caught++;
+            };
+            game.Story.Met.Add("tallyman");
+            while (Time.time < from + 420 && !(caught == 2 && him.Brain.State == TallyState.Reset))
+            {
+                var state = him.Brain.State;
+                if (state != shown)
+                {
+                    shown = state; since = Time.time;
+                    if (him.Present) Debug.Log("NIGHTPOST TOUR live-" + state); // the launch script takes a picture
+                }
+                var way = him.transform.position - player.transform.position; way.y = 0;
+                float yaw = Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg;
+                if (state == TallyState.Listen && !fled && Time.time > since + 1)
+                {
+                    fled = true;
+                    player.Extinguish();
+                    if (NavMesh.SamplePosition(player.transform.position - way.normalized * 32, out var hit, 12, NavMesh.AllAreas)) player.Place(hit.position, yaw);
+                }
+                bool closer = him.Present && ((state == TallyState.Stalk && Time.time > since + 6) || (state == TallyState.Hunt && Time.time > since + 5));
+                if (closer && !player.LampOn) player.LightUp();
+                if (closer || (him.Present && (state == TallyState.Listen || state == TallyState.Chase))) player.Face(closer && way.magnitude < 7 ? yaw + 90 : yaw);
+                player.Drive = closer ? Vector2.up : Vector2.zero; player.DriveFast = closer;
+                if (caught == 1 && game.Mode == GameMode.Playing) game.Story.Vitals.Unnerve(100);
+                yield return null;
+            }
+            player.Drive = null; him.Tell = null;
+            Debug.Log("NIGHTPOST TALLYMAN END after " + (Time.time - from).ToString("0") + " s, caught " + caught + " times");
         }
 
         IEnumerator Stop(string name)
