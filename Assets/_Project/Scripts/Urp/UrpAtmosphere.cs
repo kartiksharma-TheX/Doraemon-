@@ -87,7 +87,7 @@ namespace Nightpost.Urp
             RenderSettings.ambientEquatorColor = l.Middle;
             RenderSettings.ambientGroundColor = l.Bottom * 0.6f;
             RenderSettings.fogColor = l.Fog;
-            RenderSettings.fogDensity = 1 / l.FogMetres; // the same falloff as HDRP's mean free path
+            RenderSettings.fogDensity = 1 / (Reach > 0 ? Reach : l.FogMetres); // the same falloff as HDRP's mean free path
             moon.color = l.Moon;
             moon.intensity = l.MoonPower;
         }

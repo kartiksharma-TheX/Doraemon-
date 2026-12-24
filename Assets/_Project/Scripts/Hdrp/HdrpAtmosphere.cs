@@ -100,6 +100,7 @@ namespace Nightpost.Hdrp
                 // HDRP cannot see that the material changed, and would go on lighting the town with the old sky.
                 (RenderPipelineManager.currentPipeline as HDRenderPipeline)?.RequestSkyEnvironmentUpdate();
             }
+            fog.enabled.Override(Reach <= 0); // its fog hid a whole valley, even 600 m up
             fog.meanFreePath.Override(l.FogMetres); fog.albedo.Override(l.Fog); fog.tint.Override(l.Fog);
             moon.color = l.Moon;
             moon.intensity = l.MoonPower; // a directional light's own unit is lux

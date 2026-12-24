@@ -52,6 +52,10 @@ namespace Nightpost.Game
             Show(b);
         }
 
+        /// <summary>Metres the eye reaches in a cutscene, or 0 for the night's own fog.</summary>
+        protected float Reach { get; private set; }
+        public void ClearAir(float metres) { Reach = metres; Apply(now); }
+
         void Show(NightLook look) { now = look; Apply(look); }
     }
 }

@@ -12,6 +12,8 @@ namespace Nightpost.Game
         void Build(Transform parent);
         void SetSky(SkyPhase phase, float blendSeconds);
         void Configure(Camera camera, QualitySettingsPlan quality);
+        /// <summary>Clears the air for a cutscene, so the eye reaches this many metres. 0 brings the night's own fog back.</summary>
+        void ClearAir(float metres);
         Light AddLight(GameObject on, LightType type, float lumens, float range, Color colour);
         /// <summary>The moon's strength now, in the lux that AddLight's lumens would give, so a lamp can be set as a share of it.</summary>
         float MoonLux { get; }
@@ -42,6 +44,8 @@ namespace Nightpost.Game
         public float MoonLux => 1.5f;
 
         public void Configure(Camera camera, QualitySettingsPlan quality) { }
+
+        public void ClearAir(float metres) => RenderSettings.fogDensity = metres > 0 ? 1 / metres : 0.008f;
 
         public Light AddLight(GameObject on, LightType type, float lumens, float range, Color colour)
         {

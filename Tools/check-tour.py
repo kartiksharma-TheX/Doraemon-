@@ -29,7 +29,7 @@ for scene, shots in (("cs00", 5), ("cs01", 8)):
         check(int(level) > QUIET, f"{scene}, playing, shot {shot} at {level} dB")
 
 # The Tallyman: the trial hunt at the end of the tour, played with the real rules.
-him = list(dict.fromkeys(re.findall(r"NIGHTPOST TALLYMAN ([\d.]+) ([^\r\n]*)", text)))  # the log is in the folder twice
+him = sorted(dict.fromkeys(re.findall(r"NIGHTPOST TALLYMAN ([\d.]+) ([^\r\n]*)", text)), key=lambda line: float(line[0]))  # the log is in the folder twice, and one copy may have lost its beginning
 moves = [(float(t), *m.groups()) for t, said in him if (m := re.match(r"(\w+) > (\w+) at ([\d.]+) m, warned ([\d.]+) s ago, ground (-?[\d.]+)", said))]
 reached = {to for _, _, to, *_ in moves}
 want = {"Wander", "Stalk", "Listen", "Hunt", "Chase", "Jumpscare", "Vanish", "Reset"}

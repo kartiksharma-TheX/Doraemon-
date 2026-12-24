@@ -17,7 +17,7 @@ namespace Nightpost.Game
     public sealed class Cutscene : MonoBehaviour
     {
         const float SkipHold = 0.9f, HintSeconds = 2.5f;
-        static readonly Vector3 Stage = new Vector3(0, 600, 0); // far above the town's fog, turned the same way so the real moon shines in
+        static readonly Vector3 Stage = new Vector3(0, 600, 0); // far above the town, turned the same way so the real moon shines in
 
         sealed class Part { public Transform T; public Vector3 Place; public Quaternion Turn; public CutMove Move; }
         sealed class Voice { public AudioSource Source; public CutSound Sound; public bool Started; }
@@ -33,7 +33,7 @@ namespace Nightpost.Game
         readonly List<Figure> figures = new List<Figure>();
         Vector2 turned; // how far the player has turned the head in a shot that allows it
         bool looksBack;
-        float held, hintUntil, fogBefore;
+        float held, hintUntil;
         bool released;
 
         public CutPlan Plan => plan;
@@ -46,8 +46,7 @@ namespace Nightpost.Game
             game = root;
             plan = Read(id);
             transform.position = Stage;
-            fogBefore = RenderSettings.fogDensity;
-            if (plan.fogMetres > 0) RenderSettings.fogDensity = 1 / plan.fogMetres; // for Android; on PC the stage is above the fog
+            Atmosphere.Current.ClearAir(plan.fogMetres);
             var set = Painted("Cutscenes/" + plan.model);
             foreach (var m in plan.moves)
             {
@@ -281,9 +280,6 @@ namespace Nightpost.Game
         }
 
         static Vector3 V(float[] p) => new Vector3(p[0], p[1], p[2]);
-
-        /// <summary>Puts the night back. Call before the next sky is set.</summary>
-        public void Leave() => RenderSettings.fogDensity = fogBefore;
 
         void OnDestroy()
         {

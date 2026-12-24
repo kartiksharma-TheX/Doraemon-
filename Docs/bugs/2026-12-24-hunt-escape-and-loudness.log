@@ -20,3 +20,8 @@ A. Cause 1, made worse by 2 and 3. From 6.8 m, a clean run at 60 pictures a seco
    At three pictures a second even the clean run fails. The rules are as the brief asks; the scripted player was too near. Now it waits at 16 m with the lamp on, never starts towards him, and does not overshoot a corner.
 B. Cause 1. The loud catch really peaks at -11 dB and the quiet ones at -22. Asked three times a second the loud one reads anything from -50 to -11.
    Now a meter beside the listener hears every block of sound.
+
+Run 51596084236, commit bf28ad9. PC green: "goes behind the wall with him 16.6 m away", six seconds later Chase > Hunt. Android: escape and loudness ok, but
+FAIL  three catches inside ten minutes, the last after loading that save: quiet, quiet, loud
+C. By the clock they were loud at 882 s, quiet at 908 s, quiet at 934 s. The folder holds the log twice, and one copy had lost its beginning, so the first catch was read last.
+   Red command: check-tour.py on a folder with one whole log and one short one. Now the lines are put in order by their own clock.
