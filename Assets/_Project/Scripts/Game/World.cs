@@ -84,21 +84,6 @@ namespace Nightpost.Game
             return heights;
         }
 
-        /// <summary>Whether the middle of the ground faces up in the slope picture. Up is green.</summary>
-        static bool SlopesDrawn(Terrain terrain)
-        {
-            var slopes = terrain.normalmapTexture;
-            if (slopes == null) return false;
-            var before = RenderTexture.active;
-            var dot = new Texture2D(1, 1, TextureFormat.RGBA32, false, true);
-            RenderTexture.active = slopes;
-            dot.ReadPixels(new Rect(slopes.width / 2, slopes.height / 2, 1, 1), 0, 0);
-            RenderTexture.active = before;
-            bool up = dot.GetPixel(0, 0).g > 0.7f;
-            Destroy(dot);
-            return up;
-        }
-
         public IEnumerator Build()
         {
             bridges = TownPlan.Bridges();
@@ -138,15 +123,11 @@ namespace Nightpost.Game
             ground.terrainData = data;
             var terrain = land.GetComponent<Terrain>();
             terrain.materialTemplate = LandMaterial();
-            terrain.drawInstanced = true;
+            // Instanced ground reads its slopes from a picture that stays black for a terrain made while the game runs,
+            // on both pipelines. Light then falls on it from the wrong side, and nothing casts a shadow on it.
+            terrain.drawInstanced = false;
             terrain.heightmapPixelError = Quality.Tier == QualityTier.Low ? 12 : 6;
             yield return null;
-            // Instanced ground takes its slopes from a picture Unity draws on the graphics card. Heights set before the
-            // terrain existed left that picture black, so all light fell on the ground from the wrong side.
-            string slopes = "ready";
-            if (!SlopesDrawn(terrain)) { data.SetHeights(0, 0, heights); yield return null; slopes = "redrawn"; }
-            if (!SlopesDrawn(terrain)) { terrain.drawInstanced = false; slopes = "from the mesh"; }
-            Debug.Log("NIGHTPOST GROUND slopes " + slopes);
 
             foreach (var b in bridges)
             {
