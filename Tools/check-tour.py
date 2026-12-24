@@ -40,7 +40,8 @@ for t, _, to, metres, warned, ground in moves:
 near = [float(m.group(1)) for _, said in him if (m := re.match(r"appears at ([\d.]+) m", said))]
 check(near and min(near) >= 8, f"he appeared {len(near)} times, never nearer than {min(near, default=0):.0f} m")
 catches = [said.split(", ")[1] for _, said in him if said.startswith("caught")]
-check(any(a == "Chase" and b == "Hunt" for _, a, b, *_ in moves), "the player ran from a chase, hid and got away")
+escapes = sum(a == "Chase" and b == "Hunt" for _, a, b, *_ in moves)
+check(escapes == 3, f"the player ran from a chase, hid and got away {escapes} times out of 3")
 check(any(said.startswith("loads a save") for _, said in him), "a save from before the first catch was loaded")
 check(catches == ["loud", "quiet", "quiet"], f"three catches inside ten minutes, the last after loading that save: {', '.join(catches) or 'none'} (only the first may be loud)")
 heard = [int(m.group(1)) for _, said in him if (m := re.match(r"heard at (-?\d+) dB", said))]

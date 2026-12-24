@@ -29,3 +29,10 @@ C. By the clock they were loud at 882 s, quiet at 908 s, quiet at 934 s. The fol
 Run 51604492153, commit b8ba683. PC green, Android red once more: "found nowhere to hide" at the start of the chase. Fails or passes by where he happens to walk.
 D. Only possible cause, from that line: the trial met him where no low wall was 14 to 50 m off, away from him. If the way back is not clear the player stands still and is caught.
    Now the trial looks for a wall before it lights the lamp, and if there is none begins again from a place 13 to 23 m from him that has one.
+
+Run 51612454309, commit 7bf84ee: all green. Because D came and went, the same build was launched again (run 51620251994): PC green, Android red.
+886.44 caught, loud, in front, 1.5 m. The player had been behind the wall for 2.3 s, so he was some 14 m off when they ducked. That counts as hidden, yet they were caught.
+E. Possible causes, likeliest first:
+ 1. The spot is too far from the wall. The script took any walkable ground within 1.5 m of its mark, so up to 3.5 m from the wall. The game counts cover within 2.2 m.
+ 2. The lamp was still on. Ruled out: the script puts it out in every frame of the flight.
+   Now the spot must be within 1.4 m of the wall, the log says so if it is not, and the trial must escape three times in each run instead of once.

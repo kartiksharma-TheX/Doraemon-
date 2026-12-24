@@ -8,7 +8,7 @@ mkdir -p "$out"
 
 finish() {
   adb logcat -d > "$out/logcat.txt"
-  grep -E " Unity |CRASH|FATAL|libc  *:|Vulkan|ActivityManager.*nightpost" "$out/logcat.txt" | grep -v "Access denied" | cut -c1-300 | tail -170 | tee "$out/unity.txt"
+  grep -E " Unity |CRASH|FATAL|libc  *:|Vulkan|ActivityManager.*nightpost" "$out/logcat.txt" | grep -vE "Access denied|Unity   : *$|: (UnityEngine|System|Nightpost)\.[A-Za-z.<>+]*[:(<]" | cut -c1-300 | tail -400 | tee "$out/unity.txt"
   echo "$2" | tee "$out/result.txt"
   [ "$1" = 0 ] || echo "::error title=The APK did not launch::$2"
   exit "$1"
@@ -71,7 +71,7 @@ adb logcat -d > "$out/logcat-play.txt"
 adb shell am force-stop $id; adb logcat -c
 start -e tour 1
 seen=0
-for _ in $(seq 1500); do
+for _ in $(seq 2400); do
   stops=$(adb logcat -d | grep -o 'NIGHTPOST TOUR .*' | tr -d '\r')
   now=$(echo "$stops" | grep -c 'NIGHTPOST TOUR')
   if [ "$now" -gt "$seen" ]; then

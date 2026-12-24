@@ -96,7 +96,7 @@ namespace Nightpost.Game
             yield return Hunt(him);
         }
 
-        const int SaveSlot = SaveStore.SlotCount - 1;
+        const int SaveSlot = SaveStore.SlotCount - 1, Escapes = 3;
 
         // Plays the player: waits, runs up to him, slips away when he listens, comes back with the lamp on and is chased. Runs behind a wall and gets away.
         // Lets the next chase end in a catch, then loses all nerve. Last, loads a save from before all of it, which must not bring back the loud catch.
@@ -105,6 +105,7 @@ namespace Nightpost.Game
             var player = game.Player;
             int caught = 0;
             bool fled = false, ran = false, loaded = false, ready = false;
+            int escapes = 0; float escaped = -99;
             Vector3[] route = null, planned = null; int next = 0;
             var shown = TallyState.Dormant;
             float from = Time.time, since = Time.time;
@@ -112,7 +113,7 @@ namespace Nightpost.Game
             him.Tell = said => { Say(said); if (said.StartsWith("caught")) caught++; };
             game.Story.Met.Add("tallyman");
             game.Save(SaveSlot);
-            while (Time.time < from + 540 && !(caught == 3 && him.Brain.State == TallyState.Reset))
+            while (Time.time < from + 900 && !(caught == 3 && him.Brain.State == TallyState.Reset))
             {
                 var state = him.Brain.State;
                 if (state != shown)
@@ -137,20 +138,26 @@ namespace Nightpost.Game
                     game.Story.Vitals.Rest(100); // it is the hiding that is on trial, not the breath spent on walking up to him
                     Say(route == null ? "found nowhere to hide" : "runs " + Length(route).ToString("0") + " m to hide");
                 }
-                if (route != null && state != TallyState.Chase) { Say("is not chased any more"); route = null; }
+                if (route != null && state != TallyState.Chase)
+                {
+                    Say("is not chased any more"); route = null;
+                    if (state == TallyState.Hunt && ++escapes < Escapes) { ran = fled = false; escaped = Time.time; } // from the beginning again: once could be luck
+                }
                 if (route != null)
                 {
                     player.Extinguish();
                     while (next < route.Length && World.Flat(route[next], player.transform.position) < 0.7f) next++;
                     bool there = next == route.Length;
-                    if (there && !player.DriveLow) Say("goes behind the wall with him " + way.magnitude.ToString("0.0") + " m away");
+                    if (there && !player.DriveLow) Say("goes behind the wall with him " + way.magnitude.ToString("0.0") + " m away" + (player.Hidden || game.World.NearCover(player.transform.position, 2.2f) ? "" : ", but too far from it"));
                     float step = there ? 0 : World.Flat(route[next], player.transform.position) / (Gait.Burst * Mathf.Max(0.001f, Time.deltaTime)); // no further than the corner, even at three pictures a second
                     if (!there) { var leg = route[next] - player.transform.position; player.Face(Mathf.Atan2(leg.x, leg.z) * Mathf.Rad2Deg); }
                     player.Drive = there ? Vector2.zero : Vector2.up * Mathf.Clamp(step, 0.2f, 1); player.DriveFast = true; player.DriveLow = there;
                     yield return null;
                     continue;
                 }
-                player.DriveLow = false;
+                // After an escape: stay down until he has given up and turned his back.
+                player.DriveLow = escapes > 0 && !ran && !fled && (state == TallyState.Hunt || state == TallyState.Wander);
+                if (player.DriveLow || Time.time < escaped + 1) { player.Drive = Vector2.zero; yield return null; continue; }
                 if (state == TallyState.Listen && !fled && Time.time > since + 1)
                 {
                     fled = true;
@@ -205,7 +212,7 @@ namespace Nightpost.Game
                 foreach (float side in new[] { -1.3f, 1.3f })
                 {
                     if (World.Flat(wall, me) > shortest || World.Flat(wall, his) < 12) continue;
-                    if (!NavMesh.SamplePosition(me, out var start, 3, NavMesh.AllAreas) || !NavMesh.SamplePosition(wall + new Vector3(0, 0, side), out var end, 1.5f, NavMesh.AllAreas)) continue;
+                    if (!NavMesh.SamplePosition(me, out var start, 3, NavMesh.AllAreas) || !NavMesh.SamplePosition(wall + new Vector3(0, 0, side), out var end, 1.5f, NavMesh.AllAreas) || World.Flat(end.position, wall) > 1.4f) continue; // beside the wall, or it is no cover
                     var path = new NavMeshPath();
                     if (!NavMesh.CalculatePath(start.position, end.position, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete || path.corners.Length < 2) continue;
                     float metres = Length(path.corners);
