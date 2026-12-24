@@ -10,4 +10,5 @@ Cause 1, measured from the file in steps of 50 ms: 0.7 s at -47 to -55 dB, then 
 This is a fault in the game and not only in the check: in the "too close" staging he was gone before the hit. A swell was laid before it on purpose, but far too quiet to be heard as one.
 Red commands: python3 Tools/make-audio.py --claim ("sting_claim hits 0.70 s late"), and the Unity test TheLoudCatchIsHeardTheMomentHeIsSeen.
 Fix: the slam, the growl and the drum start with the picture. The first 50 ms are now at -14 dB.
+Proof: build of commit ba8cd2c, launched four times on each platform. Loud catch -14 dB on Android and -20 dB on PC every time, quiet ones -24 to -25 and -31 dB.
 2 and 3 are not ruled out. If a loud catch is ever measured quiet again, look there.

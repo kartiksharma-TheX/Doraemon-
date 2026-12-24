@@ -61,3 +61,8 @@ I. PC 944.07 he listens, the player slips away; 962.07 Hunt > Wander, he loses i
 
 Run 51663266459, commit e76e543, all green, and the same build twice more (51667089743, 51667109659): 18 escapes of 18, three in each of six launches. I did not come back.
 One of the six was red for another reason: see 2026-12-24-loud-catch-hits-late.log.
+
+Build of commit ba8cd2c launched four times on each platform (51673622959, 51677395760, 51677412650, 51677429988): seven green, one PC red (51677429988).
+J. 752.04 "runs 15 m to hide, at least 8.0 m ahead at the end", 754.71 "goes behind the wall with him 8.2 m away", caught. The reckoning was right, and nearer than 9 m he sees the player duck.
+   The wall was picked with him 16 m off and more than 10 m of lead, but he came to 13.3 m before he noticed the lamp. Now the trial asks for 13 m of lead when it picks,
+   and if the place it stands has less it takes the best of 48 places around him. Only the script changed, not the hunter.

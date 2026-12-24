@@ -97,7 +97,7 @@ namespace Nightpost.Game
         }
 
         const int SaveSlot = SaveStore.SlotCount - 1, Escapes = 3;
-        const float Enough = TallymanBrain.SeesHidingWithin + 1;
+        const float Enough = TallymanBrain.SeesHidingWithin + 1, Plenty = Enough + 3; // he comes up to 3 m nearer before he notices the lamp
 
         // Plays the player: waits, runs up to him, slips away when he listens, comes back with the lamp on and is chased. Runs behind a wall and gets away.
         // Lets the next chase end in a catch, then loses all nerve. Last, loads a save from before all of it, which must not bring back the loud catch.
@@ -181,18 +181,23 @@ namespace Nightpost.Game
                     ready = true; met = Time.time;
                     Vector3 his = him.transform.position, me = player.transform.position;
                     planned = HidingPlace(me, his, out float ahead);
-                    bool found = !again && ahead > Enough && !Physics.Linecast(me + Vector3.up * 1.6f, his + Vector3.up * 2.2f);
-                    for (int i = 0; i < 48 && !found; i++)
+                    bool found = !again && ahead > Plenty && !Physics.Linecast(me + Vector3.up * 1.6f, his + Vector3.up * 2.2f);
+                    float most = Enough; var spot = me;
+                    for (int i = 0; i < 48 && !found && most < Plenty; i++)
                     {
                         int turn = i % 24; // 0, 15, -15, 30, -30 ... degrees from straight ahead of him
                         var to = his + Quaternion.Euler(0, him.transform.eulerAngles.y + (turn + 1) / 2 * (turn % 2 == 0 ? -15 : 15), 0) * Vector3.forward * (i < 24 ? 15 : 14);
                         if (!NavMesh.SamplePosition(to, out var hit, 1.5f, NavMesh.AllAreas) || World.Flat(hit.position, his) < 12.5f || World.Flat(hit.position, his) > 15.9f || Physics.Linecast(hit.position + Vector3.up * 1.6f, his + Vector3.up * 2.2f)) continue;
                         var route2 = Tallyman.CanWalk(hit.position, his) ? HidingPlace(hit.position, his, out ahead) : null;
-                        if (route2 == null || ahead <= Enough) continue;
-                        found = true; planned = route2;
-                        way = his - hit.position; way.y = 0; yaw = Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg;
-                        player.Place(hit.position, yaw);
-                        Say("is met again " + way.magnitude.ToString("0.0") + " m away, with a wall in reach");
+                        if (route2 == null || ahead <= most) continue;
+                        most = ahead; planned = route2; spot = hit.position;
+                    }
+                    if (!found && most > Enough)
+                    {
+                        found = true;
+                        way = his - spot; way.y = 0; yaw = Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg;
+                        player.Place(spot, yaw);
+                        Say("is met again " + way.magnitude.ToString("0.0") + " m away, with a wall in reach, at least " + most.ToString("0.0") + " m ahead");
                     }
                     walled = found;
                     if (!found) Say("has no wall in reach anywhere near him, and stays in the dark");
