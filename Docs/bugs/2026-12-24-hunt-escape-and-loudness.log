@@ -1,0 +1,22 @@
+Run 51584905432, commit e3c5104, both launch checks red. Builds and unit tests were green.
+FAIL  the player ran from a chase, hid and got away
+FAIL  the catches were heard at [-19, -25, -25] dB (Android), [-26, -32, -30] dB (PC), the later ones well below the first
+
+PC, from the player log. The clock moves in steps of 0.33 s: three pictures a second.
+728.34 Listen > Chase at 6.8 m, warned 1.67 s ago
+728.34 runs 46 m to hide
+737.67 caught, loud, in front
+
+A. Not getting away. Possible causes, likeliest first:
+ 1. The scripted player stands still 6.8 m from him until the chase starts, so he sees them duck behind the wall (seen from nearer than 9 m, it does not count as hiding).
+ 2. At three pictures a second each step is 2 m, so the player overshoots the hiding place.
+ 3. The first leg of the way leads towards him.
+B. The loudness. Possible causes, likeliest first:
+ 1. Loudness() is asked once per picture, 21 ms at a time, so at three pictures a second it misses the peak.
+ 2. The mix really has too small a gap.
+
+Red commands, seconds each: Tools/OfflineCheck/run.sh (test SeenFromFarEnoughOffTheOpenRoadCanBeSurvived plays this very chase), and the recordings measured from the files.
+A. Cause 1, made worse by 2 and 3. From 6.8 m, a clean run at 60 pictures a second reaches the wall with him 11 m behind: hidden. A tenth of the way lost in bends leaves 6 m: he watches the player duck.
+   At three pictures a second even the clean run fails. The rules are as the brief asks; the scripted player was too near. Now it waits at 16 m with the lamp on, never starts towards him, and does not overshoot a corner.
+B. Cause 1. The loud catch really peaks at -11 dB and the quiet ones at -22. Asked three times a second the loud one reads anything from -50 to -11.
+   Now a meter beside the listener hears every block of sound.

@@ -105,7 +105,7 @@ namespace Nightpost.Game
             bool watched = clear && onScreen > 0.86f;
 
             // Going behind a crate in front of his eyes is no hiding place.
-            if (player.Hidden && !wasHidden) seenHiding = Brain.State == TallyState.Chase && Time.time - lastSaw < 0.6f && distance < 9;
+            if (player.Hidden && !wasHidden) seenHiding = Brain.State == TallyState.Chase && Time.time - lastSaw < 0.6f && distance < TallymanBrain.SeesHidingWithin;
             wasHidden = player.Hidden;
 
             float noise = player.Noise;
@@ -295,6 +295,7 @@ namespace Nightpost.Game
 
         IEnumerator Hear(float seconds)
         {
+            game.Sound.Loudness(); // what came before does not count
             for (float until = Time.time + seconds; Time.time < until;) { peak = Mathf.Max(peak, game.Sound.Loudness()); yield return null; }
         }
 

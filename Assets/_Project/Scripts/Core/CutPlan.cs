@@ -34,6 +34,8 @@ namespace Nightpost.Core
     {
         public string id, model;
         public float seconds;
+        /// <summary>How far the eye reaches through the haze, in metres. 0 leaves the night as it is.</summary>
+        public float fogMetres;
         public CutShot[] shots;
         public CutLight[] lights;
         public CutMove[] moves;

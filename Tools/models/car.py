@@ -9,7 +9,7 @@ from scene import build, storyboard
 
 COLOURS.update({"Boards": (.10, .06, .035, .55), "Timber": (.12, .07, .04, .5), "Trim": (.42, .40, .35, .5), "Leather": (.16, .075, .035, .45), "Brass": (.55, .38, .13, .3), "Iron": (.03, .03, .032, .4),
                 "Bakelite": (.012, .011, .012, .22), "Ink": (.03, .03, .05, .6), "Paper": (.72, .66, .52, .85), "Chalk": (.8, .8, .76, .9), "Petal": (.85, .45, .55, .6), "Brick": (.18, .08, .06, .9),
-                "Stone": (.14, .13, .12, .9), "Slate": (.07, .08, .10, .8), "Bark": (.045, .032, .03, .9), "Ash": (.2, .19, .17, .9), "Tablet": (.03, .03, .035, .6), "Plaster": (.40, .37, .31, .95), "Water": (.01, .02, .03, .05), "Window": (.9, .5, .15, .4), "Lamplight": (1, .7, .35, .4), "Coat": (.022, .024, .035, .95)})
+                "Stone": (.14, .13, .12, .9), "Slate": (.07, .08, .10, .8), "Graphite": (.04, .04, .045, .95), "Ash": (.2, .19, .17, .9), "Tablet": (.03, .03, .035, .6), "Plaster": (.40, .37, .31, .95), "Water": (.01, .02, .03, .05), "Window": (.9, .5, .15, .4), "Lamplight": (1, .7, .35, .4), "Coat": (.022, .024, .035, .95)})
 W, L, H = 2.2, 5.0, 2.25
 rng = random.Random(1961)
 reset()
@@ -137,7 +137,7 @@ for j in range(N):
     for i in range(N): bm.faces.new((g[j][i], g[j][i + 1], g[j + 1][i + 1], g[j + 1][i]))
 bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
 if sum(f.normal.z for f in bm.faces) < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces)
-finish("Land", bm, "Bark", (0, 0, 0), ground, smooth=180, uv=6)
+finish("Land", bm, "Graphite", (0, 0, 0), ground, smooth=180, uv=6)
 box("River", (0, FLOOR - 5.2, 88), (420, .1, 40), "Water", ground, 0, uv=6)
 
 track = empty("Track", (0, 0, 0))

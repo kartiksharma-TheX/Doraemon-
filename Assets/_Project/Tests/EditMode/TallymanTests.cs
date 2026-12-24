@@ -177,6 +177,39 @@ namespace Nightpost.Tests
             }
         }
 
+        // A chase along an open road to a low wall. The player loses a share of the way in bends, which he cuts. He sees the player all the way, runs as he does in the game, and looks for them where he last saw them.
+        static bool GetsAway(float gap, float metres, float bends, int chapter, float step)
+        {
+            var b = Chasing(chapter);
+            float me = 0, his = -gap, hisSpeed = 0, breath = 100, lastKnown = 0; bool seenHiding = false, wasHidden = false;
+            for (float t = 0; t < 40; t += step)
+            {
+                bool there = me >= metres - 0.7f;
+                if (!there) { breath -= Gait.RunTire * step; me = Math.Min(metres, me + Gait.Speed(true, false, true, t, breath <= 0) * (1 - bends) * step); }
+                hisSpeed = Math.Min(b.Speed(chapter), hisSpeed + 14 * step);
+                his = Math.Min(lastKnown, his + hisSpeed * step);
+                if (there && !wasHidden) seenHiding = me - his < TallymanBrain.SeesHidingWithin;
+                wasHidden = there;
+                bool hidden = there && !seenHiding;
+                if (!hidden) lastKnown = me;
+                b.Tick(step, new TallySenses { Distance = me - his, SeesPlayer = true, EasySeen = !there, Noise = there ? 0 : 10, Light = 0.2f, Nerve = 100, Crouched = there, Hidden = hidden }, chapter, 0);
+                if (b.State == TallyState.Jumpscare) return false;
+                if (b.State == TallyState.Hunt) return true;
+            }
+            return false;
+        }
+
+        [Test]
+        public void SeenFromFarEnoughOffTheOpenRoadCanBeSurvived()
+        {
+            foreach (float step in new[] { 1 / 60f, 1 / 30f, 1 / 3f })
+            {
+                if (step < 0.1f) Assert.IsTrue(GetsAway(6.8f, 46, 0, 1, step), "a clean run is enough, even from near"); // at the build machine's three pictures a second it is not
+                Assert.IsFalse(GetsAway(6.8f, 46, 0.1f, 1, step), "too near for a way with bends: he watches the player duck"); // the launch check of 24 December
+                for (int chapter = 1; chapter <= (step < 0.1f ? 6 : 1); chapter++) Assert.IsTrue(GetsAway(14, 46, chapter < 4 ? 0.1f : 0.05f, chapter, step), "chapter " + chapter + ", step " + step);
+            }
+        }
+
         [Test]
         public void HeGetsWorseEveryChapter()
         {

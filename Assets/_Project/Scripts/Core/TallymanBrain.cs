@@ -33,6 +33,8 @@ namespace Nightpost.Core
     {
         public const float ClaimRange = 1.6f, SightRange = 18, EasySightRange = 25, StalkDistance = 10;
         public const float WarnSeconds = 1.5f, LoseSightSeconds = 6, StareSeconds = 3, CatchRest = 20, EscapeRest = 15;
+        /// <summary>Whoever goes behind a wall in front of his eyes, nearer than this, has not hidden.</summary>
+        public const float SeesHidingWithin = 9;
         /// <summary>Half the angle he sees, as the cosine Unity's dot product gives. 100 degrees in all.</summary>
         public const float ViewCosine = 0.643f;
 

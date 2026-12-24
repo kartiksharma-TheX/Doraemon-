@@ -141,10 +141,12 @@ namespace Nightpost.Game
                 if (route != null)
                 {
                     player.Extinguish();
-                    while (next < route.Length && World.Flat(route[next], player.transform.position) < 1.3f) next++;
+                    while (next < route.Length && World.Flat(route[next], player.transform.position) < 0.7f) next++;
                     bool there = next == route.Length;
+                    if (there && !player.DriveLow) Say("goes behind the wall with him " + way.magnitude.ToString("0.0") + " m away");
+                    float step = there ? 0 : World.Flat(route[next], player.transform.position) / (Gait.Burst * Mathf.Max(0.001f, Time.deltaTime)); // no further than the corner, even at three pictures a second
                     if (!there) { var leg = route[next] - player.transform.position; player.Face(Mathf.Atan2(leg.x, leg.z) * Mathf.Rad2Deg); }
-                    player.Drive = there ? Vector2.zero : Vector2.up; player.DriveFast = true; player.DriveLow = there;
+                    player.Drive = there ? Vector2.zero : Vector2.up * Mathf.Clamp(step, 0.2f, 1); player.DriveFast = true; player.DriveLow = there;
                     yield return null;
                     continue;
                 }
@@ -160,9 +162,10 @@ namespace Nightpost.Game
                         player.Place(hit.position, yaw); break;
                     }
                 }
-                bool closer = him.Present && ((state == TallyState.Stalk && (way.magnitude < 17 || Time.time > since + 15)) || (state == TallyState.Hunt && Time.time > since + 5));
-                if (closer && !player.LampOn) player.LightUp();
-                if (closer || (him.Present && (state == TallyState.Listen || state == TallyState.Chase))) player.Face(closer ? yaw + (way.magnitude < 7 ? 90 : 35) : yaw); // not straight at him, because a stare sends him away
+                bool far = !ran && state == TallyState.Hunt && way.magnitude < 16 && Time.time < since + 20; // near enough to be noticed with a lamp, far enough to get away
+                bool closer = him.Present && !far && ((state == TallyState.Stalk && (way.magnitude < 17 || Time.time > since + 15)) || (state == TallyState.Hunt && Time.time > since + 5));
+                if ((closer || far) && !player.LampOn) player.LightUp();
+                if (closer || (him.Present && (far || state == TallyState.Listen || state == TallyState.Chase))) player.Face(closer ? yaw + (way.magnitude < 7 ? 90 : 35) : yaw); // not straight at him, because a stare sends him away
                 player.Drive = closer ? Vector2.up : Vector2.zero; player.DriveFast = closer;
                 if (caught == 0) game.Story.Vitals.Steady(100); // so that the first catch needs a chase
                 if (caught > 0 && game.Mode == GameMode.Playing) game.Story.Vitals.Unnerve(100);
@@ -187,7 +190,7 @@ namespace Nightpost.Game
                     var path = new NavMeshPath();
                     if (!NavMesh.CalculatePath(start.position, end.position, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete || path.corners.Length < 2) continue;
                     float metres = Length(path.corners);
-                    if (metres < 14 || metres >= shortest || Vector3.Dot((path.corners[1] - me).normalized, (his - me).normalized) > 0.3f) continue;
+                    if (metres < 14 || metres >= shortest || Vector3.Dot((path.corners[1] - me).normalized, (his - me).normalized) > 0) continue;
                     shortest = metres; best = path.corners;
                 }
             return best;
@@ -198,6 +201,7 @@ namespace Nightpost.Game
             for (int i = 0; i < 12; i++) yield return null; // let exposure and shadows settle
             yield return new WaitForSecondsRealtime(3);
             float loud = 0;
+            game.Sound.Loudness();
             for (int i = 0; i < 10; i++) { loud = Mathf.Max(loud, game.Sound.Loudness()); yield return new WaitForSecondsRealtime(0.1f); }
             Debug.Log("NIGHTPOST TOUR " + name + " sound " + AudioDirector.Decibels(loud) + " dB");
             yield return new WaitForSecondsRealtime(Hold);

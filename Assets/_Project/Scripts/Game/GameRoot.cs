@@ -164,7 +164,7 @@ namespace Nightpost.Game
             cutscene.Build(this, id);
         }
 
-        void Strike() { Destroy(cutscene.gameObject); cutscene = null; Silent = false; }
+        void Strike() { cutscene.Leave(); Destroy(cutscene.gameObject); cutscene = null; Silent = false; }
 
         /// <summary>For the launch check: every shot of the opening, held still past its middle, and what is behind the player where they may turn round.</summary>
         public IEnumerator Rehearse(System.Func<string, IEnumerator> stop)

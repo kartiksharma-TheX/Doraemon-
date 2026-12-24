@@ -2,6 +2,7 @@
   "id": "cs01",
   "model": "CS01_Car",
   "seconds": 86,
+  "fogMetres": 420,
   "_units": "As in cs00.json. The car runs towards +z. look: how far the player may turn the head to each side. every: seconds after which a move starts over.",
   "shots": [
     { "shot": 1, "start": 6.0, "end": 14.0, "from": [0.12, 1.5, -2.2], "to": [0.06, 1.46, -1.75], "lookFrom": [0.0, 1.28, 2.4], "lookTo": [0.0, 1.32, 2.4], "fovFrom": 46, "fovTo": 43, "dutchFrom": 0, "dutchTo": 0, "shake": 0.012 },
@@ -15,8 +16,8 @@
   ],
   "_lights": "As in cs00.json. The lamp in the roof goes out when the tunnel ends.",
   "lights": [
-    { "name": "Roof lamp", "shots": [1, 2, 3], "at": [0.0, 1.98, -0.1], "colour": [1.0, 0.66, 0.36], "power": 16, "size": 0.06, "shadow": true },
-    { "name": "Roller light", "shots": [2], "at": [0.3, 1.78, 1.9], "colour": [1.0, 0.74, 0.46], "power": 2.2, "size": 0.05, "shadow": false },
+    { "name": "Roof lamp", "shots": [1, 2, 3], "at": [0.0, 1.98, -0.1], "colour": [1.0, 0.66, 0.36], "power": 36, "size": 0.06, "shadow": true },
+    { "name": "Roller light", "shots": [2], "at": [0.3, 1.78, 1.9], "colour": [1.0, 0.74, 0.46], "power": 7, "size": 0.05, "shadow": false },
     { "name": "Telephone edge", "shots": [3, 8], "at": [0.35, 1.75, 2.25], "colour": [0.6, 0.72, 1.0], "power": 20, "size": 0.15, "shadow": true },
     { "name": "Car fill", "shots": [4, 5, 6, 7], "at": [-0.2, 1.95, 0.9], "colour": [0.5, 0.62, 1.0], "power": 9, "size": 0.4, "shadow": false },
     { "name": "Satchel light", "shots": [5], "at": [0.1, 1.7, 0.1], "colour": [0.6, 0.7, 1.0], "power": 14, "size": 0.2, "shadow": true },

@@ -33,7 +33,7 @@ namespace Nightpost.Game
         readonly List<Figure> figures = new List<Figure>();
         Vector2 turned; // how far the player has turned the head in a shot that allows it
         bool looksBack;
-        float held, hintUntil;
+        float held, hintUntil, fogBefore;
         bool released;
 
         public CutPlan Plan => plan;
@@ -46,6 +46,8 @@ namespace Nightpost.Game
             game = root;
             plan = Read(id);
             transform.position = Stage;
+            fogBefore = RenderSettings.fogDensity;
+            if (plan.fogMetres > 0) RenderSettings.fogDensity = 1 / plan.fogMetres; // for Android; on PC the stage is above the fog
             var set = Painted("Cutscenes/" + plan.model);
             foreach (var m in plan.moves)
             {
@@ -161,6 +163,7 @@ namespace Nightpost.Game
         {
             float began = Time.realtimeSinceStartup;
             Debug.Log("NIGHTPOST CUTSCENE " + plan.id + " START");
+            game.Sound.Loudness(); // what came before does not count
             director.Play();
             bool skipped = false;
             var loud = new float[plan.shots.Length]; // the loudest moment of each shot; Tools/check-tour.py fails the build if one is silent
@@ -278,6 +281,9 @@ namespace Nightpost.Game
         }
 
         static Vector3 V(float[] p) => new Vector3(p[0], p[1], p[2]);
+
+        /// <summary>Puts the night back. Call before the next sky is set.</summary>
+        public void Leave() => RenderSettings.fogDensity = fogBefore;
 
         void OnDestroy()
         {
