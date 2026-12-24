@@ -48,7 +48,8 @@ namespace Nightpost.Tests
                 foreach (float part in new[] { 0, 0.3f, 0.6f, 0.9f })
                 {
                     var points = Shape(name, part);
-                    Assert.That(points.Min(p => p.y), Is.InRange(-0.05f, 0.05f), name + " at " + part + ": lowest point");
+                    bool leap = name == "Run" && part > 0.8f; // between two strides both feet are off the ground, by up to 8 cm in Blender too
+                    Assert.That(points.Min(p => p.y), Is.InRange(leap ? 0.02f : -0.05f, leap ? 0.12f : 0.05f), name + " at " + part + ": lowest point");
                     Assert.That(points.Max(p => p.y), Is.InRange(1.6f, 2.6f), name + " at " + part + ": height");
                     if (name != "Reach") Assert.Greater(strokes.Average(i => points[i].z), 0.05f, name + " at " + part + ": the slate is not in front");
                 }
