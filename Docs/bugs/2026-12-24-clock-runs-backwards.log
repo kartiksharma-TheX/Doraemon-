@@ -1,0 +1,5 @@
+Seen in the pictures of run 51635284022, commit 9155755: the last car goes down at 22:47, and then the street clock says 22:40.
+Cause: StoryClock.StartMinute was 22:40. The Bible and the Master Spec both say 22:47. No other place sets the time.
+Red command: Tools/OfflineCheck/run.sh, test PartsMeetAtHalfPastMidnight ("expected 22:47 but was 22:40"). The old test had the wrong time written into it.
+Fix: StartMinute is 22:47. Part 1 still ends at 00:30, so its hour of play now covers 103 story minutes and not 110.
+Proof in a real build: see the street picture of the next run.

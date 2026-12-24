@@ -37,7 +37,7 @@ You are the night letter-carrier. You were that child, and you do not know it un
 
 ## Time
 
-Story time runs from 22:40 to 03:30. Part 1 ends at 00:30. The sky goes from rose dusk to deep blue to red as the night goes on.
+Story time runs from 22:47 to 03:30. Part 1 ends at 00:30. The sky goes from rose dusk to deep blue to red as the night goes on.
 
 ## World
 

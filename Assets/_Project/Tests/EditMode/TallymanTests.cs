@@ -210,6 +210,52 @@ namespace Nightpost.Tests
             }
         }
 
+        // Runs a way with corners at the build machine's three pictures a second, and has him run straight at the player. Returns how far off he is on arrival.
+        static float Arrives((float X, float Z)[] way, float hisX, float hisZ, float hisSpeed, float step)
+        {
+            float x = way[0].X, z = way[0].Z, t = 0; int next = 1;
+            while (next < way.Length)
+            {
+                float dx = way[next].X - x, dz = way[next].Z - z, far = (float)Math.Sqrt(dx * dx + dz * dz), go = Math.Min(far, Gait.Speed(true, false, true, t, false) * step);
+                if (far < 0.7f) { next++; continue; }
+                x += dx / far * go; z += dz / far * go; t += step;
+                dx = x - hisX; dz = z - hisZ; far = (float)Math.Sqrt(dx * dx + dz * dz);
+                if (far <= TallymanBrain.ClaimRange) return 0;
+                hisX += dx / far * hisSpeed * step; hisZ += dz / far * hisSpeed * step;
+            }
+            return (float)Math.Sqrt((x - hisX) * (x - hisX) + (z - hisZ) * (z - hisZ));
+        }
+
+        [Test]
+        public void AWallWithEnoughLeadIsAlwaysReachedUnseen()
+        {
+            var rng = new Random(1961);
+            float speed = Chasing(1).Speed(1); int good = 0, poor = 0;
+            for (int i = 0; i < 20000; i++)
+            {
+                var way = new (float X, float Z)[2 + rng.Next(3)];
+                double turn = (rng.NextDouble() - 0.5) * Math.PI; float metres = 0; // the first leg leads away from him, up to a right angle
+                for (int k = 1; k < way.Length; k++)
+                {
+                    float leg = 14 + (float)rng.NextDouble() * 14; metres += leg;
+                    way[k] = (way[k - 1].X + (float)Math.Sin(turn) * leg, way[k - 1].Z + (float)Math.Cos(turn) * leg);
+                    turn += (rng.NextDouble() - 0.5) * Math.PI;
+                }
+                if (metres > 50) continue;
+                float gap = 12 + (float)rng.NextDouble() * 4; var end = way[way.Length - 1];
+                float hisWay = (float)Math.Sqrt(end.X * end.X + (end.Z + gap) * (end.Z + gap));
+                bool enough = Gait.LeadOnArrival(metres, hisWay, speed) > TallymanBrain.SeesHidingWithin;
+                foreach (float step in new[] { 1 / 60f, 1 / 3f })
+                {
+                    float left = Arrives(way, 0, -gap, speed, step);
+                    if (left <= TallymanBrain.SeesHidingWithin) poor++;
+                    if (enough) { good++; Assert.Greater(left, TallymanBrain.SeesHidingWithin, metres + " m to run, " + gap + " m ahead, he comes " + hisWay + " m"); }
+                }
+            }
+            Assert.Greater(good, 2000, "it must not turn down every wall");
+            Assert.Greater(poor, 2000, "and there must be bad ones to turn down");
+        }
+
         [Test]
         public void HeGetsWorseEveryChapter()
         {

@@ -5,13 +5,13 @@ namespace Nightpost.Core
     public enum SkyPhase { RoseDusk = 0, DeepBlue = 1, RedWater = 2 }
 
     /// <summary>
-    /// Story time runs 22:40 to 03:30. Each part takes one hour of play, so story
+    /// Story time runs 22:47 to 03:30. Each part takes one hour of play, so story
     /// minutes pass at a different rate in each part.
     /// </summary>
     public static class StoryClock
     {
         public const double PartSeconds = 3600.0;
-        public const int StartMinute = 22 * 60 + 40;
+        public const int StartMinute = 22 * 60 + 47;
         public const int PartTwoMinute = 24 * 60 + 30;
         public const int RedWaterMinute = 24 * 60 + 135;
         public const int EndMinute = 24 * 60 + 210;

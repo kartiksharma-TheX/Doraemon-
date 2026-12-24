@@ -57,6 +57,8 @@ namespace Nightpost.Core
         /// <summary>How hard he pushes, 0 to 1: later chapters, and later in the hour.</summary>
         public static float Pressure(int chapter, double secondsIntoPart) => Clamp01((chapter - 1) * 0.14f + 0.3f * Clamp01((float)(secondsIntoPart / StoryClock.PartSeconds)));
 
+        public static float ChaseSpeed(int chapter) => 5.42f + 0.13f * Math.Min(6, chapter);
+
         public float Speed(int chapter)
         {
             switch (State)
@@ -64,7 +66,7 @@ namespace Nightpost.Core
                 case TallyState.Wander: return 1.4f;
                 case TallyState.Stalk: return 1.8f;
                 case TallyState.Hunt: return slowed ? 2.1f : 2.7f;
-                case TallyState.Chase: return 5.42f + 0.13f * Math.Min(6, chapter);
+                case TallyState.Chase: return ChaseSpeed(chapter);
                 default: return 0;
             }
         }
@@ -185,6 +187,17 @@ namespace Nightpost.Core
         /// <summary>The first two seconds of a chase give the player a burst of speed.</summary>
         public static float Speed(bool running, bool crouched, bool walking, float sinceChase, bool winded)
             => crouched ? Crouch : !running || winded ? Walk : sinceChase < BurstSeconds ? Burst : Run;
+
+        /// <summary>
+        /// The least distance he can be away when a chased player has run this many metres to a hiding place that lies hisWay metres from him,
+        /// whatever corners he cuts. A twentieth of the way is lost in bends.
+        /// </summary>
+        public static float LeadOnArrival(float metres, float hisWay, float hisSpeed)
+        {
+            float burst = Burst * BurstSeconds, way = metres * 1.05f;
+            float seconds = way <= burst ? way / Burst : BurstSeconds + (way - burst) / Run;
+            return hisWay - hisSpeed * seconds;
+        }
     }
 
     /// <summary>Where he walks when nothing has caught his attention: from one stretch of road to the next.</summary>

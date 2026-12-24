@@ -97,6 +97,7 @@ namespace Nightpost.Game
         }
 
         const int SaveSlot = SaveStore.SlotCount - 1, Escapes = 3;
+        const float Enough = TallymanBrain.SeesHidingWithin + 1;
 
         // Plays the player: waits, runs up to him, slips away when he listens, comes back with the lamp on and is chased. Runs behind a wall and gets away.
         // Lets the next chase end in a catch, then loses all nerve. Last, loads a save from before all of it, which must not bring back the loud catch.
@@ -104,7 +105,7 @@ namespace Nightpost.Game
         {
             var player = game.Player;
             int caught = 0;
-            bool fled = false, ran = false, loaded = false, ready = false;
+            bool fled = false, ran = false, loaded = false, ready = false, walled = false;
             int escapes = 0; float escaped = -99, met = 0;
             Vector3[] route = null, planned = null; int next = 0;
             var shown = TallyState.Dormant;
@@ -134,9 +135,9 @@ namespace Nightpost.Game
                 if (state == TallyState.Chase && !ran)
                 {
                     ran = true; next = 1;
-                    route = HidingPlace(player.transform.position, him.transform.position) ?? planned; // he has moved since it was planned
+                    route = HidingPlace(player.transform.position, him.transform.position, out float lead) ?? planned; // he has moved since it was planned
                     game.Story.Vitals.Rest(100); // it is the hiding that is on trial, not the breath spent on walking up to him
-                    Say(route == null ? "found nowhere to hide" : "runs " + Length(route).ToString("0") + " m to hide");
+                    Say(route == null ? "found nowhere to hide" : "runs " + Length(route).ToString("0") + " m to hide, at least " + lead.ToString("0.0") + " m ahead at the end");
                 }
                 if (route != null && state != TallyState.Chase)
                 {
@@ -178,23 +179,24 @@ namespace Nightpost.Game
                     bool again = ready;
                     ready = true; met = Time.time;
                     Vector3 his = him.transform.position, me = player.transform.position;
-                    planned = HidingPlace(me, his);
-                    bool found = !again && planned != null && !Physics.Linecast(me + Vector3.up * 1.6f, his + Vector3.up * 2.2f);
+                    planned = HidingPlace(me, his, out float ahead);
+                    bool found = !again && ahead > Enough && !Physics.Linecast(me + Vector3.up * 1.6f, his + Vector3.up * 2.2f);
                     for (int i = 0; i < 48 && !found; i++)
                     {
                         int turn = i % 24; // 0, 15, -15, 30, -30 ... degrees from straight ahead of him
                         var to = his + Quaternion.Euler(0, him.transform.eulerAngles.y + (turn + 1) / 2 * (turn % 2 == 0 ? -15 : 15), 0) * Vector3.forward * (i < 24 ? 15 : 14);
                         if (!NavMesh.SamplePosition(to, out var hit, 1.5f, NavMesh.AllAreas) || World.Flat(hit.position, his) < 12.5f || World.Flat(hit.position, his) > 15.9f || Physics.Linecast(hit.position + Vector3.up * 1.6f, his + Vector3.up * 2.2f)) continue;
-                        var route2 = Tallyman.CanWalk(hit.position, his) ? HidingPlace(hit.position, his) : null;
-                        if (route2 == null) continue;
+                        var route2 = Tallyman.CanWalk(hit.position, his) ? HidingPlace(hit.position, his, out ahead) : null;
+                        if (route2 == null || ahead <= Enough) continue;
                         found = true; planned = route2;
                         way = his - hit.position; way.y = 0; yaw = Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg;
                         player.Place(hit.position, yaw);
                         Say("is met again " + way.magnitude.ToString("0.0") + " m away, with a wall in reach");
                     }
-                    if (!found) Say("has no wall in reach anywhere near him");
+                    walled = found;
+                    if (!found) Say("has no wall in reach anywhere near him, and stays in the dark");
                 }
-                if ((closer || far) && !player.LampOn) player.LightUp();
+                if ((closer || (far && walled)) && !player.LampOn) player.LightUp();
                 if (closer || (him.Present && (far || state == TallyState.Listen || state == TallyState.Chase))) player.Face(closer ? yaw + (way.magnitude < 7 ? 90 : 35) : yaw); // not straight at him, because a stare sends him away
                 player.Drive = closer ? Vector2.up : Vector2.zero; player.DriveFast = closer;
                 if (caught == 0) game.Story.Vitals.Steady(100); // so that the first catch needs a chase
@@ -207,20 +209,22 @@ namespace Nightpost.Game
 
         static float Length(Vector3[] route) { float metres = 0; for (int i = 1; i < route.Length; i++) metres += World.Flat(route[i - 1], route[i]); return metres; }
 
-        // The way to the nearest low wall that does not start towards him, or null.
-        Vector3[] HidingPlace(Vector3 me, Vector3 his)
+        // The way to the low wall the player reaches with him farthest behind, or null. Never one that starts towards him.
+        Vector3[] HidingPlace(Vector3 me, Vector3 his, out float lead)
         {
-            Vector3[] best = null; float shortest = 50; // a full breath takes the player about that far
+            Vector3[] best = null; lead = -99; float speed = TallymanBrain.ChaseSpeed(game.Story.Chapter);
             foreach (var wall in game.World.Cover())
                 foreach (float side in new[] { -1.3f, 1.3f })
                 {
-                    if (World.Flat(wall, me) > shortest || World.Flat(wall, his) < 12) continue;
+                    if (World.Flat(wall, me) > 50 || World.Flat(wall, his) < 12) continue; // a full breath takes the player about that far
+                    if (Gait.LeadOnArrival(World.Flat(wall, me) - 1.4f, World.Flat(wall, his) + 1.4f, speed) <= lead) continue; // not even in a straight line
                     if (!NavMesh.SamplePosition(me, out var start, 3, NavMesh.AllAreas) || !NavMesh.SamplePosition(wall + new Vector3(0, 0, side), out var end, 1.5f, NavMesh.AllAreas) || World.Flat(end.position, wall) > 1.4f) continue; // beside the wall, or it is no cover
                     var path = new NavMeshPath();
                     if (!NavMesh.CalculatePath(start.position, end.position, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete || path.corners.Length < 2) continue;
                     float metres = Length(path.corners);
-                    if (metres < 14 || metres >= shortest || Vector3.Dot((path.corners[1] - me).normalized, (his - me).normalized) > 0) continue;
-                    shortest = metres; best = path.corners;
+                    float ahead = Gait.LeadOnArrival(metres, World.Flat(end.position, his), speed);
+                    if (metres < 14 || metres > 50 || ahead <= lead || Vector3.Dot((path.corners[1] - me).normalized, (his - me).normalized) > 0) continue;
+                    lead = ahead; best = path.corners;
                 }
             return best;
         }

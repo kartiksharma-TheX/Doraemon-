@@ -139,7 +139,7 @@ namespace Nightpost.Tests
         [Test]
         public void PartsMeetAtHalfPastMidnight()
         {
-            Assert.AreEqual("22:40", StoryClock.Label(StoryClock.MinuteAt(1, 0)));
+            Assert.AreEqual("22:47", StoryClock.Label(StoryClock.MinuteAt(1, 0)), "the last car goes down at 22:47, and time does not run backwards");
             Assert.AreEqual("00:30", StoryClock.Label(StoryClock.MinuteAt(1, 3600)));
             Assert.AreEqual("00:30", StoryClock.Label(StoryClock.MinuteAt(2, 0)));
             Assert.AreEqual("03:30", StoryClock.Label(StoryClock.MinuteAt(2, 9999)));

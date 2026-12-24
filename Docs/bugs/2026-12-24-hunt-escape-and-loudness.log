@@ -43,3 +43,9 @@ F. 775.57 "is met again 15.0 m away", 794.72 noticed at 5.0 m, 796.39 chase at 4
    after 6 s unnoticed, or if he comes nearer than 11 m, it meets him again 14 to 15 m ahead of where he looks.
 
 Run 51635284022, commit 9155755: all green. Android 3 escapes of 3, PC 3 of 3. The same build is launched twice more before this is called fixed.
+
+Launched twice more (runs 51644611906 and 51644670024, same build): PC red both times, 0 escapes of 3. Android 3 of 3 in the first, the second was still running when this was written.
+G. 811.17 chase at 12.9 m, "runs 49 m to hide", 819.83 "goes behind the wall with him 8.0 m away", 821.17 caught.
+   Nearer than 9 m he watches the player duck, so the game did as designed. The script chose badly: the shortest way that did not start towards him, even if it bent back past him later.
+   Red command: Tools/OfflineCheck/run.sh, test AWallWithEnoughLeadIsAlwaysReachedUnseen (20,000 random ways at 60 and at 3 pictures a second).
+   Now the script takes the wall it reaches with him farthest behind, and lights the lamp only when that is at least 10 m by the worst reckoning. The hunter himself is unchanged.
