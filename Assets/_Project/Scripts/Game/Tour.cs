@@ -120,6 +120,7 @@ namespace Nightpost.Game
                 if (state != shown)
                 {
                     shown = state; since = Time.time; ready = false;
+                    if (state == TallyState.Wander && !ran) fled = false; // he lost interest without a chase, so the next time he listens the player must slip away again
                     if (him.Present) Debug.Log("NIGHTPOST TOUR live-" + state); // the launch script takes a picture
                 }
                 if (caught == 2 && !loaded && state == TallyState.Reset && game.Mode == GameMode.Playing)

@@ -11,6 +11,8 @@ finish() {
   grep -E " Unity |CRASH|FATAL|libc  *:|Vulkan|ActivityManager.*nightpost" "$out/logcat.txt" | grep -vE "Access denied|Unity   : *$|: (UnityEngine|System|Nightpost)\.[A-Za-z.<>+]*[:(<]" | cut -c1-300 | tail -400 | tee "$out/unity.txt"
   echo "$2" | tee "$out/result.txt"
   [ "$1" = 0 ] || echo "::error title=The APK did not launch::$2"
+  # The emulator sometimes hangs while it shuts down and holds the job until its time is up. Everything is written by now, so after a minute it is made to stop.
+  setsid bash -c 'sleep 60; pkill -KILL -f [q]emu-system; pkill -KILL -f [c]rashpad_handler' > /dev/null 2>&1 < /dev/null &
   exit "$1"
 }
 shot() { adb exec-out screencap -p > "$out/$1.png"; }

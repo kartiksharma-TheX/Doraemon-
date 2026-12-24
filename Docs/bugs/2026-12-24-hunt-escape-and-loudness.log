@@ -49,3 +49,12 @@ G. 811.17 chase at 12.9 m, "runs 49 m to hide", 819.83 "goes behind the wall wit
    Nearer than 9 m he watches the player duck, so the game did as designed. The script chose badly: the shortest way that did not start towards him, even if it bent back past him later.
    Red command: Tools/OfflineCheck/run.sh, test AWallWithEnoughLeadIsAlwaysReachedUnseen (20,000 random ways at 60 and at 3 pictures a second).
    Now the script takes the wall it reaches with him farthest behind, and lights the lamp only when that is at least 10 m by the worst reckoning. The hunter himself is unchanged.
+
+Run 51644670024 in full: PC 764.80 "goes behind the wall with him 8.7 m away", caught: cause G again. Android 3 of 3 (11.1, 13.1 and 17.8 m), but the job was stopped at its limit of 75 minutes.
+H. The log ends with NIGHTPOST TOUR END at 19:04:35 and the script had written it out, yet the emulator step went on to 19:48:24. The emulator hung while shutting down. Not the game.
+   Now launch-check.sh kills it a minute after everything is written. (Tried here on two stand-in processes: both gone. The first form of the command also killed itself.)
+
+Run 51655061151, commit fbf16b2. Android green, 3 of 3. PC 1 of 3. All four flights with a wall chosen by lead got away: 13.4 to 15.6 m. G did not come back.
+I. PC 944.07 he listens, the player slips away; 962.07 Hunt > Wander, he loses interest with no chase; 1097.07 he listens again at 3.8 m and the player stands there; 1098.74 chase at 3.5 m.
+   "fled" was cleared only by an escape, so the player slipped away once and never again. Now it is cleared whenever he goes back to wandering without a chase.
+   Red command: only the launch check itself. The trial needs Unity, and no quicker one was found.
