@@ -104,8 +104,8 @@ namespace Nightpost.Game
         {
             var player = game.Player;
             int caught = 0;
-            bool fled = false, ran = false, loaded = false;
-            Vector3[] route = null; int next = 0;
+            bool fled = false, ran = false, loaded = false, ready = false;
+            Vector3[] route = null, planned = null; int next = 0;
             var shown = TallyState.Dormant;
             float from = Time.time, since = Time.time;
             void Say(string said) => Debug.Log("NIGHTPOST TALLYMAN " + Time.time.ToString("0.00") + " " + said);
@@ -117,7 +117,7 @@ namespace Nightpost.Game
                 var state = him.Brain.State;
                 if (state != shown)
                 {
-                    shown = state; since = Time.time;
+                    shown = state; since = Time.time; ready = false;
                     if (him.Present) Debug.Log("NIGHTPOST TOUR live-" + state); // the launch script takes a picture
                 }
                 if (caught == 2 && !loaded && state == TallyState.Reset && game.Mode == GameMode.Playing)
@@ -133,7 +133,7 @@ namespace Nightpost.Game
                 if (state == TallyState.Chase && !ran)
                 {
                     ran = true; next = 1;
-                    route = HidingPlace(him);
+                    route = HidingPlace(player.transform.position, him.transform.position) ?? planned; // he has moved since it was planned
                     game.Story.Vitals.Rest(100); // it is the hiding that is on trial, not the breath spent on walking up to him
                     Say(route == null ? "found nowhere to hide" : "runs " + Length(route).ToString("0") + " m to hide");
                 }
@@ -164,6 +164,26 @@ namespace Nightpost.Game
                 }
                 bool far = !ran && state == TallyState.Hunt && way.magnitude < 16 && Time.time < since + 20; // near enough to be noticed with a lamp, far enough to get away
                 bool closer = him.Present && !far && ((state == TallyState.Stalk && (way.magnitude < 17 || Time.time > since + 15)) || (state == TallyState.Hunt && Time.time > since + 5));
+                if (far && !ready)
+                {
+                    // He walks where he likes, so the two may have met with no wall in reach. The trial is about hiding: it must begin where that can be done.
+                    ready = true;
+                    Vector3 his = him.transform.position, me = player.transform.position;
+                    planned = HidingPlace(me, his);
+                    bool found = planned != null && !Physics.Linecast(me + Vector3.up * 1.6f, his + Vector3.up * 2.2f);
+                    for (int i = 0; i < 72 && !found; i++)
+                    {
+                        var to = his + Quaternion.Euler(0, yaw + 180 + i * 30, 0) * Vector3.forward * (15 + i / 12 * 1.5f);
+                        if (!NavMesh.SamplePosition(to, out var hit, 3, NavMesh.AllAreas) || World.Flat(hit.position, his) < 13 || Physics.Linecast(hit.position + Vector3.up * 1.6f, his + Vector3.up * 2.2f)) continue;
+                        var route2 = Tallyman.CanWalk(hit.position, his) ? HidingPlace(hit.position, his) : null;
+                        if (route2 == null) continue;
+                        found = true; planned = route2;
+                        way = his - hit.position; way.y = 0; yaw = Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg;
+                        player.Place(hit.position, yaw);
+                        Say("is met again " + way.magnitude.ToString("0.0") + " m away, with a wall in reach");
+                    }
+                    if (!found) Say("has no wall in reach anywhere near him");
+                }
                 if ((closer || far) && !player.LampOn) player.LightUp();
                 if (closer || (him.Present && (far || state == TallyState.Listen || state == TallyState.Chase))) player.Face(closer ? yaw + (way.magnitude < 7 ? 90 : 35) : yaw); // not straight at him, because a stare sends him away
                 player.Drive = closer ? Vector2.up : Vector2.zero; player.DriveFast = closer;
@@ -178,9 +198,8 @@ namespace Nightpost.Game
         static float Length(Vector3[] route) { float metres = 0; for (int i = 1; i < route.Length; i++) metres += World.Flat(route[i - 1], route[i]); return metres; }
 
         // The way to the nearest low wall that does not start towards him, or null.
-        Vector3[] HidingPlace(Tallyman him)
+        Vector3[] HidingPlace(Vector3 me, Vector3 his)
         {
-            Vector3 me = game.Player.transform.position, his = him.transform.position;
             Vector3[] best = null; float shortest = 50; // a full breath takes the player about that far
             foreach (var wall in game.World.Cover())
                 foreach (float side in new[] { -1.3f, 1.3f })

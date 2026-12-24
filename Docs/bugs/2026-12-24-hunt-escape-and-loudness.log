@@ -25,3 +25,7 @@ Run 51596084236, commit bf28ad9. PC green: "goes behind the wall with him 16.6 m
 FAIL  three catches inside ten minutes, the last after loading that save: quiet, quiet, loud
 C. By the clock they were loud at 882 s, quiet at 908 s, quiet at 934 s. The folder holds the log twice, and one copy had lost its beginning, so the first catch was read last.
    Red command: check-tour.py on a folder with one whole log and one short one. Now the lines are put in order by their own clock.
+
+Run 51604492153, commit b8ba683. PC green, Android red once more: "found nowhere to hide" at the start of the chase. Fails or passes by where he happens to walk.
+D. Only possible cause, from that line: the trial met him where no low wall was 14 to 50 m off, away from him. If the way back is not clear the player stands still and is caught.
+   Now the trial looks for a wall before it lights the lamp, and if there is none begins again from a place 13 to 23 m from him that has one.
