@@ -21,6 +21,9 @@
 # Installed skills that have no licence file, so this repository must not republish them. Tools/install-skills.sh fetches them.
 /.claude/skills/genny/
 /.claude/skills/blender-pro-modeling/
+/.claude/skills/finding-bugs/
+# Promotion pictures, 8 MB, not used by the skill
+/.claude/skills/reproduce-my-bug/assets/
 __pycache__/
 
 # Fetched by Tools/get-assets.py

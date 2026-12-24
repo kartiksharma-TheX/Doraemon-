@@ -19,6 +19,7 @@ put_as() { put "$1" "$2-$3"; [ -f "$dest/$2-$3/SKILL.md" ] && sed -i "0,/^name:.
 get gamedev-skills/awesome-gamedev-agent-skills awesome-gamedev-agent-skills
 npx -y skills add gamedev-skills/awesome-gamedev-agent-skills -y >"$src/npx.log" 2>&1 || failed+=("npx skills add")
 while read -r f; do d=$(dirname "$f"); put "$d" "$(basename "$d")"; done < <(find "$src/awesome-gamedev-agent-skills/skills" -name SKILL.md)
+put "$src/awesome-gamedev-agent-skills/router" router # it is beside the skills folder, so the line above misses it, and npx leaves only a link
 rm -rf .agents skills-lock.json # the same files again, for other tools
 
 # --- Drive 11 B, 13 B1, 14: named folders of the Unity knowledge pack
