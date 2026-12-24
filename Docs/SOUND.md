@@ -1,6 +1,6 @@
 # Sound
 
-Made by `Tools/make-audio.py`. 42 sounds, 1.9 MB.
+Made by `Tools/make-audio.py`. 48 sounds, 2.4 MB.
 
 ## Measured mix
 
@@ -59,3 +59,9 @@ Targets: -18 LUFS on a phone, -24 on PC, at the loudest state. The quiet states 
 | cs00_voice | 7.4 | genny speech, processed |
 | cs00_satchel | 1.4 | CC0 recordings |
 | cs00_door | 7.6 | CC0 recordings, layered |
+| cs01_car | 18.0 | CC0 recordings, layered |
+| cs01_voice1 | 4.5 | eSpeak NG speech, processed |
+| cs01_voice2 | 5.9 | eSpeak NG speech, processed |
+| cs01_voice3 | 4.9 | eSpeak NG speech, processed |
+| cs01_voice4 | 5.4 | eSpeak NG speech, processed |
+| cs01_stop | 10.8 | CC0 recordings, layered |

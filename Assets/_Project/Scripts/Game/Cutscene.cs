@@ -30,6 +30,9 @@ namespace Nightpost.Game
         readonly List<Part> parts = new List<Part>();
         readonly List<Voice> voices = new List<Voice>();
         readonly List<Light> lights = new List<Light>();
+        readonly List<Figure> figures = new List<Figure>();
+        Vector2 turned; // how far the player has turned the head in a shot that allows it
+        bool looksBack;
         float held, hintUntil;
         bool released;
 
@@ -38,24 +41,19 @@ namespace Nightpost.Game
         public static CutPlan Read(string id) => JsonUtility.FromJson<CutPlan>(Resources.Load<TextAsset>("Cutscenes/" + id).text);
 
         /// <summary>Builds the set. The screen should already be black.</summary>
-        public void Build(GameRoot root, string id, string model)
+        public void Build(GameRoot root, string id)
         {
             game = root;
             plan = Read(id);
             transform.position = Stage;
-            var set = Instantiate(Resources.Load<GameObject>("Cutscenes/" + model), transform, false);
-            foreach (var r in set.GetComponentsInChildren<MeshRenderer>())
-            {
-                var paints = r.sharedMaterials;
-                for (int i = 0; i < paints.Length; i++) paints[i] = game.World.Paint(paints[i].name);
-                r.sharedMaterials = paints;
-            }
+            var set = Painted("Cutscenes/" + plan.model);
             foreach (var m in plan.moves)
             {
                 var t = set.transform.Find(m.node);
-                if (t == null) { Debug.LogError(model + " has no part called " + m.node); continue; }
+                if (t == null) { Debug.LogError(plan.model + " has no part called " + m.node); continue; }
                 parts.Add(new Part { T = t, Place = t.localPosition, Turn = t.localRotation, Move = m });
             }
+            foreach (var f in plan.figures ?? new CutFigure[0]) figures.Add(new Figure(f, Painted("Characters/" + f.model)));
             foreach (var l in plan.lights)
             {
                 var go = new GameObject(l.name);
@@ -74,6 +72,54 @@ namespace Nightpost.Game
             }
             Cut();
             Pose(0);
+        }
+
+        GameObject Painted(string model)
+        {
+            var go = Instantiate(Resources.Load<GameObject>(model), transform, false);
+            foreach (var r in go.GetComponentsInChildren<Renderer>())
+            {
+                var paints = r.sharedMaterials;
+                for (int i = 0; i < paints.Length; i++) paints[i] = game.World.Paint(paints[i].name);
+                r.sharedMaterials = paints;
+            }
+            return go;
+        }
+
+        // Posed from the scene's own time, so that a held picture and a played one look the same.
+        sealed class Figure
+        {
+            readonly CutFigure plan;
+            readonly GameObject body;
+            readonly Animation bones;
+            readonly AnimationState before, after;
+
+            public Figure(CutFigure plan, GameObject body)
+            {
+                this.plan = plan; this.body = body;
+                body.transform.localPosition = V(plan.at); body.transform.localRotation = Quaternion.Euler(0, plan.yaw, 0);
+                bones = body.GetComponent<Animation>();
+                bones.playAutomatically = false; bones.Stop();
+                foreach (AnimationState s in bones)
+                {
+                    string name = s.name.Substring(s.name.LastIndexOf('|') + 1);
+                    if (name == plan.clip) before = s; else if (name == plan.turnClip) after = s;
+                }
+                foreach (var s in new[] { before, after }) { s.wrapMode = WrapMode.Loop; s.speed = 0; s.enabled = true; }
+                foreach (var skin in body.GetComponentsInChildren<SkinnedMeshRenderer>()) skin.updateWhenOffscreen = true;
+            }
+
+            public void Pose(float t)
+            {
+                bool here = t >= plan.from && t < plan.until;
+                if (body.activeSelf != here) body.SetActive(here);
+                if (!here) return;
+                float k = Mathf.SmoothStep(0, 1, (t - plan.turnAt) / plan.turnSeconds);
+                before.enabled = after.enabled = true;
+                before.time = t - plan.from; before.weight = 1 - k;
+                after.time = Mathf.Clamp(t - plan.turnAt, 0, plan.turnHold > 0 ? plan.turnHold : 1e6f); after.weight = k;
+                bones.Sample();
+            }
         }
 
         // The Timeline: one track, one clip per camera. The first and last also cover the black at each end.
@@ -121,10 +167,11 @@ namespace Nightpost.Game
             while (!skipped && director.time < plan.seconds - 0.02 && director.state == PlayState.Playing)
             {
                 float t = (float)director.time;
+                Look(plan.ShotAt(t));
                 Pose(t); Sound(t);
                 int shot = System.Array.IndexOf(plan.shots, plan.ShotAt(t));
                 loud[shot] = Mathf.Max(loud[shot], game.Sound.Loudness());
-                skipped = Skip();
+                skipped = Skip(plan.ShotAt(t).look > 0);
                 game.Ui.Cut(plan.Black(t), plan.CaptionAt(t), Time.unscaledTime < hintUntil ? Mathf.Clamp01(held / SkipHold) : -1);
                 yield return null;
             }
@@ -141,8 +188,9 @@ namespace Nightpost.Game
         }
 
         /// <summary>For the launch check: hold still at one moment.</summary>
-        public void Freeze(float t)
+        public void Freeze(float t, float turn = 0)
         {
+            turned = new Vector2(turn, 0);
             if (director.state != PlayState.Playing) director.Play();
             director.playableGraph.GetRootPlayable(0).SetSpeed(0); // Pause() would let go of the camera
             director.time = t;
@@ -160,20 +208,25 @@ namespace Nightpost.Game
                 var at = Vector3.Lerp(V(s.from), V(s.to), k);
                 var cam = cameras[i];
                 cam.transform.localPosition = at;
-                cam.transform.localRotation = Quaternion.LookRotation(Vector3.Lerp(V(s.lookFrom), V(s.lookTo), k) - at);
+                var ahead = Quaternion.LookRotation(Vector3.Lerp(V(s.lookFrom), V(s.lookTo), k) - at);
+                if (s.look > 0) ahead = Quaternion.Euler(0, turned.x, 0) * ahead * Quaternion.Euler(turned.y, 0, 0);
+                cam.transform.localRotation = ahead;
+                if (s.shake > 0) cam.transform.localPosition = at + new Vector3(Mathf.PerlinNoise(t * 3.1f, 0) - 0.5f, Mathf.PerlinNoise(0, t * 7.3f) - 0.5f, 0) * s.shake;
                 var lens = cam.Lens;
                 lens.FieldOfView = Mathf.Lerp(s.fovFrom, s.fovTo, k);
                 lens.Dutch = Mathf.Lerp(s.dutchFrom, s.dutchTo, Mathf.SmoothStep(0, 1, k));
                 lens.NearClipPlane = 0.05f; lens.FarClipPlane = 1600;
                 cam.Lens = lens;
             }
+            foreach (var p in parts) p.T.localPosition = p.Place; // a thing may slide two ways at once
             foreach (var p in parts)
             {
-                bool slide = p.Move.what == "up";
-                float v = CutPlan.Sample(p.Move.times, p.Move.values, t, !slide);
-                if (slide) p.T.localPosition = p.Place + Vector3.up * v;
+                bool slide = System.Array.IndexOf(CutPlan.Slides, p.Move.what) >= 0;
+                float v = p.Move.At(t, !slide);
+                if (slide) p.T.localPosition += (p.Move.what == "up" ? Vector3.up : p.Move.what == "along" ? Vector3.forward : Vector3.right) * v;
                 else p.T.localRotation = p.Turn * Quaternion.AngleAxis(v, p.Move.what == "yaw" ? Vector3.up : p.Move.what == "pitch" ? Vector3.right : Vector3.forward);
             }
+            foreach (var f in figures) f.Pose(t);
             int now = plan.ShotAt(t).shot;
             for (int i = 0; i < lights.Count; i++) lights[i].enabled = System.Array.IndexOf(plan.lights[i].shots, now) >= 0;
         }
@@ -188,16 +241,32 @@ namespace Nightpost.Game
             }
         }
 
-        // The press that chose "New game" must be let go before it can count.
-        bool Skip()
+        // In a shot with "look" the head is the player's: mouse, right stick, or a finger drawn over the screen.
+        void Look(CutShot s)
         {
-            bool down = AnythingHeld();
+            if (s.look <= 0) { turned = Vector2.zero; return; }
+            var by = game.Input.TakeLook(Time.deltaTime) * game.Prefs.lookSpeed;
+            var finger = Touchscreen.current?.primaryTouch;
+            if (finger != null && finger.press.isPressed) by += finger.delta.ReadValue() * (110f / Screen.height) * game.Prefs.lookSpeed;
+            turned.x = Mathf.Clamp(turned.x + by.x * (game.Prefs.invertX ? -1 : 1), -s.look, s.look);
+            turned.y = Mathf.Clamp(turned.y - by.y * (game.Prefs.invertY ? -1 : 1), -30, 25);
+            if (looksBack || Mathf.Abs(turned.x) < 120) return;
+            looksBack = true;
+            Debug.Log("NIGHTPOST CUTSCENE " + plan.id + " the player looked back");
+        }
+
+        // The press that chose "New game" must be let go before it can count, and a finger that looks around is not a finger that skips.
+        bool Skip(bool looking)
+        {
+            bool down = AnythingHeld() && !(looking && Touchscreen.current != null && Touchscreen.current.primaryTouch.press.isPressed && Moved(Touchscreen.current.primaryTouch));
             if (!down) { released = true; held = 0; return false; }
             if (!released) return false;
             hintUntil = Time.unscaledTime + HintSeconds;
             held += Time.unscaledDeltaTime;
             return held >= SkipHold;
         }
+
+        static bool Moved(TouchControl finger) => (finger.position.ReadValue() - finger.startPosition.ReadValue()).magnitude > Screen.height * 0.03f;
 
         static bool AnythingHeld()
         {

@@ -95,9 +95,9 @@ namespace Nightpost.Game
 
         void Fresh()
         {
+            Scares = new ScareBudget(Scares, Story?.PlayedSeconds ?? 0);
             Story = new StoryState();
             Board = new GateBoard(StoryCatalogue.All);
-            Scares = new ScareBudget();
             toShow.Clear();
             if (Tallyman != null) Tallyman.Forget();
             Board.Fired += e => { toShow.Enqueue(e); if (e.Id == "M04") truceUntil = Time.time + 12; };
@@ -143,15 +143,16 @@ namespace Nightpost.Game
         IEnumerator Opening()
         {
             var home = World.StopAt("D01");
-            yield return Stage(home);
-            yield return cutscene.Play();
-            Strike();
+            foreach (string id in OpeningScenes) { yield return Stage(home, id); yield return cutscene.Play(); Strike(); }
             yield return Arrive(home, 60, false);
         }
 
+        /// <summary>The night before, and the ride down. Each can be skipped by itself.</summary>
+        public static readonly string[] OpeningScenes = { "cs00", "cs01" };
+
         Cutscene cutscene;
 
-        IEnumerator Stage(Vector3 next)
+        IEnumerator Stage(Vector3 next, string id)
         {
             SetMode(GameMode.Cutscene);
             Silent = true;
@@ -160,17 +161,24 @@ namespace Nightpost.Game
             yield return null; // the black screen is up before the set is built
             Atmosphere.Current.SetSky(SkyPhase.DeepBlue, 0);
             cutscene = new GameObject("Cutscene").AddComponent<Cutscene>();
-            cutscene.Build(this, "cs00", "CS00_Room");
+            cutscene.Build(this, id);
         }
 
         void Strike() { Destroy(cutscene.gameObject); cutscene = null; Silent = false; }
 
-        /// <summary>For the launch check: every shot of the opening, held still past its middle.</summary>
+        /// <summary>For the launch check: every shot of the opening, held still past its middle, and what is behind the player where they may turn round.</summary>
         public IEnumerator Rehearse(System.Func<string, IEnumerator> stop)
         {
-            yield return Stage(World.StopAt("D01"));
-            foreach (var s in cutscene.Plan.shots) { cutscene.Freeze(Mathf.Lerp(s.start, s.end, 0.72f)); yield return stop("cs00-shot" + s.shot); }
-            Strike();
+            foreach (string id in OpeningScenes)
+            {
+                yield return Stage(World.StopAt("D01"), id);
+                foreach (var s in cutscene.Plan.shots)
+                {
+                    cutscene.Freeze(Mathf.Lerp(s.start, s.end, 0.72f)); yield return stop(id + "-shot" + s.shot);
+                    if (s.look > 0) { cutscene.Freeze(Mathf.Lerp(s.start, s.end, 0.72f), s.look); yield return stop(id + "-shot" + s.shot + "-back"); }
+                }
+                Strike();
+            }
         }
 
         public void Load(int slot)

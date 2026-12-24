@@ -1,5 +1,6 @@
 {
   "id": "cs00",
+  "model": "CS00_Room",
   "seconds": 43,
   "_units": "Unity space: metres, x right, y up, z forward. fov is vertical degrees of the full 16:9 frame; the bars crop it to 2.39:1.",
   "shots": [

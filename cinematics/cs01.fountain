@@ -1,0 +1,66 @@
+Title: NIGHTPOST - CS-01, The Last Car Down
+Credit: cutscene script
+
+INT. THE LAST CAR - 22:47
+
+[[goal: The carrier wants to ride down, see an empty town and go home. The line wants them to stop looking and get off. He only wants to finish counting.]]
+[[skip: yes]]
+[[control: none]]
+
+Black. Wheels over the joints in a rail.
+
+NIGHTPOST (V.O.)
+The last car goes down at 22:47. It has not had a driver since 1961. [[line: cs01.dark.001]]
+
+[[hold: 2s]]
+
+A funicular car, lit by one lamp, going down through a tunnel. The straps swing together. There is nobody else in it, and nobody at the brake wheel.
+
+[[hold: 8s]]
+
+The roller over the front window turns, to nothing, and to nothing again. Then chalk writes on it by itself. One. Two. Three. Four. A stroke across.
+
+[[hold: 8s]]
+
+The car's telephone hangs off its hook, swinging, as the one at home did.
+
+VOICE ON THE LINE
+You said that out loud. It heard you. [[line: cs01.car.002]]
+
+The tunnel ends and the lamp goes out. A valley with nothing in it. Then windows: a few hundred lit windows, rising into place with no walls round them. The ground comes up under them. The houses come last.
+
+[[hold: 6s]]
+
+VOICE ON THE LINE
+It built you a town. It built it out of how you meant it. [[line: cs01.car.003]]
+
+The satchel on the bench. A petal goes past it. Another. The roof is closed.
+
+THE CARRIER
+There's no wind in here. [[line: cs01.car.004]]
+
+[[control: walk]]
+
+The player may turn the head. Ahead, the town. Behind, through the back window, a tall figure in a hat stands on the rails. The car is moving. He is not walking. He does not get smaller.
+
+VOICE ON THE LINE
+There is now. Don't look at the back window. [[line: cs01.car.005]]
+
+[[hold: 8s]]
+
+[[control: none]]
+
+The back window. He stands there. His head is a slate covered in tallies. It tilts, slowly, to one side. He does nothing else.
+
+[[hold: 9s]]
+
+The receiver, close. It stops swinging as the brakes take hold.
+
+VOICE ON THE LINE
+Get off. Find a lamp. Go, now. [[line: cs01.car.006]]
+
+Black. The car stops. A door. Then nothing.
+
+[[hold: 7s]]
+
+[[control: full]]

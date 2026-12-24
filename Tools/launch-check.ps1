@@ -49,8 +49,8 @@ function Turn($by) { foreach ($i in 1..20) { [Win]::mouse_event(1, [uint32]$by, 
 Click 100 268
 # The opening plays through by itself. It ends with a line in the log, so nothing below depends on how fast this machine is.
 $cut = $null
-foreach ($i in 1..120) {
-  $cut = Select-String 'NIGHTPOST CUTSCENE cs00 END.*' $log | Select-Object -First 1
+foreach ($i in 1..300) {
+  $cut = Select-String 'NIGHTPOST CUTSCENE cs01 END.*' $log | Select-Object -First 1
   if ($cut) { break }
   if ($game.HasExited) { Finish 1 'The game closed during the opening.' }
   if ($i % 6 -eq 1) { Shot ('1-opening-{0:000}' -f $i) }

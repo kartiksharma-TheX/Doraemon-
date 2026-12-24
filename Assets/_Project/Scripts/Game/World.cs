@@ -677,6 +677,9 @@ namespace Nightpost.Game
             return false;
         }
 
+        /// <summary>Everything standing now that a crouched player can hide behind.</summary>
+        public IEnumerable<Vector3> Cover() { foreach (var list in coverOf.Values) foreach (var c in list) yield return c; }
+
         public static float Flat(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
     }
 

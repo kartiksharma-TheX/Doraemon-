@@ -181,7 +181,7 @@ jobs:
     needs: android
     if: ${{ !cancelled() && (inputs.relaunch || needs.android.result == 'success') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -220,7 +220,7 @@ jobs:
     needs: pc
     if: ${{ !cancelled() && (inputs.relaunch || needs.pc.result == 'success') }}
     runs-on: windows-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8

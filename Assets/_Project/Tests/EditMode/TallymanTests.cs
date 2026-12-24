@@ -306,6 +306,18 @@ namespace Nightpost.Tests
         }
 
         [Test]
+        public void ANewGameDoesNotBringTheNextScareForward()
+        {
+            var b = new ScareBudget();
+            Assert.IsTrue(b.MayStartle(1, 1000));
+            var next = new ScareBudget(b, 1120); // two minutes after the scare, the player starts again
+            Assert.AreEqual(0, next.Used.Count(), "a new game may use every scare again");
+            Assert.IsFalse(next.MayStartle(1, 479));
+            Assert.IsTrue(next.MayStartle(1, 480));
+            Assert.IsTrue(new ScareBudget(null, 0).MayStartle(1, 0), "the first game");
+        }
+
+        [Test]
         public void EveryStartleHasItsOwnStaging()
         {
             var ways = Enumerable.Range(0, ScareBudget.PerPart * 2).Select(Staging.Of).ToArray();

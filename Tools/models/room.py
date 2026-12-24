@@ -1,9 +1,11 @@
 """The carrier's room for CS-00. Writes Assets/_Project/Resources/Cutscenes/CS00_Room.fbx, and with --panels the storyboard pictures.
 Run with Blender's Python: python Tools/models/room.py [--panels]
 With numbers, it draws those seconds of the scene into /tmp instead, to check a movement."""
-import json, math, pathlib, sys
+import math, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from kit import *
+from things import *
+from scene import build, storyboard
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 COLOURS.update({"Boards": (.10, .06, .035, .55), "Wallpaper": (.30, .33, .30, .9), "Timber": (.12, .07, .04, .5), "Plaster": (.45, .43, .40, .95), "Linen": (.62, .60, .55, .95),
@@ -104,45 +106,10 @@ for x in (-.18, .18):
     tube("LegB", [(cx + x, 0, cz + .2), (cx + x * .97, sy, cz + .17), (cx + x, .95, cz + .25)], [.014, .018, .013], "Timber", parent=ch)
 for y in (.62, .76, .89): box("Slat", (cx, y, cz + .19 + (y - .45) * .11), (.35, .055, .014), "Timber", ch, .004)
 for x in (-.18, .18): tube("Stretch", [(cx + x, .2, cz - .17), (cx + x, .2, cz + .19)], .008, "Timber", parent=ch)
-sx, sz, s0 = cx, cz - .02, sy + .018
-bag = empty("Satchel", (sx, s0, sz), room)
-wall = lambda y, g=0: [(0, y, 0, .165 - g, .062 - g)]
-loft("Bag", [(0, 0, 0, .155, .05), (0, .02, 0, .165, .062), (0, .16, 0, .162, .06), (0, .225, 0, .16, .055), (0, .222, 0, .153, .048), (0, .03, 0, .15, .045)], "Leather", (sx, s0, sz), bag, 32, caps=True, wobble=.03, power=5)
-post = empty("Post", (sx, s0, sz), room)
-for i in range(4): box("Env2", (sx + (i - 1.5) * .006, s0 + .15 + i * .006, sz - .025 + i * .016), (.15, .11, .003), "Paper", post, 0, tilt=((i - 1.5) * 3, (i - 1.5) * 2.5)); 
-flap = empty("Flap", (sx, s0 + .228, sz + .052), room)  # hinged along the back edge
-bm = bmesh.new(); pts = [(0, 0), (.004, -.03), (.006, -.07), (.002, -.112), (-.03, -.122), (-.08, -.126), (-.13, -.126)]; rows = []
-for h, zz in pts: rows.append([bm.verts.new(u(((i / 14 - .5) * (.335 - (.02 if h < -.1 else 0) * abs(i / 7 - 1) ** 6), h, zz + (.022 * (abs(i / 7 - 1) ** 5) if h < -.1 else 0)))) for i in range(15)])
-for a, b in zip(rows, rows[1:]):
-    for i in range(14): bm.faces.new((a[i], a[i + 1], b[i + 1], b[i]))
-ext = bmesh.ops.extrude_face_region(bm, geom=bm.faces[:]); bmesh.ops.translate(bm, vec=(0, 0, .004), verts=[v for v in ext["geom"] if isinstance(v, bmesh.types.BMVert)]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-finish("FlapSkin", bm, "Leather", (sx, s0 + .228, sz + .052), flap, smooth=70)
-for x in (-.09, .09):
-    box("Strap", (sx + x, s0 + .12, sz - .077), (.022, .1, .005), "Leather", flap, .001); box("Buckle", (sx + x, s0 + .105, sz - .081), (.032, .026, .004), "Brass", flap, .002)
-box("Badge", (sx, s0 + .17, sz - .08), (.05, .034, .003), "Brass", flap, .008)
-tube("Sling", [(sx - .16, s0 + .2, sz), (sx - .22, s0 + .14, sz + .01), (sx - .215, s0 - .1, sz + .05), (sx - .19, s0 - .3, sz + .07), (sx - .1, s0 - .38, sz + .1), (sx + .1, s0 - .36, sz + .12), (sx + .2, s0 - .2, sz + .1), (sx + .215, s0 + .1, sz + .03), (sx + .16, s0 + .2, sz)], .008, "Leather", parent=room)
+satchel(cx, sy + .018, cz - .02, room)
 
 # ---- the telephone on the right wall, with the receiver off its hook
-px, py, pz = W / 2, 1.42, .62
-tel = empty("Telephone", (px, py, pz), room)
-box("Back", (px - .012, py, pz), (.024, .36, .24), "Timber", tel, .006)
-box("Case", (px - .07, py - .02, pz), (.1, .22, .18), "Bakelite", tel, .014, smooth=40)
-lathe("Dial", [(.05, 0), (.052, -.006), (.045, -.012), (.02, -.014), (.018, -.02), (0, -.021)], "Brass", (px - .12, py - .03, pz), tel, axis="x")
-for k in range(10):
-    a = math.radians(40 + k * 28); lathe("Hole", [(.0062, 0), (.0062, -.0022), (0, -.0022)], "Ink", (px - .1318, py - .03 + .034 * math.cos(a), pz + .034 * math.sin(a)), tel, 10, axis="x")
-for q in (-1, 1): lathe("Bell", [(.004, .02), (.02, .018), (.034, .006), (.037, -.004), (.034, -.004)], "Brass", (px - .07, py + .125, pz + q * .042), tel)
-tube("Hammer", [(px - .07, py + .09, pz), (px - .07, py + .135, pz)], [.002, .003], "Iron", parent=tel)
-tube("Hook", [(px - .07, py + .02, pz + .09), (px - .07, py + .02, pz + .13), (px - .07, py + .045, pz + .15)], .006, "Brass", parent=tel)
-rec = empty("Receiver", (px - .07, py - .1, pz + .02), room)  # swings from here
-cy = .46; top = (px - .07, py - .1, pz + .02)
-coil = [(.012 * math.cos(t * .9), -t / 260 * cy, .012 * math.sin(t * .9)) for t in range(0, 261)]
-tube("Cord", coil, .0028, "Ink", top, rec, 5)
-y0 = -cy
-tube("Grip", [(0, y0 - .02, 0), (.012, y0 - .06, 0), (.016, y0 - .11, 0), (.012, y0 - .16, 0), (0, y0 - .2, 0)], [.014, .013, .0125, .013, .014], "Bakelite", top, rec, 14)
-lathe("Ear", [(0, .012), (.02, .014), (.03, .006), (.032, -.012), (.027, -.026), (0, -.022)], "Bakelite", (top[0] - .008, top[1] + y0 - .205, top[2]), rec, axis="x")
-lathe("Mouth", [(0, .012), (.018, .014), (.028, .006), (.03, -.014), (.022, -.034), (.018, -.032), (0, -.02)], "Bakelite", (top[0] - .008, top[1] + y0 - .014, top[2]), rec, axis="x")
-for k in range(7):
-    a = k * math.pi / 3; r = 0 if k == 6 else .012; lathe("Hole", [(.0026, 0), (.0026, -.001), (0, -.001)], "Iron", (top[0] - .033, top[1] + y0 - .205 + r * math.cos(a), top[2] + r * math.sin(a)), rec, 8, axis="x")
+telephone(W / 2, 1.42, .62, room)
 
 # ---- the carrier, from behind: a shape in a cap and a long coat
 ax, az = -.62, 1.18
@@ -163,41 +130,5 @@ for s in (-1, 1): loft("Ear_", [(s * .078, .07, -.004, .006, .012), (s * .084, .
 loft("Cap", [(0, .15, 0, .088, .104), (0, .185, 0, .09, .106), (0, .19, .0, .092, .108), (0, .215, .004, .122, .136), (0, .235, .0, .124, .138), (0, .252, -.006, .1, .11), (0, .258, -.008, .04, .05)], "Coat", (ax, 1.55, az), head, 32, wobble=.02)
 loft("Peak", [(0, .158, .09, .075, .052), (0, .166, .088, .076, .053)], "Bakelite", (ax, 1.55, az), head, 24)
 
-out = ROOT / "Assets/_Project/Resources/Cutscenes/CS00_Room.fbx"; out.parent.mkdir(parents=True, exist_ok=True)
-# static parts become one mesh; anything the timeline moves stays its own object
-MOVING = ("Receiver", "Head", "Post", "Flap", "Letters")
-def merge(name, objs, at):
-    """No parents in the file: Blender's exporter turns nested parts 90 degrees when it changes axes."""
-    for o in objs: m = o.matrix_world.copy(); o.parent = None; o.matrix_world = m
-    return join(name, [finish(name + "_", bmesh.new(), "Timber", at, None, uv=0)] + objs)
-parts = {n: [o for o in bpy.data.objects[n].children_recursive if o.type == "MESH"] for n in MOVING}
-taken = {o.name for l in parts.values() for o in l}
-parts["Carrier"] = [o for o in man.children_recursive if o.type == "MESH" and o.name not in taken]; taken |= {o.name for o in parts["Carrier"]}
-parts["Shell"] = [o for o in bpy.data.objects if o.type == "MESH" and o.name not in taken]
-at = {n: (0, 0, 0) for n in parts}
-for n in MOVING + ("Carrier",): t = bpy.data.objects[n].matrix_world.translation; at[n] = (-t.x, t.z, -t.y)
-for n in at:
-    if n in bpy.data.objects: bpy.data.objects[n].name = n + "_pivot"
-for n, objs in parts.items(): merge(n, objs, at[n])
-for o in list(bpy.data.objects):
-    if o.type == "EMPTY": bpy.data.objects.remove(o)
-export(out)
-
-times = [float(a) for a in sys.argv[1:] if a[0].isdigit()]
-if "--panels" in sys.argv or "--test" in sys.argv or times:
-    cut = json.loads((ROOT / "Assets/_Project/Resources/Cutscenes/cs00.json").read_text()); test = "--test" in sys.argv
-    moon = [math.sin(math.radians(25)) * math.cos(math.radians(38)), math.sin(math.radians(38)), math.cos(math.radians(25)) * math.cos(math.radians(38))]
-    at = lambda keys, t: next((a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]) for a, b in zip(keys, keys[1:]) if a[0] <= t <= b[0]), keys[0][1] if t < keys[0][0] else keys[-1][1])
-    rest = {m["node"]: bpy.data.objects[m["node"]].location.copy() for m in cut["moves"]}
-    for s, t in [(s, s["start"] + .72 * (s["end"] - s["start"])) for s in cut["shots"]] if not times else [(next(s for s in cut["shots"] if t < s["end"]), t) for t in times]:
-        k = (t - s["start"]) / (s["end"] - s["start"])
-        for m in cut["moves"]:
-            o, v = bpy.data.objects[m["node"]], at(list(zip(m["times"], m["values"])), t)
-            if m["what"] == "up": o.location = rest[m["node"]] + Vector((0, 0, v))
-            elif m["what"] == "yaw": o.rotation_euler = (0, 0, math.radians(-v))
-            elif m["what"] == "pitch": o.rotation_euler = (math.radians(v), 0, 0)   # Unity's +x turn, seen from Blender's flipped x
-            elif m["what"] == "roll": o.rotation_euler = (0, math.radians(v), 0)
-        mix = lambda a, b: [x + (y - x) * k for x, y in zip(a, b)]
-        view(pathlib.Path(f"/tmp/cs00_at_{t:.1f}.jpg") if times else ROOT / f"cinematics/panels/cs00_{s['shot']}.jpg", mix(s["from"], s["to"]), mix(s["lookFrom"], s["lookTo"]), s["fovFrom"] + (s["fovTo"] - s["fovFrom"]) * k, (640, 268) if False else (640, 360),
-             s["dutchFrom"] + (s["dutchTo"] - s["dutchFrom"]) * k, 24 if test or times else 160, [dict(type="SUN", dir=[-c for c in moon], power=3.2, colour=(.62, .74, 1))]
-             + [dict(type="POINT", at=l["at"], power=l["power"] if s["shot"] in l["shots"] else 0, colour=l["colour"], size=l["size"]) for l in cut["lights"]], (.03, .045, .10), .6)
+build("CS00_Room", ("Receiver", "Head", "Post", "Flap", "Letters"), {"Carrier": man})
+storyboard("cs00", sys.argv[1:])

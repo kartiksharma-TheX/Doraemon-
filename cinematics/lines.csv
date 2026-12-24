@@ -2,3 +2,9 @@ id,speaker,text,context,duration_s
 cs00.dark.001,nightpost,Nobody asked for the last round. Nobody would have noticed it stop.,"On-screen text over black, not spoken. It is about the carrier, and the player should feel it before knowing who it means.",4.6
 cs00.room.001,the_carrier,One night. They'd not miss me.,"A whisper to nobody, subtitle only until there is a voice actor. It is said lightly; the room shows it is not light.",3.2
 cs00.room.002,voice_on_the_line,Do not carry post to a town that is not on the map.,"From the hanging receiver, sinking in pitch. A warning, not a threat. We never learn who it was in this scene.",6.2
+cs01.dark.001,nightpost,The last car goes down at 22:47. It has not had a driver since 1961.,On-screen text over black. A plain timetable note that turns wrong in its second half.,3.8
+cs01.car.002,voice_on_the_line,You said that out loud. It heard you.,From the car's wall telephone. It answers what the carrier whispered in CS-00. Not cruel: it is reporting a fault.,4.5
+cs01.car.003,voice_on_the_line,It built you a town. It built it out of how you meant it.,"Said while the town puts itself together, lights first. The rule of the whole story in one line.",5.9
+cs01.car.004,the_carrier,There's no wind in here.,"Subtitle only. The petals are falling inside a closed car, and this is the carrier being practical about it.",3.4
+cs01.car.005,voice_on_the_line,There is now. Don't look at the back window.,An instruction the player is free to break: the head is theirs in this shot.,4.9
+cs01.car.006,voice_on_the_line,"Get off. Find a lamp. Go, now.","Down to the bones of the language. The first objective, given by someone frightened.",5.4

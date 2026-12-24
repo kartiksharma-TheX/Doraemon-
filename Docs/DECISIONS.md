@@ -21,7 +21,7 @@ Everything else is shared. `Resources/Materials.asset` lists only the current pl
 
 Forward+ is used on Android because plain Forward allows eight lights on one object, and the terrain is one object with a whole street of lamps on it.
 
-Android tiers: Low has render scale 0.7, 25 m shadows and FXAA. Medium has 0.85, 40 m and 2x MSAA. High has 1.0, 60 m and 4x MSAA. Phones with 4 GB start on Medium. Only one street lamp casts shadows on a phone, because each one costs six shadow passes.
+Android tiers, tuned Medium first because the test phone has 4 GB: Low has render scale 0.7, 20 m shadows and 4 lamps. Medium has 0.75, 28 m, 6 lamps and 2x MSAA. High has 0.9, 45 m, 12 lamps and 2x MSAA. Phones with 4 GB start on Medium. Lamp shadows: none on Low and Medium, one lamp on High, because each one costs six shadow passes. The render scale also falls by itself when frames are late. These are starting values: no phone has measured them yet.
 
 ## Data tables
 Names, districts and events are ScriptableObjects in `Resources/Data`. `GameData` in Core holds the rows and fills in names, and `TownPlan` and `StoryCatalogue` read from it, so the rules did not change. Ids such as `M04`, `D01` and `odile` are keys used by code and saves, and must stay the same.
@@ -52,7 +52,14 @@ Names, districts and events are ScriptableObjects in `Resources/Data`. `GameData
 Both versions paint the same night (`Shaders/NightSky.hlsl`): gradient, last light, stars, thin clouds and the moon. On PC it is painted behind HDRP's Physically Based Sky, which adds moonlight scattered by the air. Letting HDRP work out the whole sky was tried and dropped: at night it left the town almost unlit. Both use the Neutral curve, because ACES turns dark scenes solid black.
 
 ## Cutscenes
-One data file per scene (`Resources/Cutscenes/cs00.json`) holds the shots, lights, movement, sounds and captions. `Cutscene.cs` turns it into a Timeline with Cinemachine cameras. The Blender preview and the game read the same file, so they cannot drift apart. The scripts and shot lists are in `cinematics/`.
+One data file per scene (`Resources/Cutscenes/cs00.json`, `cs01.json`) holds the shots, lights, movement, sounds and captions. `Cutscene.cs` turns it into a Timeline with Cinemachine cameras. The Blender preview and the game read the same file, so they cannot drift apart. The scripts and shot lists are in `cinematics/`.
+
+The opening is two scenes, CS-00 at home and CS-01 on the last car down, and each can be skipped by itself.
+
+- In CS-01 the car stands still and the world moves past it, so nothing in the car can jitter.
+- In shot 6 the head belongs to the player. The Tallyman is really there behind them, so those who look see him; the next shot shows him to everyone.
+- The Tallyman in the scene is the same model that hunts. He only stands and tilts his head, and the scene does not count as a scare.
+- The voice on the line is eSpeak NG heard down a telephone. It stands in for an actor.
 
 ## Sound and music
 Origins are in `Docs/SOUND.md`. Music is four layers that follow the danger. PC is mixed to -24 LUFS and phones to -18.

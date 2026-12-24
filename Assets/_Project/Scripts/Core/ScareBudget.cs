@@ -21,6 +21,11 @@ namespace Nightpost.Core
         readonly int[] spent = new int[3];
         double lastAt = double.NegativeInfinity;
 
+        public ScareBudget() { }
+
+        /// <summary>For a new game: every scare may be used again, but the ten minutes since the last one still count.</summary>
+        public ScareBudget(ScareBudget left, double leftAt) { if (left != null) KeepGap(left, leftAt, 0); }
+
         public IEnumerable<string> Used => used;
         public int SpentIn(int part) => spent[part];
         public double LastAt => lastAt;

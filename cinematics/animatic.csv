@@ -7,3 +7,15 @@ cs00,5,4,5.0,panels/cs00_4.jpg,One night. They'd not miss me.,cut,a breath,the a
 cs00,6,5,5.0,panels/cs00_5.jpg,,cut,buckle,the decision is made in the hands,no way back after the flap
 cs00,7,6,7.0,panels/cs00_6.jpg,Do not carry post to a town that is not on the map.,smash-cut,the voice sinks,the line speaks,the frame leans with the voice
 cs00,8,7,5.0,panels/cs00_1.jpg,,fade,a door; then silence,,silence is the last sound
+cs01,1,1,6.0,panels/cs01_1.jpg,The last car goes down at 22:47. It has not had a driver since 1961.,hold,wheels over joints,,hear the car before seeing it
+cs01,2,1,8.0,panels/cs01_1.jpg,,cut,car,the text has said nobody drives; now see it,nobody is driving
+cs01,3,2,8.0,panels/cs01_2.jpg,,cut,"chalk, five strokes",something above the window moves,he writes before we see him
+cs01,4,3,7.0,panels/cs01_3.jpg,You said that out loud. It heard you.,cut,voice on the line,the count ends and the line opens,it answers CS-00
+cs01,5,4,7.0,panels/cs01_4.jpg,,hold,the tunnel falls away; wind,light at the end,"only windows, hanging in the air"
+cs01,6,4,7.0,panels/cs01_4.jpg,It built you a town. It built it out of how you meant it.,cut,voice,the lights have settled and wait for walls,the houses come last
+cs01,7,5,6.0,panels/cs01_5.jpg,There's no wind in here.,cut,"car, wind",something falls across the glass on our side,petals indoors
+cs01,8,6,6.0,panels/cs01_6.jpg,There is now. Don't look at the back window.,hold,voice,the carrier looks up,the camera becomes the player's
+cs01,9,6,7.0,panels/cs01_6_back.jpg,,cut,one stroke of chalk behind,the player turns the head: no cut of ours,those who look are not punished
+cs01,10,7,9.0,panels/cs01_7.jpg,,smash-cut,a breath; the drone stops dead,the window we were told about,only the head moves
+cs01,11,8,8.0,panels/cs01_8.jpg,"Get off. Find a lamp. Go, now.",fade,voice; brakes,away from him: the line is the only friend here,"first objective, spoken"
+cs01,12,8,7.0,panels/cs01_1.jpg,,fade,"stop, door, silence",,the same silence that ended CS-00

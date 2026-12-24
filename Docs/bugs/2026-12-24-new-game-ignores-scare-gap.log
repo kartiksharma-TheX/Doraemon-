@@ -1,0 +1,5 @@
+Found by reading, commit 294a104. Never reported by a player.
+GameRoot.Fresh() makes an empty ScareBudget, and only Load() carries the time since the last scare over (KeepGap).
+So NewGame() and StartOver() (death with no autosave) both allow a loud catch at once, however recent the last one was. MinGapSeconds is 600.
+
+Possible causes, likeliest first: 1. Fresh() never calls KeepGap. No others: ScareBudget is the only record of the last scare.

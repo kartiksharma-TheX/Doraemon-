@@ -3,9 +3,28 @@ using System.Collections.Generic;
 
 namespace Nightpost.Core
 {
-    [Serializable] public sealed class CutShot { public int shot; public float start, end, fovFrom, fovTo, dutchFrom, dutchTo; public float[] from, to, lookFrom, lookTo; }
+    [Serializable] public sealed class CutShot
+    {
+        public int shot;
+        public float start, end, fovFrom, fovTo, dutchFrom, dutchTo;
+        public float[] from, to, lookFrom, lookTo;
+        /// <summary>How far the player may turn the head to each side in this shot, in degrees. 0 means the camera is not theirs.</summary>
+        public float look;
+        /// <summary>How much the camera shivers, in metres, for a moving car.</summary>
+        public float shake;
+    }
     [Serializable] public sealed class CutLight { public string name; public int[] shots; public float[] at, colour; public float power, size; public bool shadow; }
-    [Serializable] public sealed class CutMove { public string node, what; public float[] times, values; }
+    [Serializable] public sealed class CutMove
+    {
+        public string node, what;
+        public float[] times, values;
+        /// <summary>Seconds after which it starts over, for things that pass by again and again. 0 means it moves once.</summary>
+        public float every;
+
+        public float At(float t, bool soft) => CutPlan.Sample(times, values, every > 0 && t > times[0] ? times[0] + (t - times[0]) % every : t, soft);
+    }
+    /// <summary>Someone who stands in the scene. He changes from one of his movements to the other at turnAt, over turnSeconds, and stops turnHold seconds into it.</summary>
+    [Serializable] public sealed class CutFigure { public string model, clip, turnClip; public float[] at; public float yaw, from, until, turnAt, turnSeconds, turnHold; }
     [Serializable] public sealed class CutSound { public string clip; public float at, until, volume, fadeIn, fadeOut; }
     [Serializable] public sealed class CutCaption { public string line, style; public float at, until; }
 
@@ -13,11 +32,12 @@ namespace Nightpost.Core
     [Serializable]
     public sealed class CutPlan
     {
-        public string id;
+        public string id, model;
         public float seconds;
         public CutShot[] shots;
         public CutLight[] lights;
         public CutMove[] moves;
+        public CutFigure[] figures;
         public CutSound[] sounds;
         public CutCaption[] captions;
         public float[] blackTimes, blackValues;
@@ -27,6 +47,23 @@ namespace Nightpost.Core
         {
             foreach (var s in shots) if (t < s.end) return s;
             return shots[shots.Length - 1];
+        }
+
+        /// <summary>Moves that shift a thing. The others turn it.</summary>
+        public static readonly string[] Slides = { "up", "along", "across" };
+
+        /// <summary>The longest time the player can do nothing at all, counted from a number of seconds already spent like that.</summary>
+        public float LongestWithoutControl(float already, out float leftOver)
+        {
+            float longest = 0, since = -already;
+            foreach (var s in shots)
+            {
+                if (s.look <= 0) continue;
+                longest = Math.Max(longest, s.start - since);
+                since = s.end;
+            }
+            leftOver = seconds - since;
+            return Math.Max(longest, leftOver);
         }
 
         public CutCaption CaptionAt(float t)
@@ -81,8 +118,10 @@ namespace Nightpost.Core
             foreach (var m in moves)
             {
                 Curve(m.node, m.times, m.values, Check);
-                Check(m.what == "up" || m.what == "yaw" || m.what == "pitch" || m.what == "roll", "unknown move " + m.what);
+                Check(Array.IndexOf(Slides, m.what) >= 0 || m.what == "yaw" || m.what == "pitch" || m.what == "roll", "unknown move " + m.what);
+                Check(m.every == 0 || m.every >= m.times[m.times.Length - 1] - m.times[0], m.node + " starts over before it is done");
             }
+            foreach (var f in figures ?? new CutFigure[0]) Check(f.at != null && f.at.Length == 3 && f.until > f.from && f.turnAt >= f.from && f.turnSeconds > 0, "the figure " + f.model + " is not set up");
             foreach (var c in captions) Check(c.until - c.at >= 1.5f && c.until <= seconds, "caption " + c.line + " is too short or too late");
             foreach (var s in sounds) Check(s.at < seconds && (s.until == 0 || s.until > s.at), "sound " + s.clip + " never plays");
             return bad;

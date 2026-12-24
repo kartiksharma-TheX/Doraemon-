@@ -4,6 +4,7 @@
 Music and invented sounds come from genny (our own synthesis). Real-world sounds are CC0 recordings that ship with the
 audio-sfx skill. Both are put on one loudness scale, checked for clean loops, and the mix is measured.
 Needs: genny on PATH, and Python with numpy, scipy, soundfile and pyloudnorm.   python3 Tools/make-audio.py
+With --cs01 it makes only the ride down: that needs espeakng-loader instead of genny, and leaves every other sound alone.
 """
 import json, pathlib, subprocess, sys, tempfile
 import numpy as np, pyloudnorm, soundfile
@@ -112,6 +113,62 @@ def chalk(strokes, gap=0.46, length=0.27, seed=3):
     return y
 
 
+spoken = {}
+
+
+def say(text, voice="en-gb", pitch=22, speed=118):
+    """A voice from eSpeak NG. It stands in until there is an actor, so it is only ever heard down a telephone."""
+    import ctypes, espeakng_loader
+    if not spoken:  # start it once only: started again, it speaks three times too fast
+        lib = ctypes.CDLL(espeakng_loader.get_library_path()); got = []
+        CALL = ctypes.CFUNCTYPE(ctypes.c_int, ctypes.POINTER(ctypes.c_short), ctypes.c_int, ctypes.c_void_p)
+        spoken.update(lib=lib, got=got, rate=lib.espeak_Initialize(2, 0, str(espeakng_loader.get_data_path()).encode(), 0),
+                      back=CALL(lambda wav, n, _: (got.extend(wav[:n]) if wav and n else None, 0)[1]))
+        lib.espeak_SetSynthCallback(spoken["back"])
+    lib, got = spoken["lib"], spoken["got"]; got.clear(); lib.espeak_SetVoiceByName(voice.encode())
+    lib.espeak_SetParameter(1, speed, 0); lib.espeak_SetParameter(3, pitch, 0); lib.espeak_SetParameter(4, 30, 0)
+    t = text.encode(); lib.espeak_Synth(t, len(t) + 1, 0, 1, 0, 1, None, None); lib.espeak_Synchronize()
+    x = resample_poly(np.array(got, float) / 32768, RATE, spoken["rate"])
+    assert len(x) / RATE > len(text.split()) * .2, f"part of the line is missing: {text}"
+    return x
+
+
+def line(text, sink, crackle):
+    """Down an old line: a narrow band, a little overdriven, sinking as it goes, with the line's own noise under it."""
+    x = say(text); t = np.linspace(0, 1, len(x)); x = np.interp(np.cumsum(1 - sink * t ** 2), np.arange(len(x)), x)
+    x = band(np.tanh(band(x, 320, 2900, 3) / np.abs(x).max() * 3.5), 320, 2900, 3); n = len(x) + int(.7 * RATE)
+    y = np.zeros(n); y[int(.1 * RATE):int(.1 * RATE) + len(x)] = x / np.abs(x).max()
+    hiss = band(rng.standard_normal(n), 500, 2600); y += .02 * hiss / hiss.std() * (1 + .6 * np.sin(2 * np.pi * 50 * np.arange(n) / RATE))
+    for at in rng.integers(0, n - 200, int(crackle * n / RATE)): y[at:at + 60] += rng.uniform(-.35, .35) * np.exp(-np.arange(60) / 12)
+    return fade(room(y, .5, .12, 2600), .04, .25)
+
+
+def cs01():
+    """The ride down on the last car."""
+    n = int(18 * RATE); motor = loop(pitch(take("machine_01"), .72), 18); y = band(motor, 45, 900) / np.abs(motor).max() * .5
+    rumble = band(np.random.default_rng(5).standard_normal(n), 35, 120); y += .16 * rumble / rumble.std()
+    r = np.random.default_rng(7)
+    for i in range(24):  # wheels over the joints in the rail, two axles, and something loose
+        for off, g in ((0, 1), (.17, .8)):
+            x = band(pitch(take(f"metal_hit_0{1 + i % 3}"), r.uniform(.5, .56)), 60, 1500)[:int(.3 * RATE)]; a = int((i * .75 + off) * RATE); m = min(len(x), n - a); y[a:a + m] += g * .22 * fade(x, .002, .2)[:m] / np.abs(x).max()
+        if i % 5 == 2: x = fade(band(pitch(take("squeak_02"), .6), 300, 3000), .02, .1); a = int((i * .75 + .4) * RATE); m = min(len(x), n - a); y[a:a + m] += .1 * x[:m] / np.abs(x).max()
+    save("cs01_car", loop(np.concatenate([y, y[:2 * RATE]]), 18), -24, source="CC0 recordings, layered")
+    for i, (text, sink, crackle) in enumerate((("You said that out loud. It heard you.", .12, 5), ("It built you a town. It built it out of how you meant it.", .22, 7), ("There is now. Don't look at the back window.", .16, 9), ("Get off. Find a lamp. Go, now.", .06, 16)), 1):
+        save(f"cs01_voice{i}", line(text, sink, crackle), peak=-5, source="eSpeak NG speech, processed")
+    stop = np.zeros(int(8.6 * RATE))
+    for name, at, gain, speed in (("squeak_03", 0, .5, .55), ("squeak_01", .5, .5, .42), ("slam_metal_01", 2.5, .8, .6), ("drum_deep_01", 2.5, .5, .7), ("latch_01", 3.7, .5, .8), ("door_metal_02", 4.0, .8, .85), ("machine_01", 5.6, .22, .66)):
+        x = pitch(take(name), speed); a = int(at * RATE); m = min(len(x), len(stop) - a); stop[a:a + m] += gain * fade(x[:m] / np.abs(x).max(), .01, .1)
+    save("cs01_stop", fade(room(fade(stop, .002, 1.2), 2.2, .3), .002, 1.5), peak=-3, source="CC0 recordings, layered")
+
+
+def note(names):
+    """Rewrites only these rows of Docs/SOUND.md."""
+    path = ROOT / "Docs/SOUND.md"; rows = [l for l in path.read_text().rstrip().split("\n") if not l.startswith(tuple(f"| {k} |" for k in names))]
+    rows += [f"| {k} | {len(made[k][0]) / RATE:.1f} | {made[k][1]} |" for k in names]; files = list(OUT.glob("*.ogg"))
+    rows[2] = f"Made by `Tools/make-audio.py`. {len(files)} sounds, {sum(f.stat().st_size for f in files) / 1048576:.1f} MB."
+    path.write_text("\n".join(rows) + "\n")
+
+
 def main():
     # ---- music: four stems on one clock. The tune is a tally: four equal strokes, then the one that crosses them.
     tally = "D4:1@.55 D4:1@.5 D4:1@.5 D4:1@.55 | Eb4:3@.6 -:1 | -:4 | F4:1@.5 F4:1@.45 F4:1@.45 F4:1@.5 | E4:3@.55 -:1 | -:4 | D4:1@.5 D4:1@.45 D4:1@.4 Bb3:1@.5 | A3:4@.55"
@@ -188,6 +245,8 @@ def main():
         x = pitch(take(name), speed); a = int(at * RATE); m = min(len(x), len(door) - a); door[a:a + m] += gain * x[:m]
     save("cs00_door", fade(room(fade(door, .002, .4), 2.6, .35), .002, 1), peak=-3, source="CC0 recordings, layered")
 
+    cs01()
+
     # ---- the mix, as the game plays it (MusicMix's volumes), on a phone. PC plays the same mix 6 dB lower.
     def mix(seconds, *parts):
         y = np.zeros(int(seconds * RATE))
@@ -218,4 +277,5 @@ def main():
     sys.exit(1 if bad else 0)
 
 
-main()
+if "--cs01" in sys.argv: cs01(); note(list(made)); [print(f"{k}: {len(x) / RATE:.1f} s, {lufs(x):.1f} LUFS") for k, (x, _) in made.items()]
+else: main()

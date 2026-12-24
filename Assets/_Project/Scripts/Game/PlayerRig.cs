@@ -19,7 +19,7 @@ namespace Nightpost.Game
         public bool Running { get; private set; }
         /// <summary>For the launch check: walk or run this way instead of listening to the controls.</summary>
         public Vector2? Drive;
-        public bool DriveFast;
+        public bool DriveFast, DriveLow;
 
         CharacterController body;
         AudioSource feet;
@@ -87,6 +87,7 @@ namespace Nightpost.Game
             View.fieldOfView = prefs.fieldOfView;
 
             if (input.Pressed("Crouch") && (!Crouched || HasHeadroom())) Crouched = !Crouched;
+            if (Drive != null) Crouched = DriveLow || (Crouched && !HasHeadroom());
             if (input.Pressed("Lamp") && game.Story.Items.Contains("lamp")) SetLamp(!LampOn);
 
             var stick = Drive ?? input.Move;

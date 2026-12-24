@@ -79,7 +79,7 @@ A-077,Fireflies,vfx,unity,brief,vertical-slice,,original,original,,,,,
 A-078,Crows in flight,vfx,unity,brief,vertical-slice,,original,original,,,,,
 A-079,Mist on the river,vfx,unity,brief,vertical-slice,,original,original,,,,,
 A-080,Lamp flame,vfx,unity,brief,vertical-slice,,original,original,,,,,
-A-081,CS-01,cinematic,unity,blockout,alpha,,original,original,,,,,A story card stands in
+A-081,CS-01,cinematic,unity,integrated,vertical-slice,,original,original,,,,,"The last car down, 86 s. Resources/Cutscenes/cs01.json"
 A-082,CS-02,cinematic,unity,blockout,alpha,,original,original,,,,,A story card stands in
 A-083,CS-03,cinematic,unity,blockout,alpha,,original,original,,,,,A story card stands in
 A-084,CS-04,cinematic,unity,blockout,beta,,original,original,,,,,A story card stands in
@@ -94,3 +94,10 @@ A-092,Touch icons,ui,python,brief,vertical-slice,texture=128,original,original,,
 A-093,"Voices, Part 1",voice,external,brief,alpha,,original,original,,,,,Actor or an openly licensed voice; no lines recorded
 A-094,"Scare set, Part 1",cinematic,unity,brief,alpha,,original,original,,,,,6 scares; only the hunt sting exists
 A-095,"Scare set, Part 2",cinematic,unity,brief,beta,,original,original,,,,,6 scares
+A-096,CS01_Car,cinematic,blender,integrated,vertical-slice,triangles=57216,original,original,,,,,"The last car, tunnel, valley and town. Tools/models/car.py"
+A-097,cs01_car,sfx,python,integrated,vertical-slice,duration_s=18.0,external,CC0-1.0,See CREDITS_ASSETS.csv,https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds,,,"CC0 recordings, layered"
+A-098,cs01_stop,sfx,python,integrated,vertical-slice,duration_s=10.8,external,CC0-1.0,See CREDITS_ASSETS.csv,https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds,,,"CC0 recordings, layered"
+A-099,cs01_voice1,voice,python,integrated,vertical-slice,duration_s=4.5,original,original,,,,,"eSpeak NG speech, processed. Robot-like; wants an actor"
+A-100,cs01_voice2,voice,python,integrated,vertical-slice,duration_s=5.9,original,original,,,,,"eSpeak NG speech, processed. Robot-like; wants an actor"
+A-101,cs01_voice3,voice,python,integrated,vertical-slice,duration_s=4.9,original,original,,,,,"eSpeak NG speech, processed. Robot-like; wants an actor"
+A-102,cs01_voice4,voice,python,integrated,vertical-slice,duration_s=5.4,original,original,,,,,"eSpeak NG speech, processed. Robot-like; wants an actor"

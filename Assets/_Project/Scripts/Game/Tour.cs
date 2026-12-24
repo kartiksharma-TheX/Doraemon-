@@ -92,25 +92,27 @@ namespace Nightpost.Game
                 yield return Stop("him-catches-" + way);
                 him.Release();
             }
-            yield return game.Visit(game.World.StopAt("D02"), 60, SkyPhase.DeepBlue);
+            yield return game.Visit(game.World.StopAt("D05"), 60, SkyPhase.DeepBlue); // the most low walls to hide behind
             yield return Hunt(him);
         }
 
-        // Plays the player: waits, runs up to him, slips away when he listens, comes back with the lamp on and is caught. Then loses all nerve.
+        const int SaveSlot = SaveStore.SlotCount - 1;
+
+        // Plays the player: waits, runs up to him, slips away when he listens, comes back with the lamp on and is chased. Runs behind a wall and gets away.
+        // Lets the next chase end in a catch, then loses all nerve. Last, loads a save from before all of it, which must not bring back the loud catch.
         IEnumerator Hunt(Tallyman him)
         {
             var player = game.Player;
             int caught = 0;
-            bool fled = false;
+            bool fled = false, ran = false, loaded = false;
+            Vector3[] route = null; int next = 0;
             var shown = TallyState.Dormant;
             float from = Time.time, since = Time.time;
-            him.Tell = said =>
-            {
-                Debug.Log("NIGHTPOST TALLYMAN " + Time.time.ToString("0.00") + " " + said);
-                if (said.StartsWith("caught")) caught++;
-            };
+            void Say(string said) => Debug.Log("NIGHTPOST TALLYMAN " + Time.time.ToString("0.00") + " " + said);
+            him.Tell = said => { Say(said); if (said.StartsWith("caught")) caught++; };
             game.Story.Met.Add("tallyman");
-            while (Time.time < from + 420 && !(caught == 2 && him.Brain.State == TallyState.Reset))
+            game.Save(SaveSlot);
+            while (Time.time < from + 540 && !(caught == 3 && him.Brain.State == TallyState.Reset))
             {
                 var state = him.Brain.State;
                 if (state != shown)
@@ -118,8 +120,35 @@ namespace Nightpost.Game
                     shown = state; since = Time.time;
                     if (him.Present) Debug.Log("NIGHTPOST TOUR live-" + state); // the launch script takes a picture
                 }
+                if (caught == 2 && !loaded && state == TallyState.Reset && game.Mode == GameMode.Playing)
+                {
+                    loaded = true;
+                    Say("loads a save from before the first catch");
+                    game.Load(SaveSlot);
+                    yield return null;
+                    continue;
+                }
                 var way = him.transform.position - player.transform.position; way.y = 0;
                 float yaw = Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg;
+                if (state == TallyState.Chase && !ran)
+                {
+                    ran = true; next = 1;
+                    route = HidingPlace(him);
+                    game.Story.Vitals.Rest(100); // it is the hiding that is on trial, not the breath spent on walking up to him
+                    Say(route == null ? "found nowhere to hide" : "runs " + Length(route).ToString("0") + " m to hide");
+                }
+                if (route != null && state != TallyState.Chase) { Say("is not chased any more"); route = null; }
+                if (route != null)
+                {
+                    player.Extinguish();
+                    while (next < route.Length && World.Flat(route[next], player.transform.position) < 1.3f) next++;
+                    bool there = next == route.Length;
+                    if (!there) { var leg = route[next] - player.transform.position; player.Face(Mathf.Atan2(leg.x, leg.z) * Mathf.Rad2Deg); }
+                    player.Drive = there ? Vector2.zero : Vector2.up; player.DriveFast = true; player.DriveLow = there;
+                    yield return null;
+                    continue;
+                }
+                player.DriveLow = false;
                 if (state == TallyState.Listen && !fled && Time.time > since + 1)
                 {
                     fled = true;
@@ -136,11 +165,32 @@ namespace Nightpost.Game
                 if (closer || (him.Present && (state == TallyState.Listen || state == TallyState.Chase))) player.Face(closer ? yaw + (way.magnitude < 7 ? 90 : 35) : yaw); // not straight at him, because a stare sends him away
                 player.Drive = closer ? Vector2.up : Vector2.zero; player.DriveFast = closer;
                 if (caught == 0) game.Story.Vitals.Steady(100); // so that the first catch needs a chase
-                if (caught == 1 && game.Mode == GameMode.Playing) game.Story.Vitals.Unnerve(100);
+                if (caught > 0 && game.Mode == GameMode.Playing) game.Story.Vitals.Unnerve(100);
                 yield return null;
             }
             player.Drive = null; him.Tell = null;
             Debug.Log("NIGHTPOST TALLYMAN END after " + (Time.time - from).ToString("0") + " s, caught " + caught + " times");
+        }
+
+        static float Length(Vector3[] route) { float metres = 0; for (int i = 1; i < route.Length; i++) metres += World.Flat(route[i - 1], route[i]); return metres; }
+
+        // The way to the nearest low wall that does not start towards him, or null.
+        Vector3[] HidingPlace(Tallyman him)
+        {
+            Vector3 me = game.Player.transform.position, his = him.transform.position;
+            Vector3[] best = null; float shortest = 50; // a full breath takes the player about that far
+            foreach (var wall in game.World.Cover())
+                foreach (float side in new[] { -1.3f, 1.3f })
+                {
+                    if (World.Flat(wall, me) > shortest || World.Flat(wall, his) < 12) continue;
+                    if (!NavMesh.SamplePosition(me, out var start, 3, NavMesh.AllAreas) || !NavMesh.SamplePosition(wall + new Vector3(0, 0, side), out var end, 1.5f, NavMesh.AllAreas)) continue;
+                    var path = new NavMeshPath();
+                    if (!NavMesh.CalculatePath(start.position, end.position, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete || path.corners.Length < 2) continue;
+                    float metres = Length(path.corners);
+                    if (metres < 14 || metres >= shortest || Vector3.Dot((path.corners[1] - me).normalized, (his - me).normalized) > 0.3f) continue;
+                    shortest = metres; best = path.corners;
+                }
+            return best;
         }
 
         IEnumerator Stop(string name)

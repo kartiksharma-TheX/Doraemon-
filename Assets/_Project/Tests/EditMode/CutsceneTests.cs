@@ -7,13 +7,21 @@ using UnityEngine;
 
 namespace Nightpost.Tests
 {
+    [TestFixture("cs00")]
+    [TestFixture("cs01")]
     public class CutsceneTests
     {
-        static CutPlan Plan => Cutscene.Read("cs00");
-        static GameObject Set => Resources.Load<GameObject>("Cutscenes/CS00_Room");
+        readonly string id;
+        public CutsceneTests(string id) => this.id = id;
+
+        CutPlan Plan => Cutscene.Read(id);
+        GameObject Set => Resources.Load<GameObject>("Cutscenes/" + Plan.model);
 
         [Test]
         public void ThePlanHasNoGapsAndStartsAndEndsOnBlack() => Assert.IsEmpty(Plan.Problems());
+
+        [Test]
+        public void ItPlaysWhenANewGameStarts() => Assert.Contains(id, GameRoot.OpeningScenes);
 
         [Test]
         public void EverySoundAndLineExists()
@@ -26,15 +34,25 @@ namespace Nightpost.Tests
         [Test]
         public void TheModelCameInTheRightWayRoundAndTheRightSize()
         {
-            // Where Tools/models/room.py put these, in this game's axes. A wrong axis or scale setting shows up here.
-            Near(new Vector3(2.03f, 1.32f, 0.64f), "Receiver");
-            Near(new Vector3(-0.62f, 1.55f, 1.18f), "Head");
-            Near(new Vector3(0.18f, 0.76f, 1.16f), "Letters");
+            // Where Tools/models/room.py and car.py put these, in this game's axes. A wrong axis or scale setting shows up here.
+            bool room = id == "cs00";
+            if (room)
+            {
+                Near(new Vector3(2.03f, 1.32f, 0.64f), "Receiver");
+                Near(new Vector3(-0.62f, 1.55f, 1.18f), "Head");
+                Near(new Vector3(0.18f, 0.76f, 1.16f), "Letters");
+            }
+            else
+            {
+                Near(new Vector3(1.03f, 1.32f, 1.88f), "Receiver");
+                Near(new Vector3(0, 1.96f, 2.52f), "Blind");
+            }
             var size = Set.transform.Find("Shell").GetComponent<MeshFilter>().sharedMesh.bounds.size;
-            Assert.AreEqual(4.6f, size.x, 0.05f); Assert.AreEqual(2.89f, size.y, 0.05f); Assert.AreEqual(4.0f, size.z, 0.05f);
+            var want = room ? new Vector3(4.6f, 2.89f, 4.0f) : new Vector3(2.4f, 2.6f, 5.3f);
+            for (int i = 0; i < 3; i++) Assert.AreEqual(want[i], size[i], 0.05f);
         }
 
-        static void Near(Vector3 want, string part)
+        void Near(Vector3 want, string part)
         {
             var t = Set.transform.Find(part);
             Assert.IsNotNull(t, part);
@@ -52,11 +70,32 @@ namespace Nightpost.Tests
         }
 
         [Test]
-        public void EveryCameraStaysInsideTheRoom()
+        public void EveryFigureHasBothOfItsMovements()
         {
+            foreach (var f in Plan.figures ?? new CutFigure[0])
+            {
+                var body = Resources.Load<GameObject>("Characters/" + f.model);
+                Assert.IsNotNull(body, f.model);
+                var clips = body.GetComponent<Animation>().Cast<AnimationState>().Select(s => s.name.Substring(s.name.LastIndexOf('|') + 1)).ToArray();
+                Assert.Contains(f.clip, clips); Assert.Contains(f.turnClip, clips);
+            }
+        }
+
+        [Test]
+        public void EveryCameraStaysInside()
+        {
+            var half = id == "cs00" ? new Vector3(2.05f, 2.4f, 1.75f) : new Vector3(1.05f, 2.2f, 2.5f);
             foreach (var s in Plan.shots)
                 foreach (var p in new[] { s.from, s.to })
-                    Assert.IsTrue(Mathf.Abs(p[0]) < 2.05f && p[1] > 0.05f && p[1] < 2.4f && Mathf.Abs(p[2]) < 1.75f, "shot " + s.shot);
+                    Assert.IsTrue(Mathf.Abs(p[0]) < half.x && p[1] > 0.05f && p[1] < half.y && Mathf.Abs(p[2]) < half.z, "shot " + s.shot);
+        }
+
+        [Test]
+        public void ThePlayerIsNeverLeftWithNothingToDoForTwoMinutes()
+        {
+            float spent = 0;
+            foreach (string scene in GameRoot.OpeningScenes)
+                Assert.Less(Cutscene.Read(scene).LongestWithoutControl(spent, out spent), 120f, scene);
         }
     }
 }

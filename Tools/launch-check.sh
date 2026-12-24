@@ -51,8 +51,8 @@ press 797 594 797 594 200; sleep 5; shot 1-title          # "Got it", on the box
 press 100 519 100 519 700
 # The opening plays through by itself. It ends with a line in the log, so nothing below depends on how fast this machine is.
 cut=""
-for i in $(seq 60); do
-  cut=$(adb logcat -d | grep -o 'NIGHTPOST CUTSCENE cs00 END.*' | tr -d '\r'); [ -n "$cut" ] && break
+for i in $(seq 130); do
+  cut=$(adb logcat -d | grep -o 'NIGHTPOST CUTSCENE cs01 END.*' | tr -d '\r'); [ -n "$cut" ] && break
   alive || finish 1 "The app closed during the opening."
   [ $((i % 3)) = 1 ] && shot "1-opening-$(printf %02d "$i")"
   sleep 5

@@ -52,6 +52,18 @@ MonoBehaviour:
     text: "One night. They'd not miss me."
   - key: cs00.room.002
     text: "Do not carry post to a town that is not on the map."
+  - key: cs01.dark.001
+    text: "The last car goes down at 22:47. It has not had a driver since 1961."
+  - key: cs01.car.002
+    text: "You said that out loud. It heard you."
+  - key: cs01.car.003
+    text: "It built you a town. It built it out of how you meant it."
+  - key: cs01.car.004
+    text: "There's no wind in here."
+  - key: cs01.car.005
+    text: "There is now. Don't look at the back window."
+  - key: cs01.car.006
+    text: "Get off. Find a lamp. Go, now."
   - key: arriving
     text: "The last car is coming down"
   - key: travelling

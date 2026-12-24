@@ -9,6 +9,7 @@ No third-party code runs in the game. Real-world sounds are CC0 recordings, list
 | HdrpCustomSky | Unlicense | Reference only |
 | Unity-Horror-AI-Manager | MIT | Reference only; `TallymanBrain` already covers this |
 | Material Maker, gltfpack | MIT | Desktop tools, not installed in the project |
+| eSpeak NG | GPL-3.0 | Desktop tool that speaks the stand-in telephone voice. Only its recordings are in the game, no code |
 | Terrain3D, godot_voxel, ozz-animation, The Forge | - | Not used; built for other engines |
 
 Every downloaded asset needs a row in `CREDITS_ASSETS.csv` before it is committed. If it has no licence file, it is not used.
