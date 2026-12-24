@@ -197,6 +197,8 @@ jobs:
           cores: 4
           emulator-options: -no-window -gpu swangle_indirect -no-audio -no-boot-anim -no-snapshot
           script: bash Tools/launch-check.sh "$(find apk -name '*.apk' | head -1)" launch
+      - name: Judge what was recorded
+        run: pip install -q pillow --break-system-packages && python3 Tools/check-tour.py launch android
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -219,6 +221,8 @@ jobs:
           run-id: ${{ inputs.read_run || github.run_id }}
           github-token: ${{ github.token }}
       - run: ./Tools/launch-check.ps1 pc/Windows/Nightpost.exe launch
+      - name: Judge what was recorded
+        run: pip install -q pillow; python Tools/check-tour.py launch pc
       - uses: actions/upload-artifact@v7
         if: always()
         with:

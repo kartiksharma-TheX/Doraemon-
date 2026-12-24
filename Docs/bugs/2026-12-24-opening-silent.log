@@ -1,0 +1,49 @@
+Run 51473895106, commit 528d197. What the tour logged in both builds.
+== android
+NIGHTPOST TOUR END
+NIGHTPOST READY after 7 s on OpenGLES3, Medium
+NIGHTPOST TOUR cs00-shot2 sound -120 dB
+NIGHTPOST TOUR cs00-shot3 sound -120 dB
+NIGHTPOST TOUR cs00-shot4 sound -120 dB
+NIGHTPOST TOUR cs00-shot5 sound -120 dB
+NIGHTPOST TOUR cs00-shot6 sound -120 dB
+NIGHTPOST TOUR sky-DeepBlue-glow sound -34 dB
+NIGHTPOST TOUR sky-DeepBlue-moon sound -22 dB
+NIGHTPOST TOUR sky-DeepBlue-street sound -25 dB
+NIGHTPOST TOUR sky-RedWater-glow sound -23 dB
+NIGHTPOST TOUR sky-RedWater-moon sound -29 dB
+NIGHTPOST TOUR sky-RedWater-street sound -29 dB
+NIGHTPOST TOUR sky-RoseDusk-glow sound -30 dB
+NIGHTPOST TOUR sky-RoseDusk-moon sound -29 dB
+NIGHTPOST TOUR sky-RoseDusk-street sound -25 dB
+NIGHTPOST TOUR town-D00 sound -27 dB
+NIGHTPOST TOUR town-D01 sound -34 dB
+NIGHTPOST TOUR town-D02 sound -20 dB
+NIGHTPOST TOUR town-D09 sound -25 dB
+NIGHTPOST TOUR town-house sound -28 dB
+NIGHTPOST TOUR town-lamp-D00 sound -23 dB
+NIGHTPOST TOUR town-lamp-D02 sound -27 dB
+== pc
+NIGHTPOST TOUR END
+NIGHTPOST READY after 8 s on Direct3D11, High
+NIGHTPOST TOUR cs00-shot2 sound -120 dB
+NIGHTPOST TOUR cs00-shot3 sound -120 dB
+NIGHTPOST TOUR cs00-shot4 sound -120 dB
+NIGHTPOST TOUR cs00-shot5 sound -120 dB
+NIGHTPOST TOUR cs00-shot6 sound -120 dB
+NIGHTPOST TOUR sky-DeepBlue-glow sound -28 dB
+NIGHTPOST TOUR sky-DeepBlue-moon sound -26 dB
+NIGHTPOST TOUR sky-DeepBlue-street sound -30 dB
+NIGHTPOST TOUR sky-RedWater-glow sound -25 dB
+NIGHTPOST TOUR sky-RedWater-moon sound -40 dB
+NIGHTPOST TOUR sky-RedWater-street sound -31 dB
+NIGHTPOST TOUR sky-RoseDusk-glow sound -37 dB
+NIGHTPOST TOUR sky-RoseDusk-moon sound -41 dB
+NIGHTPOST TOUR sky-RoseDusk-street sound -28 dB
+NIGHTPOST TOUR town-D00 sound -27 dB
+NIGHTPOST TOUR town-D01 sound -34 dB
+NIGHTPOST TOUR town-D02 sound -37 dB
+NIGHTPOST TOUR town-D09 sound -29 dB
+NIGHTPOST TOUR town-house sound -34 dB
+NIGHTPOST TOUR town-lamp-D00 sound -34 dB
+NIGHTPOST TOUR town-lamp-D02 sound -38 dB

@@ -50,7 +50,8 @@ Milestones 0 and 1 (greybox) are written, and milestone 2 has started with the c
 | `Assets/_Project/Scripts/Editor` | Project setup and builds |
 | `Assets/_Project/Tests` | EditMode tests |
 | `Tools/launch-check.sh`, `Tools/launch-check.ps1` | Start the APK or PC version, play past the title and take pictures |
-| `Tools/OfflineCheck` | Runs those tests without Unity and draws the map above |
+| `Tools/OfflineCheck/run.sh` | Runs the rule tests in seconds without Unity, and can draw the map above |
+| `Tools/check-tour.py` | Fails a build whose recording shows a fault we have had before |
 | `Docs` | Design, decisions, third-party notes |
 
 Code is MIT licensed. The project is non-commercial.

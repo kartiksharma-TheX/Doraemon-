@@ -117,10 +117,13 @@ namespace Nightpost.Game
             Debug.Log("NIGHTPOST CUTSCENE " + plan.id + " START");
             director.Play();
             bool skipped = false;
+            var loud = new float[plan.shots.Length]; // the loudest moment of each shot; Tools/check-tour.py fails the build if one is silent
             while (!skipped && director.time < plan.seconds - 0.02 && director.state == PlayState.Playing)
             {
                 float t = (float)director.time;
                 Pose(t); Sound(t);
+                int shot = System.Array.IndexOf(plan.shots, plan.ShotAt(t));
+                loud[shot] = Mathf.Max(loud[shot], game.Sound.Loudness());
                 skipped = Skip();
                 game.Ui.Cut(plan.Black(t), plan.CaptionAt(t), Time.unscaledTime < hintUntil ? Mathf.Clamp01(held / SkipHold) : -1);
                 yield return null;
@@ -132,7 +135,9 @@ namespace Nightpost.Game
                 yield return null;
             }
             game.Ui.Cut(1, null, -1);
-            Debug.Log("NIGHTPOST CUTSCENE " + plan.id + " END after " + (Time.realtimeSinceStartup - began).ToString("0") + " s" + (skipped ? ", skipped" : ""));
+            string levels = "";
+            for (int i = 0; i < loud.Length; i++) levels += ", shot " + plan.shots[i].shot + " " + AudioDirector.Decibels(loud[i]) + " dB";
+            Debug.Log("NIGHTPOST CUTSCENE " + plan.id + " END after " + (Time.realtimeSinceStartup - began).ToString("0") + " s" + (skipped ? ", skipped" : "") + levels);
         }
 
         /// <summary>For the launch check: hold still at one moment.</summary>

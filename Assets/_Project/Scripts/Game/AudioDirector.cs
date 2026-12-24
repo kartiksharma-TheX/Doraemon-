@@ -26,6 +26,8 @@ namespace Nightpost.Game
             return Mathf.Sqrt(sum / samples.Length);
         }
 
+        public static string Decibels(float loudness) => (20 * Mathf.Log10(Mathf.Max(loudness, 1e-6f))).ToString("0"); // -120 is silence
+
         public void Setup(GameRoot root)
         {
             game = root;
