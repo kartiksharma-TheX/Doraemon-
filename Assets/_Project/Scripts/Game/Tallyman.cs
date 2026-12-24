@@ -62,7 +62,7 @@ namespace Nightpost.Game
             face.position = transform.TransformPoint(0, 2.195f, 0.19f);
             face.SetParent(System.Array.Find(skin.bones, b => b.name == "Head"), true);
 
-            glare = Atmosphere.Current.AddLight(new GameObject("Glare"), LightType.Spot, 260, 4, new Color(1f, 0.86f, 0.68f));
+            glare = Atmosphere.Current.AddLight(new GameObject("Glare"), LightType.Spot, 34, 4, new Color(1f, 0.86f, 0.68f));
             glare.transform.SetParent(transform, false);
             glare.spotAngle = 110; glare.innerSpotAngle = 40; glare.shadows = LightShadows.None; glare.enabled = false;
 
@@ -224,10 +224,18 @@ namespace Nightpost.Game
             var eye = player.View.transform.position;
             var head = hit.position + Vector3.up * 2.2f;
             if (Vector3.Dot(player.View.transform.forward, (head - eye).normalized) > 0.4f && !Physics.Linecast(head, eye)) return;
+            if (NavMesh.SamplePosition(p, out var mine, 3, NavMesh.AllAreas) && !CanWalk(hit.position, mine.position)) return; // inside a locked house, or over the river
             if (!Stand(hit.position)) return;
             transform.rotation = Quaternion.LookRotation(Quaternion.Euler(0, Random.Range(0f, 360f), 0) * Vector3.forward);
             lastKnown = p; stareAt = transform.position + transform.forward; pauseUntil = 0;
             Tell?.Invoke("appears at " + distance.ToString("0.0") + " m");
+        }
+
+        /// <summary>Whether a whole path leads from one place to another. The NavMesh also has ground inside every house, with no way out.</summary>
+        public static bool CanWalk(Vector3 from, Vector3 to)
+        {
+            var path = new NavMeshPath();
+            return NavMesh.CalculatePath(from, to, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete;
         }
 
         bool Stand(Vector3 at)
@@ -264,21 +272,30 @@ namespace Nightpost.Game
         IEnumerator Take()
         {
             game.SetMode(GameMode.Caught);
+            peak = 0;
             bool loud = FindRoom(Staging.Of(game.Scares.NextStaging)) && game.Scares.MayStartle(game.Story.Part, game.Story.PlayedSeconds);
             Tell?.Invoke("caught, " + (loud ? "loud, " + how.Name : "quiet"));
             if (loud)
             {
                 Sfx.Play("sting_claim");
                 Stage();
-                while (Time.time < stagedAt + how.Seconds) yield return null;
+                yield return Hear(how.Seconds);
             }
             game.Ui.Lids(true);
             staged = false; Hide();
-            if (!loud) { Sfx.Play("breath", 0.8f); yield return new WaitForSeconds(0.5f); Sfx.Play("chalk_count", 0.6f); yield return new WaitForSeconds(1.4f); }
+            if (!loud) { Sfx.Play("breath", 0.8f); yield return Hear(0.5f); Sfx.Play("chalk_count", 0.6f); yield return Hear(1.4f); }
+            Tell?.Invoke("heard at " + AudioDirector.Decibels(peak) + " dB");
             yield return new WaitForSeconds(0.7f);
             Brain.Release();
             game.Claimed();
             game.Ui.Lids(false);
+        }
+
+        float peak;
+
+        IEnumerator Hear(float seconds)
+        {
+            for (float until = Time.time + seconds; Time.time < until;) { peak = Mathf.Max(peak, game.Sound.Loudness()); yield return null; }
         }
 
         // Turns the staging until no wall stands between him and the player.

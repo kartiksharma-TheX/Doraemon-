@@ -57,6 +57,15 @@ One data file per scene (`Resources/Cutscenes/cs00.json`) holds the shots, light
 ## Sound and music
 Origins are in `Docs/SOUND.md`. Music is four layers that follow the danger. PC is mixed to -24 LUFS and phones to -18.
 
+## The Tallyman
+`TallymanBrain` decides and has no Unity code, so the fairness rules are tested against forty hours of random play in seconds. `Tallyman.cs` only senses, walks and moves the bones. The body and its seven movements come from `Tools/models/tallyman.py`, which works the legs out from where the feet stand, so feet do not slide. Clips are played by name with Unity's older `Animation` component: seven clips need no state machine, and the states are already in the brain.
+
+- The brief gives a 20 second rest after a catch and also ten minutes between jumpscares. Both hold: he may catch again after 20 seconds, but quietly.
+- Loading an older save does not bring the next jumpscare forward. The time since the last one counts from the game that was left.
+- The hit when a chase begins is now a quiet accent. It used to spend the jumpscare that being caught should have.
+- Going behind cover in front of his eyes does not hide the player.
+- The launch check ends with a real hunt in both builds (`Tour.Hunt`), and `Tools/check-tour.py` judges it.
+
 ## Cherry trees
 Trees are grown in code (`CherryTree.cs`): five shapes with three detail levels each, and a blossom texture that is also drawn in code. The brief suggested MTree. Growing them here means no third-party art, and the shapes can be tested and drawn without Unity. `Docs/img/cherry-trees.png` is an offline drawing of the meshes, not a game screenshot.
 
@@ -64,6 +73,7 @@ Trees are grown in code (`CherryTree.cs`): five shapes with three detail levels 
 | Topic | Chosen |
 |---|---|
 | Gap between scares in Part 2: 8 or 10 minutes | 10, as the latest instruction says |
+| Rest after a catch: 20 seconds or 10 minutes | Both: 20 seconds for a quiet catch, 10 minutes for a loud one |
 | 12 districts, but 13 listed | One hub plus 12 |
 | Six separate maps, or one of 1400 m | One of 1400 m |
 | 16 or 24 side events | 16, from the newer document |

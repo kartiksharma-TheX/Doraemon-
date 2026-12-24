@@ -1,0 +1,9 @@
+Run 51497681347, commit 67b6849, PC, picture tour-32-live-Hunt: the camera is inside a sealed house, window frames hang in the air.
+Tour.Hunt had placed the player with NavMesh.SamplePosition. Tallyman.TryAppear picks his place the same way, so he can also start inside a house and never get out.
+
+Possible causes, likeliest first:
+1. The NavMesh has an island on the ground inside every house, because houses are hollow to it. SamplePosition takes the nearest point, island or not.
+2. The house had not loaded yet when the point was picked. Unlikely: Visit waits for World.IsFilled.
+Red: the picture above. The NavMesh needs Unity, so there is no quick command for this one; the test at the end of
+TownModelTests.TheNavMeshJoinsEveryDistrictAndEvent counts the islands and checks that CanWalk refuses each of them.
+Fix: a place counts only if a whole path leads from it to the player.

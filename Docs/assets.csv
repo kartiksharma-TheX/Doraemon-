@@ -60,11 +60,11 @@ A-058,cs00_sleep,sfx,python,integrated,vertical-slice,duration_s=8.0,external,CC
 A-059,cs00_voice,voice,python,integrated,vertical-slice,duration_s=7.4,original,original,,,,,"genny speech, processed. Robot-like; wants an actor"
 A-060,cs00_satchel,sfx,python,integrated,vertical-slice,duration_s=1.4,external,CC0-1.0,See CREDITS_ASSETS.csv,https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds,,,CC0 recordings
 A-061,cs00_door,sfx,python,integrated,vertical-slice,duration_s=7.6,external,CC0-1.0,See CREDITS_ASSETS.csv,https://github.com/Robj1925/free-sfx-library/tree/813cc8a0956de622a273504a2d173e1462894e3b/sounds,,,"CC0 recordings, layered"
-A-062,Tallyman,skeletal-mesh,blender,blockout,vertical-slice,triangles=15000;texture=2048,original,original,,,,,"Simple shapes now. Needs a body, coat, rig"
-A-063,Tallyman walk,animation,blender,brief,vertical-slice,,original,original,,,,,"Slow, uneven"
-A-064,Tallyman run,animation,blender,brief,vertical-slice,,original,original,,,,,Chase
-A-065,Tallyman search,animation,blender,brief,vertical-slice,,original,original,,,,,Looks and counts
-A-066,Tallyman claim,animation,blender,brief,vertical-slice,,original,original,,,,,Takes the player
+A-062,Tallyman,skeletal-mesh,blender,integrated,vertical-slice,triangles=15000;texture=2048,original,original,,,,,"Tools/models/tallyman.py: 10608 triangles, 29 bones"
+A-063,Tallyman walk,animation,blender,integrated,vertical-slice,,original,original,,,,,"Slow, uneven"
+A-064,Tallyman run,animation,blender,integrated,vertical-slice,,original,original,,,,,Chase
+A-065,Tallyman search,animation,blender,integrated,vertical-slice,,original,original,,,,,Looks and counts
+A-066,Tallyman claim,animation,blender,integrated,vertical-slice,,original,original,,,,,Takes the player
 A-067,Player hands and lamp,skeletal-mesh,blender,brief,vertical-slice,triangles=6000,original,original,,,,,First person; carbide lamp of M02
 A-068,Odile,skeletal-mesh,blender,brief,alpha,triangles=12000;texture=2048,original,original,,,,,Named character. Look for a CC0 body first
 A-069,Corin,skeletal-mesh,blender,brief,alpha,triangles=12000;texture=2048,original,original,,,,,Named character. Look for a CC0 body first

@@ -241,10 +241,10 @@ namespace Nightpost.Core
 
         static readonly Staging[] all =
         {
-            new Staging("in front", 0, 0, 0, 0.75f, 0.9f), new Staging("behind", 180, 0, -4, 0.7f, 1.1f), new Staging("from above", 10, 0.45f, 0, 0.6f, 0.9f),
-            new Staging("over the left shoulder", -120, 0.1f, 9, 0.55f, 1), new Staging("from below", 0, -0.5f, 0, 0.7f, 1), new Staging("the slow turn", 180, 0.15f, 0, 1.05f, 1.4f),
-            new Staging("over the right shoulder", 120, 0.1f, -9, 0.55f, 1), new Staging("too close", 0, 0.05f, 3, 0.48f, 0.6f), new Staging("the stoop", -35, 0.35f, 14, 0.65f, 1.1f),
-            new Staging("beside", 90, 0, 0, 0.6f, 0.8f), new Staging("the reach", 25, -0.2f, -14, 0.95f, 1.2f), new Staging("the last count", 180, 0.3f, 6, 0.5f, 1.3f)
+            new Staging("in front", 0, 0, 0, 0.54f, 0.9f), new Staging("behind", 180, 0, -4, 0.5f, 1.1f), new Staging("from above", 10, 0.45f, 0, 0.5f, 0.9f),
+            new Staging("over the left shoulder", -120, 0.1f, 9, 0.47f, 1), new Staging("from below", 0, -0.5f, 0, 0.54f, 1), new Staging("the slow turn", 180, 0.15f, 0, 0.8f, 1.4f),
+            new Staging("over the right shoulder", 120, 0.1f, -9, 0.48f, 1), new Staging("too close", 0, 0.05f, 3, 0.45f, 0.6f), new Staging("the stoop", -35, 0.35f, 14, 0.52f, 1.1f),
+            new Staging("beside", 90, 0, 0, 0.49f, 0.8f), new Staging("the reach", 25, -0.2f, -14, 0.72f, 1.2f), new Staging("the last count", 180, 0.3f, 6, 0.46f, 1.3f)
         };
 
         public static Staging Of(int n) => all[n % all.Length];

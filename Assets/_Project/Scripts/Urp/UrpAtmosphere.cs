@@ -107,7 +107,7 @@ namespace Nightpost.Urp
             }
             asset.renderScale = q.PhoneScale;
             asset.shadowDistance = q.PhoneShadowMetres;
-            asset.msaaSampleCount = low ? 1 : high ? 4 : 2;
+            asset.msaaSampleCount = low ? 1 : 2;
             asset.shadowCascadeCount = high ? 2 : 1;
         }
 

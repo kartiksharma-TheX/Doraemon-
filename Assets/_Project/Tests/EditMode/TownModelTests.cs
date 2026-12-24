@@ -92,6 +92,18 @@ namespace Nightpost.Tests
                     if (!Walk(Stop(from), OnLand(e.X, e.Z))) lost.Add(e.Id + " from " + from.Name);
                 }
                 Assert.IsEmpty(lost, "No path to: " + string.Join(", ", lost));
+
+                // The ground inside a house is on the map too. He must not start there, because there is no way out.
+                int sealedIn = 0;
+                foreach (var d in TownPlan.Districts)
+                    foreach (var b in TownPlan.Blocks(d).Where(b => b.Kind == BlockKind.Building))
+                    {
+                        if (!NavMesh.SamplePosition(OnLand(b.X, b.Z), out var inside, 1, NavMesh.AllAreas) || Mathf.Abs(inside.position.y - TownPlan.Height(b.X, b.Z)) > 1) continue;
+                        sealedIn++;
+                        if (NavMesh.SamplePosition(Stop(d), out var street, 3, NavMesh.AllAreas) && Tallyman.CanWalk(inside.position, street.position)) lost.Add(d.Name + " " + b.X + ", " + b.Z);
+                    }
+                Debug.Log("NIGHTPOST NAVMESH inside " + sealedIn + " houses");
+                Assert.IsEmpty(lost, "He could walk out through a wall: " + string.Join("; ", lost));
             }
             finally { NavMesh.RemoveNavMeshData(added); UnityEngine.Object.DestroyImmediate(data); }
         }

@@ -31,7 +31,7 @@ namespace Nightpost.Core
                 case QualityTier.Low: return Plan(t, 700, 1, 220, 340, 0.7f, 4, 0, 0.7f, 20);
                 // Medium is set for 4 GB phones: shadow passes and pixels are what they run out of first, so only the moon and the player's own lamp cast.
                 case QualityTier.Medium: return Plan(t, 1500, 2, 300, 460, 1f, 6, 0, 0.75f, 28);
-                case QualityTier.High: return Plan(t, 3000, 4, 350, 550, 1.5f, 16, 1, 1, 60);
+                case QualityTier.High: return Plan(t, 3000, 4, 350, 550, 1.5f, 12, 1, 0.9f, 45);
                 default: return Plan(t, 12000, 8, 500, 750, 2f, 16, 1, 1, 60);
             }
         }

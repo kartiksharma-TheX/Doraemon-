@@ -26,6 +26,11 @@ You are the night letter-carrier. You were that child, and you do not know it un
 
 - Twelve jumpscares in total, six per part, at least 10 minutes apart, none used twice. `ScareBudget` refuses anything else.
 - The Tallyman always makes a chalk scrape at least 1.5 seconds before he can chase.
+- When he catches the player it is loud and close only if the scare budget allows it. Otherwise the screen goes dark and he counts. Each loud one is staged differently (`Staging`).
+- He is Dormant until the story wakes him, then Wanders, Stalks with his back turned, Listens, Hunts, Chases, catches, Vanishes, and waits far away before he Wanders again.
+- He sees 18 m, or 25 m if the lamp is on or the player runs. Looking at him for more than 3 seconds while he stalks costs nerve, and then he is gone.
+- Six seconds out of his sight end a chase, and he may not chase again for 15 seconds. After a catch he stays away for at least 20.
+- He never appears within 8 m, or where the player is looking.
 - He may not hunt during story cards, travel, or a few seconds after either.
 - Side events are fun first. The one uneasy detail comes last.
 - Nothing fires early. Arriving before a gate opens records PENDING and gives one hint.

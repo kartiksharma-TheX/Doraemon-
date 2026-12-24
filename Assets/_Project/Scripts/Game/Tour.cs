@@ -124,12 +124,18 @@ namespace Nightpost.Game
                 {
                     fled = true;
                     player.Extinguish();
-                    if (NavMesh.SamplePosition(player.transform.position - way.normalized * 32, out var hit, 12, NavMesh.AllAreas)) player.Place(hit.position, yaw);
+                    for (int turn = 0; turn < 360; turn += 30) // somewhere far off that a person could walk to
+                    {
+                        var to = him.transform.position + Quaternion.Euler(0, yaw + 180 + turn, 0) * Vector3.forward * 36;
+                        if (!NavMesh.SamplePosition(to, out var hit, 8, NavMesh.AllAreas) || !Tallyman.CanWalk(hit.position, him.transform.position)) continue;
+                        player.Place(hit.position, yaw); break;
+                    }
                 }
-                bool closer = him.Present && ((state == TallyState.Stalk && Time.time > since + 6) || (state == TallyState.Hunt && Time.time > since + 5));
+                bool closer = him.Present && ((state == TallyState.Stalk && (way.magnitude < 17 || Time.time > since + 15)) || (state == TallyState.Hunt && Time.time > since + 5));
                 if (closer && !player.LampOn) player.LightUp();
-                if (closer || (him.Present && (state == TallyState.Listen || state == TallyState.Chase))) player.Face(closer && way.magnitude < 7 ? yaw + 90 : yaw);
+                if (closer || (him.Present && (state == TallyState.Listen || state == TallyState.Chase))) player.Face(closer ? yaw + (way.magnitude < 7 ? 90 : 35) : yaw); // not straight at him, because a stare sends him away
                 player.Drive = closer ? Vector2.up : Vector2.zero; player.DriveFast = closer;
+                if (caught == 0) game.Story.Vitals.Steady(100); // so that the first catch needs a chase
                 if (caught == 1 && game.Mode == GameMode.Playing) game.Story.Vitals.Unnerve(100);
                 yield return null;
             }

@@ -18,7 +18,7 @@ def check(ok, said):
 stops = dict(re.findall(r"NIGHTPOST TOUR (\S+) sound (-?\d+) dB", text))
 check(len(stops) >= 25, f"{len(stops)} stops logged")
 for name, level in stops.items():
-    if name.startswith("cs00-"): continue  # a still from the opening is silent on purpose; the opening is judged below, while it plays
+    if name.startswith(("cs00-", "him-catches-")): continue  # held still, so silent on purpose; both are judged below, while they play
     check(int(level) > QUIET, f"{name} sounds at {level} dB")
 
 played = re.search(r"NIGHTPOST CUTSCENE cs00 END[^\n]*", text)
@@ -28,7 +28,7 @@ for shot, level in heard:
     check(int(level) > QUIET, f"the opening, playing, shot {shot} at {level} dB")
 
 # The Tallyman: the trial hunt at the end of the tour, played with the real rules.
-him = re.findall(r"NIGHTPOST TALLYMAN ([\d.]+) ([^\r\n]*)", text)
+him = list(dict.fromkeys(re.findall(r"NIGHTPOST TALLYMAN ([\d.]+) ([^\r\n]*)", text)))  # the log is in the folder twice
 moves = [(float(t), *m.groups()) for t, said in him if (m := re.match(r"(\w+) > (\w+) at ([\d.]+) m, warned ([\d.]+) s ago, ground (-?[\d.]+)", said))]
 reached = {to for _, _, to, *_ in moves}
 want = {"Wander", "Stalk", "Listen", "Hunt", "Chase", "Jumpscare", "Vanish", "Reset"}
@@ -40,6 +40,8 @@ near = [float(m.group(1)) for _, said in him if (m := re.match(r"appears at ([\d
 check(near and min(near) >= 8, f"he appeared {len(near)} times, never nearer than {min(near, default=0):.0f} m")
 catches = [said.split(", ")[1] for _, said in him if said.startswith("caught")]
 check(catches == ["loud", "quiet"], f"two catches inside ten minutes: {', '.join(catches) or 'none'} (the first loud, the second quiet)")
+heard = [int(m.group(1)) for _, said in him if (m := re.match(r"heard at (-?\d+) dB", said))]
+check(len(heard) == 2 and QUIET < heard[1] < heard[0] - 6, f"the catches were heard at {heard} dB, the second well below the first")
 
 from PIL import Image, ImageStat
 lamps = [f for f in glob.glob(folder + "/*tour-*town-lamp*") if platform in os.path.basename(f) or f.endswith(".png")]
