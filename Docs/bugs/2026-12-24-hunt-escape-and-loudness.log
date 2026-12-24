@@ -41,3 +41,5 @@ Run 51626460198, commit 65eb7c0. PC green, 3 escapes of 3. Android 1 of 3; E did
 F. 775.57 "is met again 15.0 m away", 794.72 noticed at 5.0 m, 796.39 chase at 4.3 m, 804.95 behind the wall with him 6.2 m away, caught. For 19 s he searched with his back turned,
    then the script's limit of 20 s ran out and it walked the player up to him. From so near the way is lost, as GetsAway says. Now the trial never walks up to him before an escape:
    after 6 s unnoticed, or if he comes nearer than 11 m, it meets him again 14 to 15 m ahead of where he looks.
+
+Run 51635284022, commit 9155755: all green. Android 3 escapes of 3, PC 3 of 3. The same build is launched twice more before this is called fixed.
