@@ -1,3 +1,4 @@
+using System;
 using Nightpost.Core;
 using NUnit.Framework;
 
@@ -55,6 +56,50 @@ namespace Nightpost.Tests
                         var m = MusicMix.For(new MusicSenses { Playing = true, Hunted = hunted, HisDistance = him, Nerve = nerve, Chapter = 6 });
                         foreach (float v in new[] { m.Piano, m.Heart, m.Drone, m.Chase, m.Wind, m.Breath }) Assert.That(v, Is.InRange(0f, 1f));
                     }
+        }
+        // The loudness meter. The loud catch was measured at -34 dB on an emulator that measured it at -14 dB every other time (run 51677429988).
+        static float[] Block(int seconds, float level) { var b = new float[seconds]; for (int i = 0; i < b.Length; i++) b[i] = level; return b; }
+
+        [Test]
+        public void TheMeterHearsFiftyMillisecondsOfSoundInABlockOfSilence()
+        {
+            var meter = new LoudnessMeter();
+            var block = new float[4096]; // about 85 ms of stereo sound: nothing, then the slam of the loud catch, then nothing again
+            for (int i = 800; i < 1820; i++) block[i] = 0.2f;
+            meter.Hear(block);
+            Assert.AreEqual(0.2f, meter.Take(), 0.02f, "the meter heard the whole block as one, so a silence beside a sound made the sound small");
+        }
+
+        [Test]
+        public void TheMeterKeepsTheLoudestUntilItIsAskedAndThenBeginsAgain()
+        {
+            var meter = new LoudnessMeter();
+            Assert.AreEqual(0, meter.Take());
+            meter.Hear(Block(1024, 0.05f));
+            meter.Hear(Block(1024, 0.3f));
+            meter.Hear(Block(1024, 0.1f));
+            Assert.AreEqual(0.3f, meter.Take(), 0.01f);
+            Assert.AreEqual(0, meter.Take(), "what was taken is not taken twice");
+            meter.Hear(Block(1024, 0.1f));
+            meter.Hear(null); meter.Hear(new float[0]);
+            Assert.AreEqual(0.1f, meter.Take(), 0.01f);
+            for (int v = 0; v <= 10; v++)
+            {
+                meter.Hear(Block(2048, v / 10f));
+                Assert.AreEqual(v / 10f, meter.Take(), 0.002f, "the level of a plain tone is read as itself, and never above full scale");
+            }
+        }
+
+        [Test]
+        public void TheMeterHearsOnTheSoundThreadWhileTheGameAsksOnItsOwn()
+        {
+            var meter = new LoudnessMeter();
+            var done = false; float most = 0;
+            var heard = new System.Threading.Thread(() => { var loud = Block(2048, 0.5f); for (int i = 0; i < 4000; i++) meter.Hear(loud); done = true; });
+            heard.Start();
+            while (!done) most = Math.Max(most, meter.Take());
+            heard.Join();
+            Assert.AreEqual(0.5f, most, 0.02f);
         }
     }
 }

@@ -1,0 +1,18 @@
+Found while fixing K in 2026-12-25-hunt-escape-and-loudness.log, 04:33 to 04:37 UTC. Never reported by a player, and never seen alone.
+The meter (AudioDirector.Meter) took the root mean square of a whole block handed in by the sound thread (OnAudioFilterRead).
+So a loud part of a block beside a silence was measured small, and a block that did not come at all was measured as nothing.
+
+Possible causes of "the loud catch measured quiet" that lie in the meter itself, likeliest first:
+ 1. The number compared was one block, and the first block after the picture asked may be quiet (the thread stalled, or the sound not yet in it). In K's run the staging was 0.6 s long,
+    and sting_claim is at its loudest in its first 50 ms. This fits -34 dB, and cannot be tested without the emulator.
+ 2. A sound in the middle of a block was averaged down. Measured here on a made-up block (85 ms, 0.2 for 21 ms of it): the old meter's sum gives 0.031, which is -30 dB, for a sound of -14 dB.
+ 3. Ruled out: the quiet catch heard in place of the loud one. The log line says "caught, loud, in front" and the staging it ran.
+
+Red command, seconds each: bash Tools/OfflineCheck/run.sh, tests TheMeterHearsFiftyMillisecondsOfSoundInABlockOfSilence, TheMeterKeepsTheLoudestUntilItIsAskedAndThenBeginsAgain,
+TheMeterHearsOnTheSoundThreadWhileTheGameAsksOnItsOwn. Red at first (error CS0103, no LoudnessMeter), so they were run once more against a meter written to behave as the old one: "expected 0.2 but was 0".
+
+Fix: LoudnessMeter in Scripts/Core keeps the loudest 50 ms of each block and is taken once per picture. The game's meter is now a thin part around it.
+Two faults of my own on the way, both caught by those tests before any build:
+ - "int now = (int)Math.Sqrt(sum / n) * Full" casts before it multiplies in C#, so every level below full scale read 0.
+ - a window end written as Math.Min(length, from + window) has to be worked out from what is left (length - from), or the last stretch of a block is measured wrong.
+Proof in a real build: the catches heard in the next launches. Not proof that this was K's cause: only that the meter can no longer hide a loud 50 ms.
