@@ -152,3 +152,12 @@ Third real CI result and Boolean assertion fix (23 Dec 2026 UTC):
 - Root cause: `GateBoard.Arrive` returns `bool`, but the test used `Assert.AreEqual(0, board.Arrive(...))`. Real NUnit correctly distinguishes integer zero from Boolean false. The offline NUnit stand-in incorrectly converted the Boolean actual value to a number, hiding this test error.
 - Fix: the assertion is now `Assert.IsFalse(board.Arrive(...), ...)`, preserving the intended rule. The offline stand-in no longer coerces a Boolean actual value to a numeric expected value.
 - After the correction: offline rules remain `103 passed, 0 failed`; offline compile remains `COMPILE OK`. A new real Unity CI run is required for the EditMode suite and any later build/launch stages.
+
+Final real Unity CI result (commit b98ca01, run 51812302592):
+- Run URL: https://github.com/kartiksharma-TheX/Doraemon-/actions/runs/51812302592
+- Overall conclusion: **success**, completed for `b98ca01df0bf721f54bbe66ebaf35d55b51a7509`.
+- Android (URP): **success**, 109 EditMode tests passed, 85.2 MB, built in 367 s. `Launch the APK` also succeeded; OpenGLES3/Medium, cs01 ended after 151 s, tour finished with 66 stops.
+- PC Windows (HDRP): **success**, 109 EditMode tests passed, 310.2 MB, built in 19 s. `Launch the PC version` also succeeded; Direct3D11/High, cs01 ended after 98 s, tour finished with 64 stops.
+- Both `Judge what was recorded` steps passed. Report and picture/player-log check jobs completed successfully. GitHub Release was skipped by the workflow.
+- Offline supporting results remain `103 passed, 0 failed` and `COMPILE OK`; the real Unity suite has 109 tests and is the authoritative result for this commit.
+- This is one both-platform green run, not the two-consecutive-green-run gate in Drive 17. Real phone, human audio audition, Vulkan, FPS/heat, full Part 1 bot/QA, save-quit-load, and the Drive 18 locked-script compliance audit remain unproven. No Town Plan v2 or Phase 1 work was started.
