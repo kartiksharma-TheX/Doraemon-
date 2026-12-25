@@ -55,7 +55,7 @@ namespace Nightpost.Hdrp
             volume.sharedProfile = profile;
 
             var env = profile.Add<VisualEnvironment>();
-            env.skyType.Override((int)SkyType.PhysicallyBased);
+            env.skyType.Override(SkyType.PhysicallyBased);
             env.skyAmbientMode.Override(SkyAmbientMode.Dynamic);
             env.renderingSpace.Override(RenderingSpace.Camera); // the simpler model, for a player who never leaves the ground
             var air = profile.Add<PhysicallyBasedSky>();

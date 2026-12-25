@@ -372,6 +372,8 @@ namespace Nightpost.Game
 
 
 
+        static Vector3 V(float[] p) => new Vector3(p[0], p[1], p[2]);
+
         void OnDestroy()
         {
             if (director != null) { director.Stop(); if (director.playableAsset != null) Destroy(director.playableAsset); }

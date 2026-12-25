@@ -1,8 +1,10 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using Nightpost.Core;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace Nightpost.Game
 {
@@ -369,7 +371,7 @@ namespace Nightpost.Game
         IEnumerator Arrive(Vector3 at, float yaw, bool loaded = false)
         {
             SetMode(GameMode.Travelling);
-            Ui.Loading(save ? GameData.Line("travelling") : GameData.Line("arriving"));
+            Ui.Loading(loaded ? GameData.Line("travelling") : GameData.Line("arriving"));
             Tallyman.Dismiss();
             sky = Story.Sky;
             Atmosphere.Current.SetSky(sky, 0);

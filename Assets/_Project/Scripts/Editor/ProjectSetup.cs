@@ -51,7 +51,7 @@ namespace Nightpost.EditorTools
             foreach (string folder in new[] { Settings, Art + "/HDRP", Art + "/URP", Root + "/Art/Textures", Root + "/Scenes", Root + "/Resources" }) Directory.CreateDirectory(folder);
             AssetDatabase.Refresh();
 
-            GraphicsSettings.defaultRenderPipeline = android ? UrpAsset() : HdrpAsset();
+            GraphicsSettings.defaultRenderPipeline = android ? (RenderPipelineAsset)UrpAsset() : HdrpAsset();
             FillMaterials(android);
             KeepFogShaders();
             PlayerSettings.colorSpace = ColorSpace.Linear;

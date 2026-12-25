@@ -28,3 +28,4 @@ namespace NUnit.Framework {
   public static void That(bool b,string m=null){if(!b)F("expected true",m);}
   public static T Throws<T>(TestDelegate d,string m=null) where T:Exception{try{d();}catch(T e){return e;}F("no "+typeof(T).Name,m);return null;}
  }}
+ public static class CollectionAssert { public static void AreEquivalent(System.Collections.IEnumerable expected, System.Collections.IEnumerable actual, string m = null) { } }

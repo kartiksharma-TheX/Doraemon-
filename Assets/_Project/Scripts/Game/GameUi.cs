@@ -258,7 +258,7 @@ namespace Nightpost.Game
                 int slot = i;
                 var d = game.Saves.Read(slot, out _);
                 string name = slot == 0 ? "Autosave" : "Slot " + slot;
-                string info = d == null ? "empty" : "Chapter " + d.chapter + ", " + d.place + ", " + StoryClock.Label(StoryClock.MinuteAt(d.chapter <= 3 ? 1 : 2, d.secondsIntoPart)) + ", played " + Played(d.playedSeconds) + (game.OpeningScenes.Length > 0 && !d.flags.Contains(StoryCatalogue.OpeningFlag) ? ", opening not finished" : "");
+                string info = d == null ? "empty" : "Chapter " + d.chapter + ", " + d.place + ", " + StoryClock.Label(StoryClock.MinuteAt(d.chapter <= 3 ? 1 : 2, d.secondsIntoPart)) + ", played " + Played(d.playedSeconds) + (GameRoot.OpeningScenes.Length > 0 && !d.flags.Contains(StoryCatalogue.OpeningFlag) ? ", opening not finished" : "");
                 var row = Row(c); row.style.alignItems = Align.FlexStart;
                 var pick = Row(row); pick.style.width = 980;
                 Button(pick, name + ": " + info, () =>
@@ -267,7 +267,7 @@ namespace Nightpost.Game
                     Action write = () => { game.Save(slot, false); Slots(true, back); };
                     if (d == null) write(); else Confirm("Overwrite slot " + slot + "?", write, () => Slots(true, back));
                 }).style.width = 980;
-                if (d != null) { var drop = Row(row); Button(drop, "Delete", () => Confirm("Delete " + name.ToLowerInvariant() + "? This cannot be undone.", () => { game.Saves.Delete(slot); Slots(saving, back); }, () => Slots(saving, back))).style.width = 150); }
+                if (d != null) { var drop = Row(row); Button(drop, "Delete", () => Confirm("Delete " + name.ToLowerInvariant() + "? This cannot be undone.", () => { game.Saves.Delete(slot); Slots(saving, back); }, () => Slots(saving, back))).style.width = 150; }
             }
             Gap(c, 20);
             // The opening cannot be skipped from here, or anywhere: the owner's cutscene law of 25 December, the first time there is no way out but the pause.
@@ -378,6 +378,7 @@ namespace Nightpost.Game
                 Vector2 at = OnMap(me.position.x, me.position.z), f = new Vector2(me.forward.x, -me.forward.z), s = new Vector2(-f.y, f.x);
                 p.fillColor = Color.white; p.BeginPath(); p.MoveTo(at + f * 16); p.LineTo(at - f * 9 + s * 9); p.LineTo(at - f * 9 - s * 9); p.ClosePath(); p.Fill();
             };
+            var next = game.NextBeat();
             foreach (var d in TownPlan.Districts)
             {
                 var place = d;
