@@ -1,0 +1,31 @@
+Taken over on 25 Dec 04:30 UTC. The earlier log is 2026-12-24-hunt-escape-and-loudness.log (A to J) and 2026-12-24-loud-catch-hits-late.log.
+
+Where it stands on the build of commit 03578ee (23:02 UTC): run 51682994893 built both versions, 79 tests passed in each, and was green on both platforms.
+It was then launched three more times on each platform, all started in the same second (51686581473, 51686601025, 51686620455, read_run=51682994893).
+PC green four times of four. Android green two times of four.
+K. Run 51686620455, Android red:
+FAIL  the catches were heard at [-14, -20, -22] dB, the later ones well below the first
+   The same build read [-14, -25, -25] in run 51682994893. That is all the annotation says.
+   Possible causes, likeliest first:
+   1. The loud catch was measured quiet again: causes 2 and 3 of 2026-12-24-loud-catch-hits-late.log (the sound read from storage for the first time at the catch, or the emulator's sound thread stalled).
+   2. A quiet catch was measured loud.
+   3. The check itself read the wrong catch against the wrong number.
+   Not yet told apart: the checks that carry the player log of that run were not read before this was written.
+
+25 Dec 04:30 to 04:45 UTC. GitHub gave no job log for run 51686620455 ("EOF" on every attempt, as before), so K is read from what is known, not from its own log.
+   What is known from the player logs of the seven Android launches that could be read (runs 51673622959, 51677395760, 51677412650, 51677429988 of commit ba8cd2c,
+   and 51682994893, 51686581473, 51686601025 of commit 03578ee): in every one the catches were logged "loud, in front", "quiet", "quiet".
+   The loud one was measured at -14 dB six times and -34 dB once (51677429988). The quiet ones at -23 to -25 dB. K's "-14, -20, -22" therefore has cause 1:
+   the loud catch was measured quiet. A catch is called loud or quiet by the game itself, and that never differed from the rule "only the first is loud".
+   One more launch of the same build was started at 04:30 (run 51724895753) to have its log.
+
+   Measured from the sound files (Tools/make-audio.py output, 50 ms windows): sting_claim, the loud catch, is at its loudest in the first 50 ms (-13 dB) and lasts 2.6 s.
+   breath peaks at -21 dB and chalk_count at -18 dB in their loudest 50 ms. The quiet catch plays breath, then chalk_count, from the first moment.
+   sting_claim was asked for at the instant he is seen; the quiet one was asked for 0.5 s before its first sound.
+   And the number compared is one block of the sound thread (OnAudioFilterRead), kept only from the moment the picture first asked.
+   So when that first block after the asking was quiet, the rest of the staging (0.6 to 1.4 s at the loudest sound in the game) was thrown away.
+
+   Fix in 1: the meter keeps the loudest 50 ms of each block, and Hear() forgets only what sounded before the catch instead of throwing the staging away.
+   Fix in 2: the three sounds a catch can make are read into memory when the game starts, so none is first read from storage at the moment it is needed.
+   Red command for the first: the launch check itself. No quicker one was found, because the fault is in the emulator's sound thread and cannot be started to order.
+   Red command for the second: none. It is a guard against a cause that was never seen alone, and is named as such.
