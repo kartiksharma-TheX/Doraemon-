@@ -230,9 +230,26 @@ namespace Nightpost.Core
             var list = new List<string>();
             var m = Regex.Match(json, "\"" + key + "\"\\s*:\\s*\\[");
             if (!m.Success) return list;
-            int at = m.Index + m.Length, end = json.IndexOf(']', at);
-            if (end < 0) return list;
-            foreach (Match piece in Regex.Matches(json.Substring(at, end - at), "\\{[^{}]*\\}")) list.Add(piece.Value);
+            int at = m.Index + m.Length, depth = 1;
+            bool quoted = false, escaped = false;
+            for (int i = at; i < json.Length; i++)
+            {
+                char c = json[i];
+                if (quoted)
+                {
+                    if (escaped) escaped = false;
+                    else if (c == '\\') escaped = true;
+                    else if (c == '"') quoted = false;
+                    continue;
+                }
+                if (c == '"') { quoted = true; continue; }
+                if (c == '[') depth++;
+                else if (c == ']' && --depth == 0)
+                {
+                    foreach (Match piece in Regex.Matches(json.Substring(at, i - at), "\\{[^{}]*\\}")) list.Add(piece.Value);
+                    return list;
+                }
+            }
             return list;
         }
 

@@ -59,6 +59,7 @@ namespace Nightpost.Core
         // The save itself laid into the story: scenes first, then everything else, then the events, because whether an event has fired can depend on which scenes were watched or skipped.
         void Fill(StoryState s, GateBoard board, ScareBudget budget, List<StoryEvent> openingByItself, bool firstBeatHasHappened)
         {
+            s.LoadedFromSave = true;
             // A save says which scenes were skipped, so what the story was told of skips before is laid aside. A save does not have to say which scenes were watched:
             // it need only list the ones that were watched. So what the story was told of watching is kept, and added to by what the save lists.
             s.Skipped.Clear();

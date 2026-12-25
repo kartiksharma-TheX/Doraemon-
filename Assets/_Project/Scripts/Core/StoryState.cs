@@ -18,6 +18,8 @@ namespace Nightpost.Core
         public readonly Dictionary<string, float> SeenFor = new Dictionary<string, float>();
         /// <summary>The cutscenes that were skipped rather than watched to the end. A skip gets the story past them and nothing else.</summary>
         public readonly HashSet<string> Skipped = new HashSet<string>();
+        /// <summary>True when this story was filled from a save, rather than made for a new game.</summary>
+        public bool LoadedFromSave;
 
         public float SeenForScene(string scene) => SeenFor.TryGetValue(scene, out float seconds) ? seconds : float.MaxValue;
 

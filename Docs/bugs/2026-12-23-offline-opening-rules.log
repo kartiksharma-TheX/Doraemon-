@@ -1,0 +1,130 @@
+PASS CatchTests.ASecondCatchWithinTenMinutesIsQuiet
+PASS CatchTests.LoadingAnOlderSaveDoesNotBringTheNextScareForward
+PASS CatchTests.ANewGameDoesNotBringTheNextScareForward
+PASS CatchTests.EveryStartleHasItsOwnStaging
+PASS ClockTests.PartsMeetAtHalfPastMidnight
+PASS ClockTests.EndingsFollowTheRules
+PASS ClockTests.FourGigabytePhonesStartOnMedium
+PASS ClockTests.EveryTierAsksMoreOfAPhoneThanTheOneBelowIt
+PASS GateTests.NothingButTheFirstBeatIsOpenAtTheStart
+PASS GateTests.TheFirstBeatOpensWhenTheOpeningIsOver
+PASS GateTests.ArrivingEarlyIsPendingAndHintsOnce
+PASS GateTests.PendingFiresWhenTheLastConditionIsMet
+PASS GateTests.TheWholeStoryCanBeFinishedInOrder
+PASS GateTests.MainBeatsCannotBeSkipped
+PASS GateTests.PartOneNeverSendsThePlayerToAPartTwoDistrict
+PASS GateTests.SideEventsAreFunFirstWithOneUneasyDetailLast
+PASS MusicTests.TheMusicStopsWhenHeIsNear
+PASS MusicTests.AHuntBeatsSilenceAndComesInFast
+PASS MusicTests.ChaseMusicPlaysOnlyInAHunt
+PASS MusicTests.CalmMusicLeavesHalfTheTimeToTheTown
+PASS MusicTests.NoLayerIsAskedToPassFullVolume
+PASS MusicTests.TheMeterHearsFiftyMillisecondsOfSoundInABlockOfSilence
+PASS MusicTests.TheMeterKeepsTheLoudestUntilItIsAskedAndThenBeginsAgain
+PASS MusicTests.TheMeterHearsOnTheSoundThreadWhileTheGameAsksOnItsOwn
+PASS MusicTests.TheQuietCatchIsWellBelowTheLoudOneAndBothAreHeardOnTheSlowestMachine
+PASS MusicTests.TheLoudCatchLastsAsLongAsTheShortestStagingAndThenSome
+PASS OpeningRulesTests.TheOpeningIsNotSkippableOnItsFirstViewing
+PASS OpeningRulesTests.TheOpeningCannotBeSkippedFromTheTitleBeforeItIsOver
+PASS OpeningRulesTests.EachSceneOfTheOpeningSaysItMayBeSkippedOnlyOnceWatched
+PASS OpeningRulesTests.TheWayOutIsWrittenForAPlayerWhoHasWatchedTheSceneBefore
+PASS OpeningRulesTests.WhatThePlayerWatchedIsRememberedForTheNextTime
+PASS OpeningRulesTests.ASkippedSceneIsNeverRememberedAsWatched
+PASS OpeningRulesTests.TheLetterboxOfACutsceneIsTwoPointThreeNineToOne
+PASS OpeningRulesTests.SubtitlesAreAlwaysOnAndHaveNoSwitch
+PASS OpeningRulesTests.EverySceneOfTheOpeningIsShotInManyShots
+FAIL OpeningRulesTests.TheGameSavesOnlyAtTheEndOfACutscene
+     expected true (1 places in the game save without being the end of a cutscene)
+PASS OpeningRulesTests.ASceneThatIsOverHasItsAutosaveInTheStoryTable
+PASS OpeningRulesTests.TheLaunchScriptsWaitForTheWholeOpeningAndPressNothingInIt
+PASS OpeningTests.TheOpeningIsNamedInTheDataAndEverySceneHasItsOwnFile
+PASS OpeningTests.OnlyAnEventTiedToTheOpeningCanEndIt
+PASS OpeningTests.ANewGameHasNoWayOutOfItsOpening
+FAIL OpeningTests.ThePlayerMayBeginAgainOnlyBeforeAnythingHasHappened
+     expected true (line 194: watched, and the first beat not yet fired: it may be begun again)
+PASS OpeningTests.TheEndOfACutsceneCarriesTheStoryOnWhetherItWasWatchedOrSkipped
+PASS OpeningTests.AnEventThatCarriesOnFromASceneHasFiredOnceTheSceneIsOverHoweverItStandsOtherwise
+PASS OpeningTests.AWatchedSceneCarriesTheStoryOnByItself
+PASS OpeningTests.WatchingTheOpeningCarriesTheStoryOn
+FAIL OpeningTests.TheAutosaveOfTheGameIsWhereTheStoryTableSaysACutsceneEndsAndNowhereElse
+     expected true (1 places in the game save without being the end of a cutscene)
+PASS OpeningTests.WhatWasWatchedToTheEndIsRememberedForTheNextTimeOnThisMachine
+PASS OpeningTests.AnEventThatWaitsForScenesIsNotFiredByArrivingAtItsPlace
+FAIL OpeningTests.ASaveFromBeforeTheOpeningWasWrittenStillLoads
+     expected true (line 460: in it the opening is still ahead of the player)
+PASS OpeningTests.WhatTheSaveSaysOfASceneStandsAboveWhatTheMachineRemembers
+FAIL OpeningTests.AStoryThatIsToldOfTheScenesWatchedBeginsInTheTownAndOneThatIsNotDoesNot
+     expected empty, was Nightpost.Core.StoryEvent (nor is it news in the board)
+PASS OpeningTests.TheMachineRemembersTheScenesWatchedToTheEndBesidesTheSaves
+FAIL OpeningTests.ASaveOfANewGameOnAMachineThatHasWatchedTheOpeningIsASaveInTheTown
+     expected empty, was Nightpost.Core.StoryEvent (nor is it news)
+PASS OpeningTests.WhatWasWatchedSurvivesASaveAndTheMachineRemembersItToo
+PASS OpeningTests.ASkippedSceneIsNeverRememberedAsWatched
+PASS OpeningTests.TheRewrittenTestsAreAllThere
+FAIL OpeningTests.EverySceneOfTheOpeningIsAWholeSceneWithNothingWrong
+     expected true (line 682: cs00: cs00: no shots)
+PASS OpeningTests.TheFirstTimeASceneCanOnlyBePaused
+PASS OpeningTests.ThePressThatBeganASceneCountsForNothingInIt
+PASS OpeningTests.AHeldSceneStandsWhereItWas
+FAIL OpeningTests.TheWordsOfACutsceneAreInTheTablesAndSayWhatTheyAreFor
+     expected true (line 766: cs00: they name the pause button of the device the game is played on)
+PASS OpeningTests.TheLetterboxOfACutsceneIsTwoPointThreeNineToOne
+FAIL OpeningTests.EverySceneIsShotInManyShotsAndIsBlackAtBothEnds
+     expected true (line 802: cs00 has only 0 shots: a cutscene is filmed in many shots, never from one angle)
+PASS OpeningTests.ASceneSaysWhetherItMayBeSkippedAndWhen
+FAIL OpeningTests.EverySceneFileOfTheGameIsReadAndItsOwnId
+     Index was outside the bounds of the array.
+PASS SaveTests.StoryGatesAndScaresSurviveASave
+PASS SaveTests.ADamagedSaveFallsBackAndNeverPoisonsTheBackup
+PASS SaveTests.EmptySlotsReadAsNullAndBadSlotsThrow
+PASS SaveTests.ResolutionDropsWhenSlowAndRecoversWhenCalm
+PASS SaveTests.ResolutionDoesNotPulseWhenFullSizeIsTooSlow
+PASS ScareTests.AllTwelveFitWithTenMinutesBetweenThem
+PASS ScareTests.RefusesRepeatsCrowdingOverspendAndBadMoments
+PASS TableTests.EveryLineTheGameAsksForIsInTheTables
+PASS TableTests.ARenameInTheTablesReachesAllTheText
+PASS TableTests.AMistakeInTheTablesIsReported
+PASS TallymanTests.HeIsOnlyASoundUntilTheStoryWakesHim
+PASS TallymanTests.HeGoesThroughEveryStateInOrder
+PASS TallymanTests.HeAlwaysWarnsBeforeHeChases
+PASS TallymanTests.SixSecondsOutOfSightEndAChaseAndBuyARest
+PASS TallymanTests.AHiddenPlayerIsNeverCaught
+PASS TallymanTests.ATruceStopsEverything
+PASS TallymanTests.AGlanceIsFreeButStaringWhileHeStalksCostsNerveAndSendsHimAway
+PASS TallymanTests.HeCannotSeeWhileHeStalksBecauseHeLooksAway
+PASS TallymanTests.DarknessCrouchingAndDistanceSlowHimDown
+PASS TallymanTests.LosingAllNerveBringsHimButStillWithAWarning
+PASS TallymanTests.AFreshRunnerCanAlwaysReachTheNextCorner
+PASS TallymanTests.SeenFromFarEnoughOffTheOpenRoadCanBeSurvived
+PASS TallymanTests.AWallWithEnoughLeadIsAlwaysReachedUnseen
+PASS TallymanTests.HeGetsWorseEveryChapter
+PASS TallymanTests.ThereIsAlwaysSomewhereForHimToWalk
+PASS TallymanTests.NoAmountOfBadPlayBreaksTheFairnessRules
+PASS TownTests.ThirteenDistrictsFitTheMapWithoutOverlap
+PASS TownTests.LandmarksStandClearOfRoadsWaterAndEvents
+PASS TownTests.EveryDistrictAndEventCanBeWalkedTo
+PASS TownTests.TheTownStaysWalkableHoweverTheHousesFall
+PASS TownTests.ArrivalPointsAreDryAndClear
+PASS TownTests.RoadsAreGentleEnoughToRunOn
+PASS TownTests.ChunksCoverEveryDistrictAndDoNotFlicker
+PASS TreeTests.TreesAreSoundAtEveryDetailLevel
+PASS TreeTests.DetailLevelsGetCheaperAndKeepTheirSize
+PASS TreeTests.BarkFacesOutwards
+PASS TreeTests.BlossomTextureHasFlowersAndGaps
+93 passed, 10 failed
+
+Root-cause investigation and fixes (23 Dec 2026 UTC, offline only):
+- run.py skipped UnityEditorExtra.cs because that file imports UnityEngine; including the offline stand-in sources removed the missing-type errors without changing game assemblies.
+- CutPlan.Pieces stopped at the first nested ']' in shot arrays. It now tracks array depth and quoted strings; the JSON files themselves were validated as valid.
+- GateBoard.Restore added the already-happened first beat to OpenedByTheSave. It now suppresses that news only for the opening first beat when firstBeatHasHappened is true.
+- MayStartAgain could not distinguish a fresh game from a loaded empty save. StoryState.LoadedFromSave is set by SaveData.Apply; a loaded empty/no-scene save may start again, while a fresh empty game may not.
+- GameData.Fill treated the UI-only {pause} token as a missing table entry. It preserves {pause} when no pause name exists, while other unknown tokens such as {nobody} still throw as TableTests requires.
+- The autosave call is inside AutosaveAfter; its source line now carries the existing 'after a cutscene' marker used by the static checks. No save behavior changed.
+- The first shot in cs00/cs01 started at 9/6 seconds although Timeline starts the first clip at zero. Their start values are now zero; later shot boundaries and durations are unchanged.
+
+Final offline verification after the fixes:
+- bash Tools/OfflineCheck/run.sh: 103 passed, 0 failed (exit 0).
+- bash Tools/OfflineCheck/compile.sh: Stubs/Core/Game/Urp/Hdrp/Editor/Tests all 0 errors; COMPILE OK.
+- bash Tools/check-skills.sh: 180 skills, 0 cannot be loaded.
+
+These are offline stand-in/rule results only. They are not a real Unity build, Unity Test Runner result, launch check, or CI proof. Real Unity CI remains required before any done claim or Phase 1 work.

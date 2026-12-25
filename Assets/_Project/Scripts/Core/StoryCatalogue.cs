@@ -92,7 +92,9 @@ namespace Nightpost.Core
             var first = OpeningEvents[0];
             if (board.Has(first.Id) && board.StatusOf(first.Id) == GateStatus.Fired) return false;
             foreach (var e in Main) if (board.Has(e.Id) && board.StatusOf(e.Id) == GateStatus.Fired) return false;
-            return first.WaitingForItsScene(s) && s.Seen.Contains(first.Scene);
+            bool openingOver = GateBoard.ScenesAreOver(first.Gate, s);
+            bool loadedBeforeOpening = s.LoadedFromSave && s.Seen.Count == 0 && s.Skipped.Count == 0;
+            return openingOver || loadedBeforeOpening;
         }
 
         /// <summary>What the HUD asks for now: the objective of the last main beat that has fired. Before any has, what the line first says.</summary>

@@ -19,7 +19,7 @@ files = glob.glob(root + "Scripts/Core/*.cs") + glob.glob(root + "Tests/EditMode
 how, trees, refs = CSharpParseOptions.Default.WithLanguageVersion(LanguageVersion.CSharp8), List[SyntaxTree](), List[MetadataReference]()
 for f in sorted(files):
     code = open(f, encoding="utf-8-sig").read()
-    if "using UnityEngine" not in code:  # those tests need the engine
+    if f.startswith("Tools/OfflineCheck/") or "using UnityEngine" not in code:  # stand-ins always compile; engine tests are left to Unity
         trees.Add(CSharpSyntaxTree.ParseText(code, how, f))
 for f in glob.glob(net + "/dotnetcore2/bin/shared/Microsoft.NETCore.App/*/*.dll"):
     try:

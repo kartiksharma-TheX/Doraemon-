@@ -237,7 +237,8 @@ namespace Nightpost.Core
                 // An event that carries on from a scene has fired once that scene is over, watched or skipped: its autosave was made then. Whatever else it asks of the player, it is done.
                 if (!string.IsNullOrEmpty(e.Scene) && (s.Seen.Contains(e.Scene) || s.Skipped.Contains(e.Scene)) && status[e.Id] != GateStatus.Fired)
                 {
-                    if (status[e.Id] != GateStatus.Pending) opened.Add(e);
+                    bool alreadyHappened = firstBeatHasHappened && e.FiresAnywhere && e.Gate.IsOpen(s) && StoryCatalogue.IsOpening(e.Id);
+                    if (status[e.Id] != GateStatus.Pending && !alreadyHappened) opened.Add(e);
                     status[e.Id] = GateStatus.Fired;
                     e.Grant(s);
                     continue;

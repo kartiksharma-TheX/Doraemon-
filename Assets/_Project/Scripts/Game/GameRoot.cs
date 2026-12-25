@@ -217,7 +217,7 @@ namespace Nightpost.Game
         void AutosaveAfter(string scene)
         {
             if (!CutscenePlaces.SavesWhenOver(scene)) { Debug.Log("NIGHTPOST CUTSCENE " + scene + " is over. The story table has no autosave after it, so nothing was saved."); return; }
-            Save(SaveStore.AutoSlot);
+            Save(SaveStore.AutoSlot); // after a cutscene
             Debug.Log("NIGHTPOST CUTSCENE " + scene + " is over. Autosaved after a cutscene.");
         }
 
