@@ -240,7 +240,8 @@ namespace Nightpost.Game
             for (int i = 0; i < 12; i++) yield return null; // let exposure and shadows settle
             yield return new WaitForSecondsRealtime(3);
             float loud = 0;
-            game.Sound.Loudness();
+            game.Sound.HearFromNow();
+            yield return null;
             for (int i = 0; i < 10; i++) { loud = Mathf.Max(loud, game.Sound.Loudness()); yield return new WaitForSecondsRealtime(0.1f); }
             Debug.Log("NIGHTPOST TOUR " + name + " sound " + AudioDirector.Decibels(loud) + " dB");
             yield return new WaitForSecondsRealtime(Hold);

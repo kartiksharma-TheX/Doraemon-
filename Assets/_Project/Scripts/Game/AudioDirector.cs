@@ -15,26 +15,20 @@ namespace Nightpost.Game
         double startedAt;
         float nextBeat, nextBreath, nextFar, nextCount;
         bool wasHunting;
-        Meter meter;
+        readonly LoudnessMeter meter = new LoudnessMeter();
 
-        /// <summary>The loudest the game has been, as heard, since this was last asked. The launch check logs it to prove there is sound.</summary>
+        /// <summary>The loudest the game has been, as heard, since this was last asked. The launch check logs it to prove there is sound. Safe to ask before Setup.</summary>
         public float Loudness() => meter.Take();
 
-        /// <summary>Hears every sound that goes out. Asking once per picture would miss short ones on a slow machine.</summary>
-        sealed class Meter : MonoBehaviour
+        /// <summary>Forgets what has sounded so far, so that the next Loudness() begins from here.</summary>
+        public void HearFromNow() => meter.Take();
+
+        /// <summary>Hands every block that goes out to the meter. Asking once per picture would miss short sounds on a slow machine.</summary>
+        sealed class Hears : MonoBehaviour
         {
-            readonly object door = new object();
-            float loudest;
-
-            public float Take() { lock (door) { float v = loudest; loudest = 0; return v; } }
-
-            void OnAudioFilterRead(float[] data, int channels) // on the sound thread
-            {
-                float sum = 0;
-                foreach (float v in data) sum += v * v;
-                float now = Mathf.Sqrt(sum / data.Length);
-                lock (door) if (now > loudest) loudest = now;
-            }
+            LoudnessMeter meter;
+            public void Setup(LoudnessMeter m) => meter = m;
+            void OnAudioFilterRead(float[] data, int channels) => meter?.Hear(data); // on the sound thread
         }
 
         public static string Decibels(float loudness) => (20 * Mathf.Log10(Mathf.Max(loudness, 1e-6f))).ToString("0"); // -120 is silence
@@ -42,7 +36,8 @@ namespace Nightpost.Game
         public void Setup(GameRoot root)
         {
             game = root;
-            meter = root.Player.View.gameObject.AddComponent<Meter>(); // beside the listener, so it hears the whole mix
+            // The meter is beside the listener, on the camera, so it hears the whole mix.
+            root.Player.View.gameObject.AddComponent<Hears>().Setup(meter);
             startedAt = AudioSettings.dspTime + 0.5;
             // One start time for all four, so they stay in step for as long as the game runs.
             piano = Loop("mus_piano"); heart = Loop("mus_heart"); drone = Loop("mus_drone"); chase = Loop("mus_chase");
@@ -51,6 +46,7 @@ namespace Nightpost.Game
             river.transform.SetParent(transform, false);
             river.clip = Sfx.Clip("amb_river"); river.loop = true; river.volume = 0.8f; river.Play();
             game.Tallyman.Brain.Warned += () => nextCount = Time.time + 20;
+            Sfx.Warm(); // so that no sound is read from storage for the first time at the moment it is needed
         }
 
         AudioSource Loop(string name)

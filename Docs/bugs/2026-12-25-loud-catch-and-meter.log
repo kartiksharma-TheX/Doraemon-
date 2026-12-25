@@ -1,0 +1,36 @@
+25 Dec 04:30 to 05:05 UTC. Taken over from 2026-12-25-hunt-escape-and-loudness.log (K) and 2026-12-24-loud-catch-hits-late.log.
+
+The complaint, as the launch check puts it (run 51686620455, Android, build of commit 03578ee):
+FAIL  the catches were heard at [-14, -20, -22] dB, the later ones well below the first
+
+What was known before anything was changed:
+ - The same build, three other launches on Android: [-14, -24, -25], [-14, -25, -25], [-14, -25, -25]. PC: -20, -31, -31 four times of four.
+ - In all seven Android launches whose log could be read the game itself said "caught, loud, in front", "caught, quiet", "caught, quiet". So in K's run the loud catch
+   was the one that was measured too quiet. GitHub gave no job log for that run, so nothing more about it is known.
+
+Possible causes of "loud catch measured quiet", likeliest first, each weighed against what was measured here:
+ 1. The meter kept one block of the sound thread, from the moment the picture first asked, and that block was quiet.
+    It cannot be ruled in or out without the emulator. What is certain is that the number was thrown away after the first frame and the staging was never listened to again.
+    For the shortest staging ("too close", 0.6 s) there was very little time to be right in.
+ 2. The meter itself: it took the root mean square of a whole block. Measured on a made-up block with 21 ms of 0.2 in 85 ms of silence: -30 dB for a sound of -14 dB.
+    A block that begins with silence and ends with the hit would be measured far too small. This is real, and was fixed first (see 2026-12-25-loudness-meter.log).
+ 3. The quiet catch is too near the loud one to be told apart when the machine is slow. Measured from the real files, played as the game plays them:
+    loud catch -11.6 dB; quiet catch, full recordings (breath 0.8, chalk 0.6), -21.3 dB. Nine and a half decibels in the file, less once a slow machine clips the first blocks.
+ 4. The sound was read from storage for the first time at the catch. The import settings already unpack short sounds on load (ImportRules.cs), so this is the least likely; it is guarded, not proven.
+
+What was changed, each one thing:
+ a. LoudnessMeter (Scripts/Core): the loudest 50 ms of every block, kept until asked. (cause 2)
+ b. Tallyman.Take: both catches are listened to from the moment before their first sound, and for the whole staging (MusicMix.Claim gives the time:
+    the loud one at least 0.9 s, longer than the shortest staging of 0.6 s). (cause 1)
+ c. The quiet catch: breath at 0.5 and chalk at 0.4 of full volume (were 0.8 and 0.6). Measured from the files: -25.2 dB against the loud catch's -11.6, a gap of 13.6 dB (was 9.7).
+    The design asks that a catch within ten minutes is quiet and the first is loud; no document gives a number. A gap of about 14 dB is this project's choice. (cause 3)
+ d. Sfx.Warm: the five sounds of a hunt are read into memory when the game starts. Guard for cause 4; no red command, because it was never seen alone.
+ e. Tools/check-tour.py: "every catch was heard" and "the loud catch is louder than the quiet ones by more than 6 dB" are now two lines of their own, so a red one says which failed.
+
+Red commands, seconds each: bash Tools/OfflineCheck/run.sh.
+ - TheMeterHearsFiftyMillisecondsOfSoundInABlockOfSilence and two more for a (2026-12-25-loudness-meter.log).
+ - TheQuietCatchIsWellBelowTheLoudOneAndBothAreHeardOnTheSlowestMachine: plays both catches through the meter as the game does, 12 stagings, the sound thread 0 to 0.3 s late.
+ - TheLoudCatchLastsAsLongAsTheShortestStagingAndThenSome.
+The first of these was first written and run before b and c: "0.151 is not above 0.253", so the test was red on the catch as it was.
+
+Not fixed until the build of this commit has been launched on both platforms, more than once each, with the catches logged loud then quiet then quiet at the right levels. See the lines added below.

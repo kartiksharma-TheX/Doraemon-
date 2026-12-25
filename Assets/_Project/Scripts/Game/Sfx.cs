@@ -19,6 +19,18 @@ namespace Nightpost.Game
             return clips[name] = c;
         }
 
+        /// <summary>
+        /// Reads into memory, now, the sounds that must never come late. On a slow phone a catch once reached the mix too late to be measured (see Docs/bugs, 25 December).
+        /// </summary>
+        public static void Warm()
+        {
+            foreach (string name in new[] { "sting_claim", "breath", "chalk_count", "chalk_warn", "sting_hunt" })
+            {
+                var c = Clip(name);
+                if (c != null && c.loadState == AudioDataLoadState.Unloaded) c.LoadAudioData();
+            }
+        }
+
         /// <summary>A step on this ground, never the same recording twice in a row.</summary>
         public static AudioClip Step(string ground)
         {

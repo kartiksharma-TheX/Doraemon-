@@ -45,7 +45,9 @@ check(escapes == 3, f"the player ran from a chase, hid and got away {escapes} ti
 check(any(said.startswith("loads a save") for _, said in him), "a save from before the first catch was loaded")
 check(catches == ["loud", "quiet", "quiet"], f"three catches inside ten minutes, the last after loading that save: {', '.join(catches) or 'none'} (only the first may be loud)")
 heard = [int(m.group(1)) for _, said in him if (m := re.match(r"heard at (-?\d+) dB", said))]
-check(len(heard) == 3 and all(QUIET < h < heard[0] - 6 for h in heard[1:]), f"the catches were heard at {heard} dB, the later ones well below the first")
+check(len(heard) == 3, f"three catches were measured: {heard} dB")
+check(len(heard) == 3 and all(QUIET < h for h in heard), f"every catch was heard: {heard} dB")
+check(len(heard) == 3 and all(h < heard[0] - 6 for h in heard[1:]), f"the loud catch is louder than the quiet ones by more than 6 dB: {heard} dB")
 
 from PIL import Image, ImageStat
 lamps = [f for f in glob.glob(folder + "/*tour-*town-lamp*") if platform in os.path.basename(f) or f.endswith(".png")]

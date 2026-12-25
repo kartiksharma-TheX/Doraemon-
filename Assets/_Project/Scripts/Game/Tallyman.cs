@@ -275,15 +275,24 @@ namespace Nightpost.Game
             peak = 0;
             bool loud = FindRoom(Staging.Of(game.Scares.NextStaging)) && game.Scares.MayStartle(game.Story.Part, game.Story.PlayedSeconds);
             Tell?.Invoke("caught, " + (loud ? "loud, " + how.Name : "quiet"));
+            // Both are measured from before their first sound, so that a slow machine cannot hand the meter a silent first block (Docs/bugs, 25 December).
+            var sound = MusicMix.Claim(loud, how.Seconds);
+            game.Sound.HearFromNow();
             if (loud)
             {
-                Sfx.Play("sting_claim");
+                Sfx.Play("sting_claim", sound.Sting);
                 Stage();
-                yield return Hear(how.Seconds);
+                yield return Hear(sound.Seconds);
+            }
+            else
+            {
+                Sfx.Play("breath", sound.Breath);
+                yield return Hear(0.5f);
+                Sfx.Play("chalk_count", sound.Chalk);
+                yield return Hear(sound.Seconds - 0.5f);
             }
             game.Ui.Lids(true);
             staged = false; Hide();
-            if (!loud) { Sfx.Play("breath", 0.8f); yield return Hear(0.5f); Sfx.Play("chalk_count", 0.6f); yield return Hear(1.4f); }
             Tell?.Invoke("heard at " + AudioDirector.Decibels(peak) + " dB");
             yield return new WaitForSeconds(0.7f);
             Brain.Release();
@@ -293,10 +302,15 @@ namespace Nightpost.Game
 
         float peak;
 
+        // The loudest heard for this long. What sounded in the frame the sound began in does not count: it was heard before it was played.
         IEnumerator Hear(float seconds)
         {
-            game.Sound.Loudness(); // what came before does not count
-            for (float until = Time.time + seconds; Time.time < until;) { peak = Mathf.Max(peak, game.Sound.Loudness()); yield return null; }
+            for (float until = Time.time + seconds, first = Time.time + Time.deltaTime * 0.5f; Time.time < until;)
+            {
+                float now = game.Sound.Loudness();
+                if (Time.time >= first) peak = Mathf.Max(peak, now);
+                yield return null;
+            }
         }
 
         // Turns the staging until no wall stands between him and the player.

@@ -21,6 +21,16 @@ namespace Nightpost.Core
         public float FadeSeconds;
     }
 
+    /// <summary>What a catch sounds like, and for how long it is listened to.</summary>
+    public struct ClaimSound
+    {
+        /// <summary>The one loud moment: he is there, and the full sting hits with him. 0 for a quiet catch.</summary>
+        public float Sting;
+        /// <summary>The dark, the closed eyes, the breath, and the chalk.</summary>
+        public float Breath, Chalk;
+        public float Seconds;
+    }
+
     /// <summary>
     /// The music rules. Four layers share one 32 second clock, so any of them can fade in at any moment and still be in time.
     /// When he is close but not hunting, the music stops: silence is the warning.
@@ -29,6 +39,23 @@ namespace Nightpost.Core
     {
         public const double LoopSeconds = 32;
         public const float NearMetres = 20;
+        /// <summary>
+        /// What the quiet catch is made of, of full volume. With the full recordings (0.8 and 0.6), measured from the files, a quiet catch is heard at -21 dB against a loud one of -12.
+        /// Turned down, it is heard at -25 dB against -12, and still far above the silence the launch check calls -60.
+        /// </summary>
+        public static float QuietBreath = 0.5f, QuietChalk = 0.4f; // settable so that a test can play the old levels beside the new
+        /// <summary>How long the quiet catch is listened to after the chalk begins.</summary>
+        public const float QuietListen = 1.4f;
+        /// <summary>The least time the loud catch is listened to: the sound outlasts even the shortest staging ("too close", 0.6 s), so a slow machine cannot miss the hit.</summary>
+        public const float LoudListen = 0.9f;
+
+        /// <summary>
+        /// What is heard when he has the player. The loud one lasts as long as the staging of that catch shows him, and its sound
+        /// runs a little longer than the shortest staging, so that the hit is heard even on the slowest machine.
+        /// </summary>
+        public static ClaimSound Claim(bool loud, float stagedSeconds)
+            => loud ? new ClaimSound { Sting = 1, Seconds = Math.Max(stagedSeconds, LoudListen) }
+                    : new ClaimSound { Breath = QuietBreath, Chalk = QuietChalk, Seconds = 0.5f + QuietListen };
 
         public static MusicLevels For(in MusicSenses s)
         {

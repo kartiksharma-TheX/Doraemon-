@@ -262,6 +262,9 @@ namespace Nightpost.Core
             new Staging("beside", 90, 0, 0, 0.49f, 0.8f), new Staging("the reach", 25, -0.2f, -14, 0.72f, 1.2f), new Staging("the last count", 180, 0.3f, 6, 0.46f, 1.3f)
         };
 
+        /// <summary>The shortest time he is shown: "too close".</summary>
+        public static float Shortest { get { float s = 99; foreach (var one in all) s = Math.Min(s, one.Seconds); return s; } }
+
         public static Staging Of(int n) => all[n % all.Length];
     }
 }
