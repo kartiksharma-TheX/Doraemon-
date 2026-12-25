@@ -118,7 +118,11 @@ namespace Nightpost.Core
 
         internal string LineOf(string key) => Find(lines, key);
 
-        internal string Fill(string text) => Regex.Replace(text, @"\{(\w+)\}", m => Find(names, m.Groups[1].Value));
+        /// <summary>
+        /// Puts the names into a text of the tables. A token the names do not know, such as {pause}, which is the button of the device the game is played on, is left as it is
+        /// for whoever shows the text to fill in.
+        /// </summary>
+        internal string Fill(string text) => Regex.Replace(text, @"\{(\w+)\}", m => names.TryGetValue(m.Groups[1].Value, out string filled) ? filled : m.Value);
 
         static string Find(Dictionary<string, string> from, string key)
             => from.TryGetValue(key, out string s) ? s : throw new KeyNotFoundException("The data tables have no text for '" + key + "'.");

@@ -8,8 +8,8 @@ using NUnit.Framework;
 namespace Nightpost.Tests
 {
     /// <summary>
-    /// How a new game reaches the town: the opening, its gates, the way out of a scene, and what a save remembers of it.
-    /// Written after the opening was found to be doing a story event's job that no gate guarded.
+    /// How a new game reaches the town, under the owner's cutscene law of 25 December: in a cutscene the player watches and has no control; the first time there is no way out,
+    /// only a pause; once a scene has been watched to the end on this machine it may be left; the autosave goes only at the end of a cutscene.
     /// </summary>
     public class OpeningTests
     {
@@ -24,10 +24,12 @@ namespace Nightpost.Tests
 
         static IEnumerable<StoryEvent> Tied() => OpeningEvents();
 
-        /// <summary>A whole scene as the game needs it: four shots with their four points, one in which the player looks round, a line, a sound, a figure, black at both ends.</summary>
-        static CutPlan PlainScene(bool anytime) => new CutPlan
+        /// <summary>A whole scene as the game needs it: four shots with their four points, one in which the player looks round, a line, a sound, a figure, black at both ends,
+        /// and the words of its corner named.</summary>
+        static CutPlan PlainScene() => new CutPlan
         {
-            id = "t", seconds = 40, skipAnytime = anytime,
+            id = "t", seconds = 40, skip = "onceWatched",
+            skipHint = "h", skipKey = "k", skipTap = "t", pauseHint = "p", paused = "q",
             shots = new[]
             {
                 Shot(1, 0, 10, 0), Shot(2, 10, 20, 100), Shot(3, 20, 30, 0), Shot(4, 30, 40, 0)
@@ -40,13 +42,9 @@ namespace Nightpost.Tests
         };
 
         /// <summary>A whole scene. A test that wants to see its own failure hands in another way of making one, through FreshScene, and takes it away again afterwards.</summary>
-        public static Func<bool, CutPlan> FreshScene;
+        public static Func<CutPlan> FreshScene;
 
-        static CutPlan Scene(bool anytime = false) => (FreshScene ?? PlainScene)(anytime);
-
-        /// <summary>The same whole scene, but the player looks round in none of its shots, so that a test can say where a finger may look round and where it may be still.</summary>
-        static CutPlan SceneWithoutALookRound(bool anytime) { var plan = PlainScene(anytime); plan.shots[1].look = 0; return plan; }
-        static CutPlan SceneWithNoLookRound(bool anytime = false) => (FreshScene ?? SceneWithoutALookRound)(anytime); // a scene in which the player never looks round
+        static CutPlan Scene() => (FreshScene ?? PlainScene)();
 
         static CutShot Shot(int shot, float start, float end, float look)
             => new CutShot { shot = shot, start = start, end = end, look = look, from = Points(0, 1, -1), to = Points(0, 1, 0), lookFrom = Points(0, 1, 2), lookTo = Points(0, 1, 2) };
@@ -83,6 +81,18 @@ namespace Nightpost.Tests
         /// <summary>The machine's memory, told to a story as a new game is told it: every scene of the opening was watched to the end.</summary>
         static void Watch(StoryState s) { s.Seen.UnionWith(Opening); foreach (var scene in Opening) s.SeenFor[scene] = 43; }
 
+        /// <summary>The scene files of the opening, as the game plays them. Empty where there are no files to read, as inside the engine, which has its own way in.</summary>
+        static CutPlan[] Plans()
+        {
+            if (GameData.SourceFolder == null) return new CutPlan[0];
+            var plans = CutPlan.ReadEveryFileIn(Path.Combine(GameData.SourceFolder, "..", "Cutscenes"));
+            Assert.AreEqual(Opening, plans.Select(p => p.id).ToArray(), "the scene files of the opening");
+            return plans;
+        }
+
+        /// <summary>How many [Test] methods this file holds.</summary>
+        static int HowManyTests { get { int n = 0; foreach (var m in typeof(OpeningTests).GetMethods()) foreach (var a in m.GetCustomAttributes(typeof(TestAttribute), true)) n++; return n; } }
+
         // ---- the data ----
 
         [Test]
@@ -115,7 +125,7 @@ namespace Nightpost.Tests
             }
             Check.That(StoryCatalogue.IsFinal(StoryCatalogue.Main[StoryCatalogue.Main.Length - 1].Id));
             Assert.IsFalse(StoryCatalogue.IsFinal("M01"));
-            // The first beat arrives by the car: when the ride down is over, watched or skipped, it fires by itself, wherever the player is.
+            // The first beat arrives by the car: when the ride down is over, watched to the end or left after a first viewing, it fires by itself, wherever the player is.
             var first = Tied().First();
             Assert.AreEqual(StoryCatalogue.Main[0].Id, first.Id, "it is the first beat of the story");
             Check.That(first.Gate.ScenesOver.Contains("cs01"), "and waits for the ride down to be over");
@@ -131,79 +141,91 @@ namespace Nightpost.Tests
             }
         }
 
-        // ---- the gates ----
+        // ---- the gates: what the end of a scene does, and what a save says of it ----
 
         [Test]
-        public void TheOpeningIsSkippableExactlyWhenItsOwnGatesAreOpen()
+        public void ANewGameHasNoWayOutOfItsOpening()
         {
             var s = new StoryState();
             var board = Board();
             var tied = Tied().ToArray();
             Check.That(tied.Length > 0, "something is tied to the opening");
-            // Nothing has fired and nothing is in hand, so the opening may be skipped. Before the scenes are over, each of them stands in the way of the first beat.
             foreach (var e in tied) Assert.AreEqual(GateStatus.Untouched, board.StatusOf(e.Id), e.Id);
-            Check.That(StoryCatalogue.MaySkipOpening(board), "a new game may skip the opening");
+            Assert.IsFalse(StoryCatalogue.MayStartAgain(board, s), "nothing has happened yet, so there is nothing to start again");
+            Assert.IsFalse(StoryCatalogue.MayStartAgain(null, s), "no board");
+            Assert.IsFalse(StoryCatalogue.MayStartAgain(board, null), "no story");
+            Assert.IsFalse(StoryCatalogue.MayStartAgain(new GateBoard(new[] { new StoryEvent { Id = "late", Gate = new TriggerGate { Flags = new[] { "letter_1" }, ScenesOver = new[] { "cs01" } } } }), s),
+                "an event that asks for more than its scene is not waited for");
+
+            // Standing where the first beat is marked does nothing while its scene is not over.
             board.Arrive("M01", s);
             Assert.AreEqual(GateStatus.Untouched, board.StatusOf("M01"), "nor is it marked as reached by standing at its place");
-            Check.That(StoryCatalogue.MaySkipOpening(board), "and still may");
             foreach (var scene in tied[0].Gate.ScenesOver)
             {
                 Assert.AreEqual("seen:" + scene, tied[0].Gate.Blocker(s), "until " + scene + " is over");
                 s.Seen.Add(scene); // in the order they are watched
             }
             s.Seen.Clear();
-            foreach (bool skipped in new[] { false, true }) // and once the scenes are over, nothing else is asked of it
+            Assert.AreEqual(GateStatus.Untouched, board.StatusOf("M01"), "and nothing has fired");
+
+            foreach (bool skipped in new[] { false, true }) // once the scenes are over, nothing else is asked of the first beat
             {
                 var over = new StoryState();
                 if (skipped) over.Skipped.UnionWith(Opening); else over.Seen.UnionWith(Opening);
-                foreach (var e in tied) Check.That(e.Gate.IsOpen(over), e.Id + " asks for nothing besides the scenes, so the opening may be skipped");
+                foreach (var e in tied) Check.That(e.Gate.IsOpen(over), e.Id + " asks for nothing besides the scenes");
             }
-            Assert.AreEqual(GateStatus.Untouched, board.StatusOf("M01"), "and nothing has fired");
-            // An event that also asks for something else is not open, so the opening cannot be skipped past it.
-            var strict = new StoryEvent { Id = "late", Gate = new TriggerGate { Flags = new[] { "letter_1" }, ScenesOver = new[] { "cs01" } } };
-            Assert.IsFalse(strict.Gate.IsOpen(s), "a scene that comes later in the story cannot be skipped to");
-            var strictBoard = new GateBoard(new[] { strict });
-            Check.That(!StoryCatalogue.MaySkipOpening(strictBoard), "an event that asks for more than the scenes is not a way out of the opening");
 
-            // Once the opening is over it is not skippable again: its own event has fired.
+            // Once the opening is over there is nothing to begin again: its own event has fired.
             var first = new StoryState(); var mine = Board();
             foreach (string scene in Opening) first.Skipped.Add(scene);
             Assert.AreEqual(1, mine.SceneOver(Opening[Opening.Length - 1], first), "the last scene fires the first beat");
             Assert.AreEqual(GateStatus.Fired, mine.StatusOf("M01"), "the opening's event has fired");
-            Check.That(!StoryCatalogue.MaySkipOpening(mine), "and the opening cannot be skipped a second time");
+            Check.That(!StoryCatalogue.MayStartAgain(mine, first), "and the story has begun, so there is no starting again");
             Assert.IsFalse(mine.Arrive("M01", first), "nor does arriving fire it again");
             Assert.AreEqual(0, mine.SceneOver(Opening[Opening.Length - 1], first), "nor does a scene");
         }
 
         [Test]
-        public void TheWayOutOfTheOpeningClosesWhenTheStoryHasBegun()
+        public void ThePlayerMayBeginAgainOnlyBeforeAnythingHasHappened()
         {
-            // The title asks this question before it offers to skip the opening, so it must be no once the story has begun, and when there is no story to ask.
-            Check.That(!StoryCatalogue.MaySkipOpening(null), "no board, no way out");
-            Check.That(StoryCatalogue.MaySkipOpening(Board()), "a new game, with the opening ahead of it");
-            var begun = new StoryState(); var board = Board();
-            foreach (string scene in Opening) begun.Seen.Add(scene);
-            board.SceneOver(Opening[Opening.Length - 1], begun);
-            Check.That(!StoryCatalogue.MaySkipOpening(board), "the opening was watched: it cannot be skipped afterwards");
-            Assert.AreEqual(0, board.Refresh(begun), "and refreshing fires nothing more");
-            Check.That(!StoryCatalogue.MaySkipOpening(board), "nor afterwards");
+            // The story was told of both scenes, and nothing has fired: the player has watched the opening and stands in its first moments.
+            var s = new StoryState(); Watch(s); var board = Board();
+            Assert.AreEqual(GateStatus.Untouched, board.StatusOf("M01"));
+            Check.That(StoryCatalogue.MayStartAgain(board, s), "watched, and the first beat not yet fired: it may be begun again");
+            Assert.AreEqual(0, board.Arrive("M01", s), "standing where it is marked does not fire it");
+            Check.That(StoryCatalogue.MayStartAgain(board, s), "and still it may");
+
+            // One scene short of the two: the player is still in the opening, and has no use for it.
+            var half = new StoryState(); half.Seen.Add("cs00");
+            Assert.IsFalse(StoryCatalogue.MayStartAgain(Board(), half), "the ride down is not over");
+
+            // The first beat has fired: the story has begun, and nothing of it may be undone by starting again.
+            Assert.AreEqual(1, board.CutsceneOver("cs01", s), "the end of the ride down fires the first beat");
+            Check.That(!StoryCatalogue.MayStartAgain(board, s), "the story has begun: no starting again");
+
             // A save of a later chapter, in the town: the machine has watched the opening, as it has every time a save of the town is loaded.
             var far = new StoryState { Chapter = 2 }; var later = Board();
             far.Seen.UnionWith(Opening);
             var news = new List<StoryEvent>();
             new SaveData { chapter = 2, seenScenes = new List<string>(Opening), items = new List<string> { "satchel", "lamp" } }.Apply(far, later, new ScareBudget(), news);
-            Check.That(!StoryCatalogue.MaySkipOpening(later), "nor in a later chapter, after a save");
+            Check.That(!StoryCatalogue.MayStartAgain(later, far), "nor in a later chapter, after a save");
             Assert.AreEqual(GateStatus.Fired, later.StatusOf("M01"));
+
+            // The first beat happened, and the opening's own event has somehow not fired: a later beat has fired, so the story has begun all the same.
+            var later2 = new StoryState(); Watch(later2); var board2 = Board();
+            board2.Restore(new[] { "M02" }, new string[0], later2);
+            Assert.AreEqual(GateStatus.Fired, board2.StatusOf("M02"));
+            Check.That(!StoryCatalogue.MayStartAgain(board2, later2), "a beat after the first has fired, so the story has begun");
         }
 
         [Test]
-        public void WatchingOrSkippingTheOpeningCarriesTheStoryOn()
+        public void TheEndOfACutsceneCarriesTheStoryOnWhetherItWasWatchedOrSkipped()
         {
             // The rules on events made for the purpose, so that each can go wrong one at a time.
             string[] both = { "cs00", "cs01" };
-            var first = new StoryEvent { Id = "A1", Gate = new TriggerGate { ScenesOver = both, Watched = new string[0], Flags = new string[0] } };                                        // opens when both scenes are over, and asks for nothing else
-            var after = new StoryEvent { Id = "A2", Gate = new TriggerGate { ScenesOver = new[] { "cs01" }, Flags = new[] { "letter_1" } } }; // asks for something else as well
-            var other = new StoryEvent { Id = "A3", Gate = new TriggerGate { ScenesOver = new[] { "cs00" } } };                             // the first scene is enough for it
+            var first = new StoryEvent { Id = "A1", Gate = new TriggerGate { ScenesOver = both, Watched = new string[0], Flags = new string[0] } };   // opens when both are over
+            var after = new StoryEvent { Id = "A2", Gate = new TriggerGate { ScenesOver = new[] { "cs01" }, Flags = new[] { "letter_1" } } };      // asks for something else as well
+            var other = new StoryEvent { Id = "A3", Gate = new TriggerGate { ScenesOver = new[] { "cs00" } } };                                 // the first scene is enough for it
             var board = new GateBoard(new[] { first, after, other });
             var s = new StoryState();
             int fired = 0;
@@ -215,7 +237,7 @@ namespace Nightpost.Tests
             Assert.AreEqual(1, board.SceneOver("cs00", s), "the first scene fires the one event it opens");
             Assert.AreEqual(GateStatus.Fired, board.StatusOf("A3"));
             Assert.AreEqual(GateStatus.Untouched, board.StatusOf("A1"), "the second scene has not been through");
-            Assert.IsFalse(s.Seen.Contains("cs00"), "the scene does not count as watched: it was skipped");
+            Assert.IsFalse(s.Seen.Contains("cs00"), "the scene does not count as watched: it was left by the way out");
             Check.That(s.Skipped.Contains("cs00"), "but it is marked as skipped");
 
             s.Skipped.Add("cs01");
@@ -227,7 +249,7 @@ namespace Nightpost.Tests
             Assert.AreEqual(2, fired);
             Assert.AreEqual(0, board.SceneOver("cs01", s), "a scene does not carry the story on twice");
 
-            // And the game's own first beat, as the game plays it: the scene is over, and the beat fires there and then.
+            // And the game's own first beat, as the game plays it: a scene ends, and the beat fires there and then, watched or skipped.
             foreach (bool watched in new[] { false, true })
             {
                 GameData.Reload();
@@ -235,10 +257,10 @@ namespace Nightpost.Tests
                 int count = 0;
                 real.Fired += e => count++;
                 if (watched) mine.Seen.Add("cs00"); else mine.Skipped.Add("cs00");
-                Assert.AreEqual(0, real.SceneOver("cs00", mine), "the night before opens nothing by itself");
+                Assert.AreEqual(0, real.CutsceneOver("cs00", mine), "the night before opens nothing by itself");
                 Assert.AreEqual(GateStatus.Untouched, real.StatusOf("M01"));
                 if (watched) mine.Seen.Add("cs01"); else mine.Skipped.Add("cs01");
-                Assert.AreEqual(1, real.SceneOver("cs01", mine), "the ride down opens the first beat");
+                Assert.AreEqual(1, real.CutsceneOver("cs01", mine), "the ride down opens the first beat");
                 Assert.AreEqual(1, count, "the night before opens nothing; the ride down opens one beat");
                 Assert.AreEqual(1, StoryCatalogue.OpeningEvents.Length, "the first beat is the only one that waits for the opening's scenes in the tables as they are");
                 Assert.AreEqual(GateStatus.Fired, real.StatusOf("M01"));
@@ -247,32 +269,39 @@ namespace Nightpost.Tests
                 Assert.AreEqual("Find the lamp in the winding house", StoryCatalogue.Objective(real));
                 Assert.AreEqual(0, real.Refresh(mine), "and once");
                 Assert.AreEqual(0, real.CatchUp(mine), "nor does a save's catch-up fire it again");
-                if (watched) Assert.AreEqual(0, mine.Skipped.Count, "a scene watched is not marked as skipped");
+                if (watched) Assert.AreEqual(0, mine.Skipped.Count, "a scene watched to the end is not marked as skipped");
                 else Assert.AreEqual(2, mine.Skipped.Count);
             }
         }
 
         [Test]
-        public void AnEventThatWaitsForScenesIsNotFiredByArrivingAtItsPlace()
+        public void AnEventThatCarriesOnFromASceneHasFiredOnceTheSceneIsOverHoweverItStandsOtherwise()
         {
-            var s = new StoryState();
-            var board = Board();
-            int said = 0;
-            board.NotYet += (e, why) => said++;
-            Assert.IsFalse(board.Arrive("M01", s), "standing where the first beat is marked does nothing while the opening is not over");
-            Assert.AreEqual(GateStatus.Untouched, board.StatusOf("M01"), "an event that waits for scenes is not marked as reached early: the scenes fire it wherever the player stands");
-            Assert.AreEqual(0, said, "so there is nothing to tell the player");
-            Assert.IsFalse(board.Arrive("M01", s));
-            Assert.AreEqual(0, said, "nor on a second visit");
-            Assert.AreEqual(0, board.SceneOver("cs00", s), "the night before is not the one it waits for");
-            Assert.AreEqual(1, board.SceneOver("cs01", s));
-            Assert.IsFalse(board.Arrive("M01", s), "nothing more happens at its place afterwards either");
-            Assert.AreEqual(GateStatus.Fired, board.StatusOf("M01"), "it was the scene that fired it, wherever the player stood");
-            Assert.AreEqual(0, board.SceneOver("cs01", s), "and it fires once");
+            // An event whose own gate asks for something besides its scene still fires when the scene ends: the scene is its trigger, and the gate is not asked again.
+            GameData.Reload();
+            var mine = new StoryState(); var board = Board();
+            Assert.AreEqual("M01", CutscenePlaces.EventOf("cs01").Id, "the ride down carries on from the first beat");
+            Assert.IsNull(CutscenePlaces.EventOf("cs00"), "the night before carries on from nothing: it comes first");
+            Assert.IsFalse(CutscenePlaces.SavesWhenOver("cs00"), "the game does not save after the night before");
+            Assert.IsTrue(CutscenePlaces.SavesWhenOver("cs01"), "it saves once the ride down is over");
+
+            // The story is in a later chapter already: the first beat's own gate would say "past it", and it fires all the same.
+            mine.Chapter = 3;
+            Assert.IsFalse(StoryCatalogue.EventOf("cs01").Gate.IsOpen(mine), "its own gate is not open");
+            Assert.AreEqual(1, board.CutsceneOver("cs01", mine), "and still the end of the scene fires it");
+            Assert.AreEqual(GateStatus.Fired, board.StatusOf("M01"));
+            Check.That(mine.Skipped.Contains("cs01"), "it was not watched to the end, so it counts as skipped, not as watched");
+            Assert.IsFalse(mine.Seen.Contains("cs01"));
+
+            // A scene nobody has heard of fires nothing and breaks nothing.
+            Assert.AreEqual(0, board.CutsceneOver("cs99", mine));
+            Assert.AreEqual(0, board.CutsceneOver(null, mine));
+            Assert.AreEqual(0, board.CutsceneOver("", mine));
+            Assert.AreEqual(0, board.CutsceneOver("cs99", null));
         }
 
-        [Test]
-        public void ASkippedOpeningCountsAsOverButIsNotRemembered()
+        /// <summary>Left by the way out, after a first viewing, is not watched: the story goes on, and the machine remembers nothing of it.</summary>
+        void AnOpeningLeftByTheWayOutCountsAsOverButIsNotRemembered()
         {
             var s = new StoryState();
             var board = Board();
@@ -302,10 +331,111 @@ namespace Nightpost.Tests
             Assert.AreEqual(0, s.Skipped.Count, "watched, not skipped");
             Assert.AreEqual("Find the lamp in the winding house", StoryCatalogue.Objective(board));
         }
+        
+
+        [Test]
+        public void WatchingTheOpeningCarriesTheStoryOn()
+        {
+            var s = new StoryState();
+            var board = Board();
+            int fired = 0;
+            board.Fired += e => fired++;
+            // In the order the game does it: a scene is watched to the end, then it is over.
+            s.Seen.Add("cs00");
+            Assert.AreEqual(0, board.SceneOver("cs00", s));
+            Assert.AreEqual(GateStatus.Untouched, board.StatusOf("M01"));
+            s.Seen.Add("cs01");
+            Assert.AreEqual(1, board.SceneOver("cs01", s));
+            Assert.AreEqual(1, fired);
+            Assert.AreEqual(GateStatus.Fired, board.StatusOf("M01"));
+            Check.That(s.Items.Contains("satchel"));
+            Assert.AreEqual(0, s.Skipped.Count, "watched to the end, not left by the way out");
+            Assert.AreEqual("Find the lamp in the winding house", StoryCatalogue.Objective(board));
+        }
+
+        [Test]
+        public void TheAutosaveOfTheGameIsWhereTheStoryTableSaysACutsceneEndsAndNowhereElse()
+        {
+            // The owner's law: the autosave goes only at the end of a cutscene. The story table says which cutscene; the game asks it, and saves nowhere else.
+            GameData.Reload();
+            foreach (var scene in Opening)
+            {
+                var own = CutscenePlaces.EventOf(scene);
+                if (!CutscenePlaces.SavesWhenOver(scene)) continue;
+                Check.That(own != null && own.AutosaveAfter, scene + ": the story table says both that it carries on from " + (own == null ? "nothing" : own.Id) + " and that the game saves after it");
+            }
+            int saves = 0;
+            foreach (var e in StoryCatalogue.Main)
+            {
+                if (!e.AutosaveAfter) continue;
+                saves++;
+                Check.That(!string.IsNullOrEmpty(e.Scene), e.Id + " says the game saves after it, and names no cutscene: the autosave goes only at the end of a cutscene");
+                Assert.IsTrue(CutscenePlaces.SavesWhenOver(e.Scene), e.Id + ": and the game knows to save once " + e.Scene + " is over");
+            }
+            Assert.AreEqual(1, saves, "in the story table as it stands, the one autosave is the end of the opening");
+            Assert.IsTrue(StoryCatalogue.Main[0].AutosaveAfter, "and it is the first beat");
+
+            if (GameData.SourceFolder == null) return;
+            string game = File.ReadAllText(Path.Combine(GameData.SourceFolder, "..", "..", "Scripts", "Game", "GameRoot.cs"));
+            int calls = 0, ends = 0;
+            foreach (var line in game.Split('\n'))
+            {
+                if (!line.Contains("Save(SaveStore.AutoSlot)")) continue;
+                calls++;
+                if (line.Contains("after a cutscene")) ends++;
+            }
+            Assert.IsTrue(calls > 0 && calls == ends, (calls - ends) + " places in the game save without being the end of a cutscene");
+            Assert.AreEqual(0, System.Text.RegularExpressions.Regex.Matches(game, @"Save\(SaveStore\.AutoSlot[^)]").Count, "a place in the game saves without being the end of a cutscene");
+        }
+
+        [Test]
+        public void WhatWasWatchedToTheEndIsRememberedForTheNextTimeOnThisMachine()
+        {
+            // The game writes it down when a scene is watched to the end, and nowhere else. A skipped scene is never written.
+            Store.RememberWatched("cs00", 43);
+            Store.RememberWatched("cs01", 86);
+            Check.That(Store.HasSeen, "the memory has a file once something has been written in it");
+            var again = new SaveStore(savesDir, new SystemCodec()); // the next start of the game
+            var kept = again.ReadSeen();
+            Assert.AreEqual(2, kept.Count, "the next start of the game knows both scenes");
+            Assert.AreEqual(43f, kept.Single(x => x.id == "cs00").seconds, 0.01f);
+            Assert.AreEqual(86f, kept.Single(x => x.id == "cs01").seconds, 0.01f);
+
+            again.RememberWatched("cs01", 20); // watched again, and less of it this time: what was remembered whole stays
+            again.RememberWatched("cs01", 90); // watched whole again: the longer time is kept
+            again.RememberWatched("", 5);
+            var merged = again.ReadSeen();
+            Assert.AreEqual(2, merged.Count, "a scene remembered again is not there twice");
+            Assert.AreEqual(90f, merged.Single(x => x.id == "cs01").seconds, 0.01f);
+            Assert.AreEqual(43f, merged.Single(x => x.id == "cs00").seconds, 0.01f, "and nothing else in the file is lost by it");
+
+            again.ForgetSeen();
+            Assert.IsFalse(again.HasSeen, "forgotten");
+            Assert.AreEqual(0, again.ReadSeen().Count);
+        }
+        [Test]
+        public void AnEventThatWaitsForScenesIsNotFiredByArrivingAtItsPlace()
+        {
+            var s = new StoryState();
+            var board = Board();
+            int said = 0;
+            board.NotYet += (e, why) => said++;
+            Assert.IsFalse(board.Arrive("M01", s), "standing where the first beat is marked does nothing while the opening is not over");
+            Assert.AreEqual(GateStatus.Untouched, board.StatusOf("M01"), "an event that waits for scenes is not marked as reached early: the scenes fire it wherever the player stands");
+            Assert.AreEqual(0, said, "so there is nothing to tell the player");
+            Assert.IsFalse(board.Arrive("M01", s));
+            Assert.AreEqual(0, said, "nor on a second visit");
+            Assert.AreEqual(0, board.SceneOver("cs00", s), "the night before is not the one it waits for");
+            Assert.AreEqual(1, board.SceneOver("cs01", s));
+            Assert.IsFalse(board.Arrive("M01", s), "nothing more happens at its place afterwards either");
+            Assert.AreEqual(GateStatus.Fired, board.StatusOf("M01"), "it was the scene that fired it, wherever the player stood");
+            Assert.AreEqual(0, board.SceneOver("cs01", s), "and it fires once");
+        }
 
         [Test]
         public void ASaveFromBeforeTheOpeningWasWrittenStillLoads()
         {
+            GameData.Reload(); // the tables as they are on disk: what an earlier test's saves made happen is forgotten with them
             GameData.Reload(); // the tables as they are on disk: what an earlier test's saves made happen is forgotten with them
             // Saved after the first beat had fired, as every save was until 25 December. The machine has watched the opening, as it has every time a save of the town is loaded.
             var old = new SaveData();
@@ -318,7 +448,7 @@ namespace Nightpost.Tests
             Assert.IsFalse(s.Skipped.Contains("cs01"), "and none is skipped");
             Assert.IsEmpty(board.OpenedByTheSave, "a beat the save lists as fired is not news");
             Assert.IsEmpty(news, "nor is it opened afresh");
-            Check.That(!StoryCatalogue.MaySkipOpening(board), "the story has begun in it, so the opening is not skippable");
+            Check.That(!StoryCatalogue.MayStartAgain(board, s), "the story has begun in it, so there is no starting again");
 
             // Saved before the first beat, by the first version of the game: the machine has watched nothing either.
             var news2 = new List<StoryEvent>();
@@ -327,7 +457,7 @@ namespace Nightpost.Tests
             Assert.AreEqual(0, s2.Seen.Count, "nothing has been watched");
             Assert.IsEmpty(news2, "and nothing opens: the town begins with nothing yet");
             Assert.IsEmpty(board2.OpenedByTheSave, "and nothing is news");
-            Check.That(StoryCatalogue.MaySkipOpening(board2), "in it the opening can still be skipped");
+            Check.That(StoryCatalogue.MayStartAgain(board2, s2), "in it the opening is still ahead of the player");
 
             // A save made in the town was made after the opening's scenes. The scenes are not listed in it, and neither is the first beat, because the town begins with it.
             var inTown = new SaveData { chapter = 1, seenScenes = new List<string> { "cs00", "cs01" }, items = new List<string> { "satchel" }, flags = new List<string> { "opening_done" } };
@@ -338,7 +468,7 @@ namespace Nightpost.Tests
             Assert.IsEmpty(boardTown.OpenedByTheSave, "and it is no news: it is what the town begins with");
             Assert.IsEmpty(newsTown, "so there is no card for it either");
             Check.That(sTown.Items.Contains("satchel"), "and what it gave was given, as the first game gave it");
-            Check.That(!StoryCatalogue.MaySkipOpening(boardTown), "in the town the opening is behind the player");
+            Check.That(!StoryCatalogue.MayStartAgain(boardTown, sTown), "in the town the opening is behind the player");
 
             // The same town, in a save from before the flag was written: the first beat has happened all the same, and the save says nothing of it.
             var town = new SaveData { chapter = 1, seenScenes = new List<string> { "cs00", "cs01" }, items = new List<string> { "satchel" } };
@@ -368,7 +498,7 @@ namespace Nightpost.Tests
             Assert.IsFalse(sNone.Flags.Contains(StoryCatalogue.OpeningFlag), "but its flag is not added: it did not happen");
             Assert.IsEmpty(newsNone);
             Assert.IsEmpty(boardNone.OpenedByTheSave);
-            Check.That(StoryCatalogue.MaySkipOpening(boardNone), "and the opening is still ahead of the player");
+            Check.That(StoryCatalogue.MayStartAgain(boardNone, sNone), "and the opening is still ahead of the player");
 
             // A save further on than the first beat, from before its flag was written: the player is past it, so it has happened.
             var later = new SaveData { chapter = 2, seenScenes = new List<string> { "cs00", "cs01" }, items = new List<string> { "satchel", "lamp" } };
@@ -437,7 +567,7 @@ namespace Nightpost.Tests
             Assert.IsEmpty(news2);
             Check.That(empty.Items.Contains("satchel"), "what the save held is held still");
             Assert.IsFalse(empty.Flags.Contains(StoryCatalogue.OpeningFlag), "but its flag is not added: it did not happen");
-            Check.That(StoryCatalogue.MaySkipOpening(board2), "and the opening is still ahead of the player");
+            Check.That(StoryCatalogue.MayStartAgain(board2, empty), "and the opening is still ahead of the player");
         }
 
         [Test]
@@ -536,44 +666,147 @@ namespace Nightpost.Tests
             finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
         }
 
-        // ---- a scene watched before, and the way out of any scene ----
+        // ---- the rest of what a save says of the opening ----
 
         [Test]
-        public void ASceneWatchedBeforeBeginsAgainAtItsStartAndAStrictOneWhereItWasLeft()
-        {
-            var open = Scene(true); // may be skipped at any time, as the opening's scenes are
-            Assert.AreEqual(0f, open.StartFor(30f), "the Bible: it is skipped by the player, from its first picture");
-            Assert.AreEqual(0f, open.StartFor(0f));
-            Assert.AreEqual(0f, open.StartFor(float.MaxValue));
+        public void TheRewrittenTestsAreAllThere() => Assert.AreEqual(35, HowManyTests, "a test of the opening was lost in the rewrite");
 
-            var strict = Scene(false); // may only be skipped once it has been seen, as the Bible asks of every other scene
-            Assert.AreEqual(0f, strict.StartFor(0f), "never begun: from the start");
-            Assert.AreEqual(0f, strict.StartFor(40f), "watched to the end: from the start");
-            Assert.AreEqual(0f, strict.StartFor(float.MaxValue), "known to have been watched, without the seconds");
-            Assert.AreEqual(22.5f, strict.StartFor(20.5f), 0.001f, "stopped at 20.5 s: the sound at 22.5 was never heard");
-            Assert.AreEqual(4f, strict.StartFor(0.5f), 0.001f, "stopped in the black: the first line was never read");
-            Assert.AreEqual(32.5f, strict.StartFor(30f), 0.001f, "stopped at 30 s: the figure that comes at 32.5 was never seen");
-            Assert.AreEqual(0f, strict.StartFor(33f), 0.001f, "after that nothing new is left, so it begins again at the start");
+        // ---- a cutscene: the player watches, and has no control ----
+
+        [Test]
+        public void EverySceneOfTheOpeningIsAWholeSceneWithNothingWrong()
+        {
+            foreach (var plan in Plans())
+            {
+                var bad = plan.Problems();
+                Check.That(bad.Count == 0, plan.id + ": " + string.Join(" | ", bad));
+            }
         }
 
         [Test]
-        public void NothingButTheScenesIsAskedOfAnEventTheyCarryOnFrom()
+        public void TheFirstTimeASceneCanOnlyBePaused()
         {
-            var gate = new TriggerGate { ScenesOver = new[] { "cs00", "cs01" } };
-            var s = new StoryState();
-            Assert.AreEqual("seen:cs00", gate.Blocker(s));
-            s.Skipped.Add("cs00");
-            Assert.AreEqual("seen:cs01", gate.Blocker(s), "a scene skipped by the player is over as well as one watched");
-            s.Seen.Add("cs01");
-            Check.That(gate.IsOpen(s));
-            Assert.IsFalse(s.Seen.Contains("cs00"), "and it does not count as watched");
-            // An event that merely follows on from a scene must have it watched: a skip does not stand in for it.
-            var strict = new TriggerGate { Watched = new[] { "cs00" }, ScenesOver = new string[0] };
-            Assert.AreEqual("seen:cs00", strict.Blocker(s), "a scene that was skipped does not open an event that needs it watched");
-            Assert.IsFalse(strict.OpensWhenTheyAreOver, "nor does such an event open by itself");
-            s.Seen.Add("cs00");
-            Check.That(strict.IsOpen(s));
-            Assert.IsFalse(new TriggerGate { ScenesOver = new[] { "cs00" }, MinChapter = 2 }.OpensWhenTheyAreOver, "an event of a later chapter is not opened by a scene alone");
+            foreach (var plan in Plans())
+            {
+                Check.That(plan.skip == "none" || plan.skip == "onceWatched", plan.id + " names no way out the law knows: '" + plan.skip + "'");
+                Check.That(!plan.SkippableOnceWatched || plan.skip == "onceWatched");
+                // The first time there is no way out, whatever is pressed: not a key, not a tap, not a finger being drawn to look round.
+                for (int frame = 0; frame < 3; frame++)
+                    foreach (bool looking in new[] { false, true })
+                        Assert.IsFalse(CutPlan.LeavesNow(false, true, looking), plan.id + ": the first viewing has a way out in it");
+                Assert.IsFalse(CutPlan.LeavesNow(false, false, false), "nor does nothing pressed leave it");
+                // The same press, once the scene was watched to the end before, is the way out. A finger being drawn is looking round, and stays in.
+                Assert.IsTrue(CutPlan.LeavesNow(true, true, false), "once watched, a fresh press leaves it");
+                Assert.IsFalse(CutPlan.LeavesNow(true, true, true), "a finger drawn across the screen looks round, it does not leave");
+                Assert.IsFalse(CutPlan.LeavesNow(true, false, false), "and a press that is not fresh leaves nothing");
+
+                // The one thing the player may do the first time is hold it still.
+                Assert.IsTrue(CutPlan.PausedThisFrame(true, false), "the pause key pauses it");
+                Assert.IsTrue(CutPlan.PausedThisFrame(false, true), "and so does a finger held still");
+                Assert.IsFalse(CutPlan.PausedThisFrame(false, false), "and nothing else does");
+
+                // What is written small in the corner the first time says how to pause, and nothing of a way out.
+                foreach (bool touch in new[] { false, true })
+                {
+                    Assert.AreEqual(plan.pauseHint, plan.CornerText(false, touch, false), plan.id + ": the first viewing is told how to pause, and nothing else");
+                    Assert.AreEqual(plan.paused, plan.CornerText(false, touch, true), plan.id + ": while paused it says so");
+                    Assert.AreEqual(plan.paused, plan.CornerText(true, touch, true), plan.id + ": and so it does on a second viewing");
+                    string second = plan.CornerText(true, touch, false);
+                    if (plan.SkippableOnceWatched)
+                    {
+                        Check.That(second.Contains(plan.skipHint), plan.id + ": once watched, it says it may be skipped");
+                        Check.That(second.Contains(touch ? plan.skipTap : plan.skipKey), plan.id + ": and how, for " + (touch ? "a finger" : "a key"));
+                    }
+                    else Assert.AreEqual(plan.pauseHint, second, plan.id + ": a scene with no way out at all says how to pause every time");
+                }
+            }
+        }
+
+        [Test]
+        public void ThePressThatBeganASceneCountsForNothingInIt()
+        {
+            // The button that began the game, and whatever else is pressed as the scene comes up, is still down in its first half second.
+            foreach (var plan in Plans())
+            {
+                Assert.IsFalse(CutPlan.PressCounts(0f), plan.id);
+                Assert.IsFalse(CutPlan.PressCounts(CutPlan.PressThatBeginsCountsFor - 0.01f), plan.id + ": a press in the first half second is the one that began it");
+                Assert.IsTrue(CutPlan.PressCounts(CutPlan.PressThatBeginsCountsFor), plan.id + ": from half a second in, a press is the player's own");
+                Assert.IsTrue(CutPlan.PressCounts(plan.seconds / 2f), plan.id);
+            }
+            Assert.IsFalse(CutPlan.PressCounts(-1f), "a scene not begun has no press in it");
+            Check.That(CutPlan.PressThatBeginsCountsFor >= 0.25f && CutPlan.PressThatBeginsCountsFor <= 1f, "the press that began a scene is given a quarter of a second to a second to be let go");
+        }
+
+        [Test]
+        public void AHeldSceneStandsWhereItWas()
+        {
+            var watch = new CutPlan.PauseWatch();
+            Assert.IsFalse(watch.Held);
+            Assert.AreEqual(new CutPlan.Standing(3f, 12f).Seconds, watch.Feed(3f, 12f).Seconds, 0.001f, "playing: it stands where it is");
+            Assert.AreEqual(12f, watch.Now.Turn, 0.001f);
+            watch.Held = true; // paused: the time goes on outside, and the scene stays
+            var held = watch.Feed(4f, 20f);
+            Assert.AreEqual(3f, held.Seconds, 0.001f, "held, it is the same moment as before");
+            Assert.AreEqual(12f, held.Turn, 0.001f, "and the head is where it was");
+            Assert.AreEqual(3f, watch.Feed(9f, 40f).Seconds, 0.001f, "however long it is held");
+            watch.Held = false;
+            var on = watch.Feed(4.1f, 13f);
+            Assert.AreEqual(4.1f, on.Seconds, 0.001f, "let go, it goes on from where the game's own time is");
+            Assert.AreEqual(13f, on.Turn, 0.001f);
+            Assert.AreEqual(4.1f, watch.Now.Seconds, 0.001f);
+        }
+
+        [Test]
+        public void TheWordsOfACutsceneAreInTheTablesAndSayWhatTheyAreFor()
+        {
+            foreach (var plan in Plans())
+            {
+                var pause = GameData.FindLine(plan.pauseHint);
+                Check.That(!string.IsNullOrEmpty(pause), plan.id + ": the words that say how to pause are in the Names table");
+                Check.That(pause.Contains("{pause}"), plan.id + ": they name the pause button of the device the game is played on");
+                Check.That(!string.IsNullOrEmpty(GameData.FindLine(plan.paused)), plan.id + ": the words that say it is paused are in the Names table");
+                Check.That(!plan.paused.Contains("Escape"), plan.id + ": the words that say it is paused do not name one device's key");
+                if (plan.SkippableOnceWatched)
+                    foreach (var key in new[] { plan.skipHint, plan.skipKey, plan.skipTap })
+                        Check.That(!string.IsNullOrEmpty(GameData.FindLine(key)), plan.id + ": " + key + " is in the Names table");
+                // Subtitles are always on: every line a scene shows has its words in the tables.
+                Check.That(plan.captions.Length > 0, plan.id + " says something");
+                foreach (var c in plan.captions) Check.That(!string.IsNullOrEmpty(GameData.FindLine(c.line)), plan.id + ": subtitle " + c.line + " has its words in the tables");
+            }
+            Check.That(!string.IsNullOrEmpty(GameData.FindLine("start_again")) && !string.IsNullOrEmpty(GameData.FindLine("start_again_ask")), "the pause menu can say Start again, and ask first");
+        }
+
+        [Test]
+        public void TheLetterboxOfACutsceneIsTwoPointThreeNineToOne()
+        {
+            Assert.AreEqual(2.39f, CutPlan.LetterboxAspect, 0.0001f);
+            Assert.AreEqual(138f, CutPlan.BarHeight(1920, 1080), 1f, "a full HD screen: a bar above and a bar below");
+            Assert.AreEqual(115f, CutPlan.BarHeight(1280, 720), 1f, "a small screen: the same picture, smaller bars");
+            Assert.AreEqual(146f, CutPlan.BarHeight(1920, 1080) + 8f, 1f);
+            Assert.AreEqual(0f, CutPlan.BarHeight(1000, 400), "a screen wider than the film has no bars");
+            Assert.AreEqual(0f, CutPlan.BarHeight(0, 0));
+            foreach (var plan in Plans())
+            {
+                // The film's own picture lies between the bars: no taller than 2.39 to 1 of the width of the screen.
+                float height = 1920 / CutPlan.LetterboxAspect;
+                Assert.LessOrEqual(height + 2 * CutPlan.BarHeight(1920, 1080), 1080.5f, plan.id);
+                Assert.AreEqual(1080f, height + 2 * CutPlan.BarHeight(1920, 1080), 0.01f, "and the bars are what is left over");
+            }
+        }
+
+        [Test]
+        public void EverySceneIsShotInManyShotsAndIsBlackAtBothEnds()
+        {
+            foreach (var plan in Plans())
+            {
+                Check.That(plan.shots.Length >= 5, plan.id + " has only " + plan.shots.Length + " shots: a cutscene is filmed in many shots, never from one angle");
+                Assert.AreEqual(1f, plan.Black(0f), 0.001f, plan.id + " begins on black");
+                Assert.AreEqual(1f, plan.Black(plan.seconds), 0.001f, plan.id + " ends on black");
+                Assert.AreEqual(1f, plan.Black(plan.seconds + 5f), 0.001f, plan.id + ": and stays black after its end");
+                Assert.AreEqual(0f, plan.Black(plan.seconds / 2f), 0.01f, plan.id + ": in the middle there is a picture");
+                Assert.AreEqual(0f, plan.shots[0].start, 0.001f, plan.id + ": the scene begins with its first shot, never in the middle of it");
+                Assert.AreEqual(0, plan.Problems().Count, string.Join(" | ", plan.Problems()));
+            }
         }
 
         [Test]
@@ -581,182 +814,64 @@ namespace Nightpost.Tests
         {
             // A whole scene: every shot has its four points, as the game needs them.
             var plan = Scene();
-            Check.That(plan.Problems(true).Count == 0, "a plain scene has nothing wrong with it: " + string.Join(" | ", plan.Problems(true)));
-            Assert.IsFalse(plan.SkippableFromTheStart, "a scene that may only be skipped once seen is not skippable from the start");
-            Assert.IsFalse(plan.SkippableAnytime);
+            Check.That(plan.Problems().Count == 0, "a plain scene has nothing wrong with it: " + string.Join(" | ", plan.Problems()));
+            Assert.IsTrue(plan.SkippableOnceWatched, "a scene says it may be left once it was watched to the end");
+            Assert.AreEqual("onceWatched", plan.skip);
 
-            plan.skipAnytime = true;
-            Assert.AreEqual(1f, plan.FirstPictureAt(), 0.001f, "its black lifts a second in");
-            Assert.AreEqual(1f, plan.SkipAfter, 0.001f, "a scene may be skipped from its first second");
-            Check.That(plan.SkippableFromTheStart, "and from one second it may be skipped, when the picture is up (first picture at " + plan.FirstPictureAt() + ", skip after " + plan.SkipAfter + ")");
-            // (The message of an assertion is only text, so the reason a list is what it is has to be part of the condition.)
-            var notAllowed = plan.Problems();
-            Check.That(notAllowed.Count == 1 && notAllowed[0].Contains("data tables allow it"), "it is the data table, and nothing else, that has to allow it: " + string.Join(" | ", notAllowed));
+            // The first time, the words that say how to pause are not optional, and neither are those that say it is paused.
+            plan.pauseHint = "";
+            Check.That(plan.Problems().Exists(x => x.Contains("can only be paused")), string.Join(" | ", plan.Problems()));
+            plan.pauseHint = "p";
+            plan.paused = "";
+            Check.That(plan.Problems().Exists(x => x.Contains("can only be paused")), string.Join(" | ", plan.Problems()));
+            plan.paused = "q";
+            Assert.AreEqual(0, plan.Problems().Count);
 
-            // A scene that holds its first picture back longer, for the line in the dark, says from when it may be skipped.
-            plan.blackTimes = new[] { 0f, 9f, 10.6f, 38f, 40f }; plan.blackValues = new[] { 1f, 1f, 0f, 1f, 1f };
-            plan.SkipAfter = 10.6f;
-            Assert.AreEqual(10.6f, plan.FirstPictureAt(), 0.001f, "there is no picture before ten and a half seconds");
-            Check.That(plan.SkippableFromTheStart, "from ten seconds in it may be skipped, and the picture is there then");
-            Check.That(plan.Problems(true).Count == 0, "allowed by the data, and its first picture can be seen: " + string.Join(" | ", plan.Problems(true)));
-            Check.That(plan.MaySkipAt(10.6f), "it may be skipped once there is a picture");
-            Check.That(plan.MaySkipAt(11f), "and after");
-            Assert.IsFalse(plan.MaySkipAt(10.5f), "and not while there is none");
-            Assert.IsFalse(plan.MaySkipAt(39.5f), "the black at the end is not a picture to skip");
-            Check.That(plan.MaySkipAt(37.99f), "up to the moment it begins to come down");
-            Assert.IsFalse(plan.MaySkipAt(0f), "nor is the black at the very start");
-            Check.That(plan.MaySkipAt(20f), "in between it may be skipped all the way");
-            plan.FirstAndLastPicture(out float first, out float last);
-            Assert.AreEqual(10.6f, first, 0.001f, "the first picture, as a time");
-            Assert.AreEqual(38f, last, 0.001f, "and the last: the moment the black at the end begins to come down");
-            plan.SkipAfter = 5; // it says it may be skipped from five seconds, but there is no picture then
-            Assert.IsFalse(plan.SkippableFromTheStart);
-            var noPicture = plan.Problems(true);
-            Check.That(noPicture.Exists(x => x.Contains("first picture")), string.Join(" | ", noPicture));
+            // Nor are the words of the way out, for a key and for a finger.
+            plan.skipTap = "";
+            Check.That(plan.Problems().Exists(x => x.Contains("for a key and for a finger")), string.Join(" | ", plan.Problems()));
+            plan.skipTap = "t";
+            plan.skipKey = "";
+            Check.That(plan.Problems().Exists(x => x.Contains("for a key and for finger") || x.Contains("for a key and for a finger")), string.Join(" | ", plan.Problems()));
+            plan.skipKey = "k";
+            Assert.AreEqual(0, plan.Problems().Count);
 
-            // The Bible's rule for every other scene: skipped once it has been seen. A finger that skips whenever it likes needs the data's leave.
-            // The plain scene lets the player look round in its second shot. Here is the same scene, and the player looks round in none of the shots.
-            var strict = SceneWithNoLookRound();
-            Check.That(strict.Problems(true).Count == 0, "a plain scene has nothing wrong with it: " + string.Join(" | ", strict.Problems(true)));
-            strict.skipByHoldingAFinger = true; // a finger held still is to skip it, whenever the player likes
-            var early = strict.Problems(true);
-            Check.That(early.Contains("t: lets a finger skip it whenever the player likes, so it must say it may be skipped at any time"), string.Join(" | ", early));
-            strict.skipAnytime = true;
-            var noLook = strict.Problems(true);
-            Check.That(noLook.Contains("t: says a finger held still may skip it, but has no shot where the player looks round"), string.Join(" | ", noLook));
-            strict.shots[0].look = 100; strict.shots[1].look = 100; strict.shots[2].look = 100; strict.shots[3].look = 100; // and in every shot the finger is what looks round: there is no holding it still without also looking round
-            var always = strict.Problems(true);
-            Check.That(always.Contains("t: says a finger held still may skip it, but looks round in every shot, so a finger is always busy"), string.Join(" | ", always));
-            strict.shots[3].look = 0; // now there is one shot where a finger can be held still
-            Check.That(strict.Problems(true).Count == 0, "one shot to look round in, one where a finger can be held still: " + string.Join(" | ", strict.Problems(true)));
-            strict.SkipAfter = 40;
-            Check.That(strict.Problems(true).Contains("t: may be skipped only while it is still playing"), string.Join(" | ", strict.Problems(true)));
+            // There is no way out whenever the player likes: that is not a way out the law knows.
+            plan.skip = "anytime";
+            Check.That(plan.Problems().Exists(x => x.Contains("not 'anytime'")), string.Join(" | ", plan.Problems()));
+            Assert.IsFalse(plan.SkippableOnceWatched, "nor does it count as one");
+            plan.skip = "";
+            Check.That(plan.Problems().Exists(x => x.Contains("not ''")), string.Join(" | ", plan.Problems()));
 
-            // A scene with no curve of black is a picture from its first moment to its last, and can still say from when it may be skipped.
-            var plain = Scene(true);
-            plain.blackTimes = new float[0]; plain.blackValues = new float[0];
-            plain.SkipAfter = 2f;
-            plain.FirstAndLastPicture(out first, out last);
-            Assert.AreEqual(0f, first, 0.001f, "no black anywhere: the first picture is at the start");
-            Assert.AreEqual(plain.seconds, last, 0.001f, "and the last is at the end");
-            Check.That(!plain.MaySkipAt(1.9f), "not before the moment it names");
-            Check.That(plain.MaySkipAt(2f) && plain.MaySkipAt(plain.seconds - 0.01f), "and after it to the end");
-            plain.blackTimes = null; plain.blackValues = null;
-            Check.That(plain.MaySkipAt(5f), "and it is the same with no curve at all");
+            // A scene with no way out at all is allowed. It needs no words for one, and its corner says how to pause on every viewing.
+            plan.skip = "none"; plan.skipHint = ""; plan.skipKey = ""; plan.skipTap = "";
+            Assert.AreEqual(0, plan.Problems().Count, string.Join(" | ", plan.Problems()));
+            Assert.IsFalse(plan.SkippableOnceWatched);
+            Assert.AreEqual("p", plan.CornerText(true, true, false));
+
+            // Subtitles are always on: a scene with nothing said in it is not whole.
+            plan = Scene();
+            plan.captions = new CutCaption[0];
+            Check.That(plan.Problems().Exists(x => x.Contains("has no subtitles")), string.Join(" | ", plan.Problems()));
         }
 
         [Test]
-        public void ThePressThatBeganASceneIsStillHeldAndCountsForNothing()
+        public void EverySceneFileOfTheGameIsReadAndItsOwnId()
         {
-            // The player chose a scene that was watched before, and the way out is open at once. The press that chose it is still down as the scene starts:
-            // it must not skip the scene the player has just asked to see.
-            var plan = Scene(true);
-            var watch = new CutPlan.SkipWatch();
-            watch.Begin();
-            Check.That(watch.Open(plan, 1.1f, true), "open at once");
-            Assert.IsFalse(watch.Feed(plan, 1.1f, true, true, false), "the press that began the scene does nothing");
-            Assert.IsFalse(watch.Feed(plan, 1.2f, true, true, false), "nor does holding on");
-            Assert.IsFalse(watch.Feed(plan, 1.3f, true, false, false), "let go");
-            Check.That(watch.Feed(plan, 1.4f, true, true, false), "a fresh press skips it");
-            // A press that came while the scene was still being built has been let go by its first frame: it counts no more than a held one.
-            var quick = new CutPlan.SkipWatch();
-            quick.Begin();
-            Assert.IsFalse(quick.Feed(plan, 1.1f, true, false, false));
-            Check.That(quick.Feed(plan, 1.2f, true, true, false));
-            // A scene that may not be skipped is not skipped by any of it.
-            var shut = new CutPlan.SkipWatch();
-            shut.Begin();
-            Assert.IsFalse(shut.Feed(plan, 1.1f, false, false, false));
-            Assert.IsFalse(shut.Feed(plan, 1.2f, false, true, false));
-        }
-
-        [Test]
-        public void APressSkipsOnlyOnceTheWayOutIsOpen()
-        {
-            var plan = Scene(true); // the way out opens at 1 s
-            var watch = new CutPlan.SkipWatch();
-            Assert.IsFalse(watch.Feed(plan, 0.2f, true, false, false));
-            Assert.IsFalse(watch.Open(plan, 0.5f, true), "still black: nothing to skip yet");
-            Assert.IsFalse(watch.Feed(plan, 0.5f, true, true, false), "a press while the picture is black does nothing");
-            Assert.IsFalse(watch.Feed(plan, 0.8f, true, false, false));
-            Assert.IsFalse(watch.Feed(plan, 1.0f, true, true, false), "a press that is held as the way out opens does nothing");
-            Assert.IsFalse(watch.Feed(plan, 1.1f, true, true, false), "holding on does not count as a press, so nothing is skipped under the thumb of someone who was still reading");
-            Assert.IsFalse(watch.Feed(plan, 1.15f, true, false, false));
-            Check.That(watch.Open(plan, 1.2f, true));
-            Assert.IsFalse(watch.Feed(plan, 1.4f, true, false, false));
-            Check.That(watch.Feed(plan, 1.6f, true, true, false), "a fresh press, and the scene is skipped");
-            Assert.IsFalse(watch.Feed(plan, 1.8f, true, true, false), "once: the press is over");
-
-            // A finger that is drawn across the screen is looking round, not skipping.
-            var look = new CutPlan.SkipWatch();
-            look.Feed(plan, 2f, true, false, false);
-            Assert.IsFalse(look.Feed(plan, 2.1f, true, true, true), "a finger drawn across the screen looks round");
-            Assert.IsFalse(look.Feed(plan, 2.2f, true, true, true));
-            Assert.IsFalse(look.Feed(plan, 2.3f, true, false, false));
-            Check.That(look.Feed(plan, 2.4f, true, true, false), "a finger that is put down and held still is a tap");
-        }
-
-        [Test]
-        public void ASceneThatIsOnlyBegunCanBeSkippedAtOnce()
-        {
-            // A scene watched half way and left begins at the first thing that was never heard out. The player has seen that much already, so its way out must be open from the first moment,
-            // not again once the time it names for a first viewing has passed.
-            var plan = Scene();
-            float half = plan.seconds / 2f;
-            float begun = plan.StartFor(half);
-            Assert.GreaterOrEqual(begun, half, "it does not begin before the moment the watching stopped");
-            Assert.Less(begun, plan.seconds - 5f, "nor at its very end");
-            Assert.IsTrue(plan.MaySkipAt(begun + 0.1f), "its way out is open from that moment");
-            plan.SkipAfter = begun + 1f; // a scene that holds its way out back longer, past where it is begun
-            Assert.IsFalse(plan.MaySkipAt(begun + 0.5f), "unless it names a later moment");
-            plan.SkipAfter = 1f;
-            var watch = new CutPlan.SkipWatch();
-            watch.Begin();
-            Assert.IsTrue(watch.Open(plan, begun, true), "open at once");
-            Assert.IsFalse(watch.Feed(plan, begun, true, true, false), "the press that began the scene is still held, and does nothing");
-            Assert.IsFalse(watch.Feed(plan, begun + 0.1f, true, true, false), "nor does holding on");
-            Assert.IsFalse(watch.Feed(plan, begun + 0.2f, true, false, false), "let go");
-            Assert.IsTrue(watch.Feed(plan, begun + 0.3f, true, true, false), "a fresh press a moment later skips it");
-            Assert.IsFalse(plan.MaySkipAt(plan.seconds), "and not at its very end");
-            // A scene that may only be skipped once it has been watched to the end, begun half way, is still not skippable by someone who has not.
-            var strict = Scene();
-            Assert.IsFalse(new CutPlan.SkipWatch().Open(strict, strict.StartFor(strict.seconds / 2f) + 1f, false), "a scene not watched to the end before has no way out, begun or not");
-        }
-
-        [Test]
-        public void ASceneNotSeenBeforeHasNoWayOutUntilItHasBeen()
-        {
-            var plan = Scene(true);
-            var watch = new CutPlan.SkipWatch();
-            watch.Feed(plan, 5f, false, false, false);
-            Assert.IsFalse(watch.Open(plan, 5f, false), "not skippable: the player has not watched it before, and it does not allow it");
-            Assert.IsFalse(watch.Feed(plan, 5.1f, false, true, false));
-            Assert.IsFalse(watch.Feed(plan, 5.2f, false, false, false));
-            Assert.IsFalse(watch.Feed(plan, 5.3f, false, true, false), "pressing does nothing all the way through");
-            Assert.IsFalse(watch.Feed(plan, 30f, false, false, false));
-            Assert.IsFalse(watch.Feed(plan, 30.1f, false, true, false));
-
-            // A scene that may be skipped only once seen, when it has been: skippable is set, and its first picture comes a second in.
-            var strict = Scene();
-            var again = new CutPlan.SkipWatch();
-            Assert.IsFalse(again.Open(strict, 0.5f, true), "a press while the picture is black does nothing there either");
-            Assert.IsFalse(again.Feed(strict, 0.5f, true, true, false));
-            Assert.IsFalse(again.Feed(strict, 1.0f, true, true, false), "held across the moment the picture comes up");
-            Assert.IsFalse(again.Feed(strict, 1.2f, true, false, false));
-            Check.That(again.Feed(strict, 1.4f, true, true, false));
-        }
-
-        [Test]
-        public void TheWayOutIsWrittenForTheDeviceItIsPlayedOn()
-        {
-            Assert.AreEqual("", CutPlan.SkipHintKey(false, false, false, false), "nothing while there is no way out");
-            Assert.AreEqual("", CutPlan.SkipHintKey(false, true, false, true));
-            Assert.AreEqual("cut_skip_key", CutPlan.SkipHintKey(true, false, false, false), "a keyboard is told to press a key");
-            Assert.AreEqual("cut_skip_key", CutPlan.SkipHintKey(true, false, true, false), "even where the player looks round: a key still skips");
-            Assert.AreEqual("cut_skip_tap", CutPlan.SkipHintKey(true, true, false, true), "a phone is told to tap");
-            Assert.AreEqual("cut_skip_tap", CutPlan.SkipHintKey(true, true, true, true), "unless the data lets a finger skip even where the player looks round");
-            Assert.AreEqual("cut_skip_look_touch", CutPlan.SkipHintKey(true, true, true, false), "where a finger only looks round, a phone is told that instead");
-            Assert.AreEqual("cut_skip_tap", CutPlan.SkipHintKey(true, true, false, false));
+            if (GameData.SourceFolder == null) return;
+            var plans = CutPlan.ReadEveryFileIn(Path.Combine(GameData.SourceFolder, "..", "Cutscenes"));
+            Assert.AreEqual(Opening, plans.Select(p => p.id).ToArray(), "the scene files of the opening, in their order");
+            foreach (var plan in plans)
+            {
+                Assert.AreEqual(1f, plan.Black(0f), 0.001f, plan.id + " begins on black");
+                Assert.AreEqual(1f, plan.Black(plan.seconds), 0.001f, plan.id + " ends on black");
+                Assert.IsTrue(plan.shots[plan.shots.Length - 1].end <= plan.seconds, plan.id + ": the last shot ends with the scene, not after it");
+                Check.That(plan.captions.Length > 0 && plan.captions[0].at < plan.seconds, plan.id + " has subtitles inside its own length");
+            }
+            // One scene as plain text reads as itself.
+            var json = File.ReadAllText(Path.Combine(GameData.SourceFolder, "..", "Cutscenes", "cs01.json"));
+            Assert.AreEqual("cs01", CutPlan.Read(json).id);
+            Assert.AreEqual(86f, CutPlan.Read(json).seconds, 0.001f);
         }
 
         /// <summary>Writes the two lists a scene's memory is kept in, in plain text.</summary>

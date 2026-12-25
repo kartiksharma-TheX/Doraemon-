@@ -53,7 +53,7 @@ MonoBehaviour:
   - key: cut_pause
     text: "Press {pause} to pause. On a phone, tap the screen without moving your finger."
   - key: cut_paused
-    text: "Paused. Press Escape to go on."
+    text: "Paused. Press {pause} to go on."
   - key: start_again
     text: "Start again"
   - key: start_again_ask

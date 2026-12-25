@@ -25,8 +25,11 @@ namespace Nightpost.Tests
         public void TheOpeningIsNotSkippableOnItsFirstViewing()
         {
             var tables = GameData.Current;
-            Assert.IsFalse(tables.OpeningSkippableAnytime, "the story table says the opening may be skipped whenever the player likes");
-            foreach (var id in tables.OpeningScenes) Assert.IsFalse(Said(JsonOf(id), "skipAnytime"), id + " may be skipped whenever the player likes");
+            foreach (var id in tables.OpeningScenes)
+            {
+                Assert.IsFalse(Said(JsonOf(id), "skipAnytime"), id + " may be skipped whenever the player likes");
+                Assert.IsFalse(File.ReadAllText(Path.Combine(Folder, "Story.asset")).Contains("openingSkippableAnytime"), "the story table has a switch that lets the opening be skipped whenever the player likes");
+            }
             foreach (var id in Scenes)
             {
                 Assert.IsFalse(Said(JsonOf(id), "skipByHoldingAFinger"), id + " lets a finger skip it whenever the player likes");
@@ -39,7 +42,10 @@ namespace Nightpost.Tests
         {
             GameData.Reload();
             var board = new GateBoard(StoryCatalogue.All);
-            Assert.IsFalse(StoryCatalogue.MaySkipOpening(board), "a new game may be skipped from the title");
+            var story = new StoryState();
+            Assert.IsFalse(StoryCatalogue.MayStartAgain(board, story), "a new game may be begun again from its first moment, so something of it has already happened");
+            foreach (var file in Directory.GetFiles(Path.Combine(Folder, "..", "..", "Scripts", "Game"), "*.cs"))
+                Assert.IsFalse(Regex.IsMatch(File.ReadAllText(file), "(MaySkipOpening|SkipOpening|TrySkipOpening|CanSkipOpening)"), Path.GetFileName(file) + " still knows a way to skip the opening from the title");
         }
 
         [Test]
@@ -60,7 +66,7 @@ namespace Nightpost.Tests
         public void WhatThePlayerWatchedIsRememberedForTheNextTime()
         {
             string game = File.ReadAllText(Path.Combine(Folder, "..", "..", "Scripts", "Game", "GameRoot.cs"));
-            Assert.IsTrue(game.Contains("Saves.WriteSeen("), "the game does not remember which scenes were watched to the end");
+            Assert.IsTrue(game.Contains("Saves.RememberWatched("), "the game does not remember which scenes were watched to the end");
             Assert.IsTrue(game.Contains("Saves.ReadSeen()"), "a new game is not told which scenes this machine has watched");
         }
 
@@ -77,7 +83,11 @@ namespace Nightpost.Tests
         public void TheLetterboxOfACutsceneIsTwoPointThreeNineToOne()
         {
             string ui = File.ReadAllText(Path.Combine(Folder, "..", "..", "Scripts", "Game", "GameUi.cs"));
-            Assert.IsTrue(ui.Contains("(h - w / 2.39f) / 2"), "the bars of the cutscene screen are not 2.39 to 1");
+            string core = File.ReadAllText(Path.Combine(Folder, "..", "..", "Scripts", "Core", "CutPlan.cs"));
+            Assert.IsTrue(core.Contains("LetterboxAspect = 2.39f"), "the letterbox of a cutscene is not 2.39 to 1");
+            Assert.IsTrue(ui.Contains("CutPlan.BarHeight("), "the cutscene screen does not draw the bars of the cutscene plan");
+            Assert.AreEqual(138f, CutPlan.BarHeight(1920, 1080), 1f, "each bar of a full HD screen, to a pixel");
+            Assert.AreEqual(0f, CutPlan.BarHeight(1920, 800), "a screen wider than the film has no bars");
         }
 
         [Test]

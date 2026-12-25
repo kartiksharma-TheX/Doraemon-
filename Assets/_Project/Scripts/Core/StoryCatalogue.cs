@@ -79,19 +79,6 @@ namespace Nightpost.Core
         /// <summary>The main event that a cutscene carries on from, as the story table has it, or null.</summary>
         public static StoryEvent EventOf(string scene) => CutscenePlaces.EventOf(scene);
 
-        /// <summary>
-        /// True when the story is in its first moments and may be begun again without losing a step: no main beat has fired yet, and all that stands between the player
-        /// and the first is the end of a cutscene of the opening. The game then offers "Start again" in its pause menu.
-        /// </summary>
-        public static bool MayStartAgain(GateBoard board, StoryState s)
-        {
-            if (board == null || s == null || !OpeningIsKnown) return false;
-            var first = OpeningEvents[0];
-            if (board.Has(first.Id) && board.StatusOf(first.Id) == GateStatus.Fired) return false;
-            foreach (var e in Main) if (board.Has(e.Id) && board.StatusOf(e.Id) == GateStatus.Fired) return false;
-            return first.WaitingForItsScene(s);
-        }
-
         /// <summary>The last main beat, whose card asks for a choice.</summary>
         public static bool IsFinal(string id) { var m = Main; return m.Length > 0 && m[m.Length - 1].Id == id; }
 
