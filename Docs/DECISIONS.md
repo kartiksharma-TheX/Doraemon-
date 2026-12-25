@@ -1,7 +1,7 @@
 # Decisions
 
-## Original game
-The brief described a game based on an existing cartoon and also ruled out copyrighted assets. Nightpost keeps the brief's structure (two one-hour parts, a 1400 m town, gated events, the scare budget, side events, controls, saves) with its own story, cast, town, stalker, travel system and look.
+## Owner-confirmed concept and IP boundary
+The owner confirmed the locked Drive 18 horror story under Drive 17's IP compromise. Doraemon's classic Kasukabe town layout, landmarks, streets, house types and architecture are mandatory corner-to-corner references. Direct Doraemon character names, likenesses, character art/dialogue and logos are not used: characters and display names remain original data-table entries. Nightpost/letter-carrier/Hollowmere is not the core premise; the earlier Nightpost alignment in `a666504` was incorrect and is superseded. The core is the Anywhere Door to Nowhere, the dead-copy town, Tallyman, the call-box network and the four cursed items. Drive 21 and Drive 23 extend that locked story without replacing it. The owner may issue a later direct-Doraemon override; until then this decision is authoritative.
 
 ## Engine
 Unity 6000.3.31f1 with HDRP and URP 17.3.0. Unity 6.7 LTS came out on 9 December 2026, only two weeks ago, so 6.3 LTS is the safer base for now.
@@ -54,9 +54,10 @@ Both versions paint the same night (`Shaders/NightSky.hlsl`): gradient, last lig
 ## Cutscenes
 One data file per scene (`Resources/Cutscenes/cs00.json`, `cs01.json`) holds the shots, lights, movement, sounds and captions. `Cutscene.cs` turns it into a Timeline with Cinemachine cameras. The Blender preview and the game read the same file, so they cannot drift apart. The scripts and shot lists are in `cinematics/`.
 
-The opening is two scenes, CS-00 at home and CS-01 on the last car down, and each can be skipped by itself.
+The opening is two scenes, CS-00 at home and CS-01 stepping through the Door. Each is mandatory on first viewing: only pause is available, and skipping is allowed only after a completed viewing.
 
-- In CS-01 the car stands still and the world moves past it, so nothing in the car can jitter.
+- CS-00/CS-01 must be audited against Drive 18/Bible v1.0. The old funicular/tunnel version is a known deviation, not an approved script.
+- In the rebuilt CS-01 the Door sequence and world-loading order must follow the locked script; the old car/tunnel staging must not remain as canonical content.
 - In shot 6 the head belongs to the player. The Tallyman is really there behind them, so those who look see him; the next shot shows him to everyone.
 - The Tallyman in the scene is the same model that hunts. He only stands and tilts his head, and the scene does not count as a scare.
 - The voice on the line is eSpeak NG heard down a telephone. It stands in for an actor.
