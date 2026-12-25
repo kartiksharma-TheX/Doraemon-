@@ -136,3 +136,11 @@ Real CI evidence and follow-up fix (23 Dec 2026 UTC):
 - Unity secrets and Agent skills load passed. Nothing was built or launched; the Build report says `Nothing was built.` and `Nothing was launched.`
 - Root cause: commit 15f641d removed the `(int)` cast to make the offline stand-in accept an enum, but real HDRP's `VisualEnvironment.skyType.Override` expects `int`. The game call is restored to `(int)SkyType.PhysicallyBased`; the offline stub now models `skyType` as `IntParameter` instead of changing the real API call to fit the stub.
 - After that targeted fix: offline rules remain `103 passed, 0 failed`; offline compile remains `COMPILE OK` with all reported assemblies at 0 errors. A new real Unity CI run is still required.
+
+Second real CI result and source-path fix (23 Dec 2026 UTC):
+- Commit 431573bc6e77106b98cfe0bc8f424f9c25dcecaf was pushed; run 51808347893 completed with conclusion failure. The HDRP `CS1503` is no longer the reported error.
+- Run URL: https://github.com/kartiksharma-TheX/Doraemon-/actions/runs/51808347893
+- Both platform Report checks now say `BuildFailedException: 12 tests failed`; the visible failures are `System.ArgumentNullException` with `Parameter name: path1` (and `One of the paths contains a null value`) in `OpeningRulesTests`.
+- Root cause: those tests read files through `GameData.SourceFolder`. The offline `AssetReader` sets that field, but Unity's `ProjectSetup.FirstOpen` set only `GameData.Source`, leaving the field null in the real EditMode test run.
+- Fix: `ProjectSetup.FirstOpen` now sets `SourceFolder` to the absolute `Application.dataPath/_Project/Resources/Data` path before assigning `Tables.Read`. No test was disabled or weakened.
+- After the fix: offline rules remain `103 passed, 0 failed`; offline compile remains `COMPILE OK`. A new real Unity CI run is required to verify the EditMode tests and subsequent build/launch stages.

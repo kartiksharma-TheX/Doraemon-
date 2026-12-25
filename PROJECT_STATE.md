@@ -18,15 +18,16 @@ These are offline stand-in results only, **not real Unity compatibility or build
 
 The required real test is the GameCI result for the pushed commit, not the local stand-in compile.
 
-Current pushed commit before the pending HDRP API correction:
+Current pushed commit before the pending EditMode source-path correction:
 
-- Commit: `aa9347ffaebbcc36ca5d7b4017c6c75233e1ceab`
-- Run: `51805755224`
-- URL: https://github.com/kartiksharma-TheX/Doraemon-/actions/runs/51805755224
-- Result: **failure**, completed. Unity secrets and Agent skills load passed; Android (URP) and PC Windows (HDRP) both failed in the Unity Build step with `CS1503` at `HdrpAtmosphere.cs(58,34)` because real HDRP expects `int` for `skyType.Override`.
-- The Report job's `Log: Android (URP)` and `Log: PC Windows (HDRP)` commit checks contain the compiler output. The Build report says nothing was built or launched.
+- Commit: `431573bc6e77106b98cfe0bc8f424f9c25dcecaf`
+- Run: `51808347893`
+- URL: https://github.com/kartiksharma-TheX/Doraemon-/actions/runs/51808347893
+- Result: **failure**, completed. Unity secrets and Agent skills load passed; Android (URP) and PC Windows (HDRP) both failed after `BuildFailedException: 12 tests failed`.
+- The Report job's `Log: Android (URP)` and `Log: PC Windows (HDRP)` commit checks show `ArgumentNullException: path1` in `OpeningRulesTests`: Unity left `GameData.SourceFolder` null. The earlier HDRP `CS1503` is no longer the reported error.
+- The Build report says nothing was built or launched.
 
-A targeted local correction restoring the real HDRP `int` call and aligning the offline stub is not committed yet. After it is pushed, a new CI run must be checked; the failed run is not evidence of success. Do not use an older green run as evidence for this checkout.
+A targeted local correction setting `SourceFolder` to the absolute Resources/Data path in `ProjectSetup.FirstOpen` is not committed yet. After it is pushed, a new CI run must be checked; the failed run is not evidence of success. Do not use an older green run as evidence for this checkout.
 
 ## Delivery and owner gate
 

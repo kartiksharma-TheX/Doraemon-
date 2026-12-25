@@ -29,6 +29,8 @@ namespace Nightpost.EditorTools
         [InitializeOnLoadMethod]
         static void FirstOpen()
         {
+            // The edit-mode rule tests read the source assets beside the tables; Unity otherwise leaves this offline reader path null.
+            GameData.SourceFolder = Path.GetFullPath(Path.Combine(Application.dataPath, "_Project", "Resources", "Data"));
             GameData.Source = Tables.Read; // for the edit mode tests and the setup below
             if (!Application.isBatchMode && !File.Exists(BootScene)) EditorApplication.delayCall += Run;
         }
