@@ -147,7 +147,12 @@ namespace Nightpost.Core
         public static bool LeavesNow(bool seenBefore, bool freshPress, bool lookingRound) => seenBefore && freshPress && !lookingRound;
 
         /// <summary>The scene's data file, read as plain text, for tests that run without the game. The game reads it with Unity's own reader.</summary>
-        public static CutPlan Read(string json) => ReadAll(json)[0];
+        public static CutPlan Read(string json)
+        {
+            var plan = new CutPlan();
+            ReadInto(plan, json);
+            return plan;
+        }
 
         /// <summary>
         /// Every scene file in a folder of scene files, in the order of their ids. For tests that run without the game: the game finds a scene by its name.
@@ -192,7 +197,7 @@ namespace Nightpost.Core
 
         static string Word(string json, string key)
         {
-            var m = Regex.Match(json, "\"" + key + "\"\\s*:\\s*\"([^\"\"]*)\"");
+            var m = Regex.Match(json, "\"" + key + "\"\\s*:\\s*\"([^\"]*)\"");
             return m.Success ? m.Groups[1].Value : "";
         }
 

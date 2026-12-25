@@ -40,7 +40,7 @@ namespace Nightpost.Core
         /// </summary>
         internal static void ReadIfMadeFromElsewhere()
         {
-            if (madeFrom != main) { CutscenePlaces.Read(GameData.Current); madeFrom = main; }
+            if (madeFrom != main && GameData.Current != null && GameData.Current.Events != null) { CutscenePlaces.Read(GameData.Current); madeFrom = main; }
         }
         static StoryEvent[] madeFrom;
 
@@ -92,7 +92,7 @@ namespace Nightpost.Core
             var first = OpeningEvents[0];
             if (board.Has(first.Id) && board.StatusOf(first.Id) == GateStatus.Fired) return false;
             foreach (var e in Main) if (board.Has(e.Id) && board.StatusOf(e.Id) == GateStatus.Fired) return false;
-            return first.WaitingForItsScene(s);
+            return first.WaitingForItsScene(s) && s.Seen.Contains(first.Scene);
         }
 
         /// <summary>What the HUD asks for now: the objective of the last main beat that has fired. Before any has, what the line first says.</summary>
@@ -112,7 +112,7 @@ namespace Nightpost.Core
             scares2 = data.ScaresPart2;
             // The events the opening is: everything that waits for one of its scenes, or must have one watched, and anything carried on from one. The first of them opens the story.
             var tied = new List<StoryEvent>();
-            foreach (var e in main) if (WaitsFor(data, e.Gate) || CarriesOnFrom(e.Scene)) tied.Add(e);
+            foreach (var e in main) if (WaitsFor(data, e.Gate) || !string.IsNullOrEmpty(e.Scene)) tied.Add(e);
             var order = new Dictionary<string, int>();
             for (int i = 0; i < data.Events.Length; i++) order[data.Events[i].id] = i;
             tied.Sort((a, b) => order[a.Id].CompareTo(order[b.Id])); // in the order of the story table

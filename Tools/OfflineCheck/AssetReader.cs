@@ -33,6 +33,7 @@ sealed class AssetReader
         return data;
     }
 
+    int ticks;
     static int Indent(string l) => l.Length - l.TrimStart(' ').Length;
     bool More(int indent) => at < lines.Count && Indent(lines[at]) == indent;
 
@@ -41,6 +42,7 @@ sealed class AssetReader
     {
         while (More(indent) && !(lines[at].TrimStart().StartsWith("- ") && !top))
         {
+            if (++ticks > 5000) throw new InvalidOperationException("reader runaway at line " + at + ": " + lines[at].Trim().Substring(0, Math.Min(60, lines[at].Trim().Length)));
             string line = lines[at++].Trim();
             int colon = line.IndexOf(':');
             string key = line.Substring(0, colon), rest = line.Substring(colon + 1).Trim();
@@ -72,7 +74,7 @@ sealed class AssetReader
 
     object Scalar(Type type, string s, int indent)
     {
-        while (at < lines.Count && Indent(lines[at]) > indent) s += " " + lines[at++].Trim();
+        while (at < lines.Count && Indent(lines[at]) > indent) { if (++ticks > 5000) throw new InvalidOperationException("scalar runaway at line " + at + ": " + lines[at].Trim().Substring(0, Math.Min(60, lines[at].Trim().Length))); s += " " + lines[at++].Trim(); }
         if (type == typeof(bool)) return s == "1";
         if (type == typeof(int)) return int.Parse(s, CultureInfo.InvariantCulture);
         if (type == typeof(float)) return float.Parse(s, CultureInfo.InvariantCulture);

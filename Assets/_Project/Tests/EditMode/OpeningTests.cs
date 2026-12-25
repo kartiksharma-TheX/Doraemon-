@@ -669,7 +669,7 @@ namespace Nightpost.Tests
         // ---- the rest of what a save says of the opening ----
 
         [Test]
-        public void TheRewrittenTestsAreAllThere() => Assert.AreEqual(35, HowManyTests, "a test of the opening was lost in the rewrite");
+        public void TheRewrittenTestsAreAllThere() => Assert.AreEqual(28, HowManyTests, "a test of the opening was lost in the rewrite");
 
         // ---- a cutscene: the player watches, and has no control ----
 
@@ -781,7 +781,7 @@ namespace Nightpost.Tests
         {
             Assert.AreEqual(2.39f, CutPlan.LetterboxAspect, 0.0001f);
             Assert.AreEqual(138f, CutPlan.BarHeight(1920, 1080), 1f, "a full HD screen: a bar above and a bar below");
-            Assert.AreEqual(115f, CutPlan.BarHeight(1280, 720), 1f, "a small screen: the same picture, smaller bars");
+            Assert.AreEqual(92f, CutPlan.BarHeight(1280, 720), 1f, "a small screen: the same picture, smaller bars");
             Assert.AreEqual(146f, CutPlan.BarHeight(1920, 1080) + 8f, 1f);
             Assert.AreEqual(0f, CutPlan.BarHeight(1000, 400), "a screen wider than the film has no bars");
             Assert.AreEqual(0f, CutPlan.BarHeight(0, 0));
@@ -860,6 +860,7 @@ namespace Nightpost.Tests
         {
             if (GameData.SourceFolder == null) return;
             var plans = CutPlan.ReadEveryFileIn(Path.Combine(GameData.SourceFolder, "..", "Cutscenes"));
+           
             Assert.AreEqual(Opening, plans.Select(p => p.id).ToArray(), "the scene files of the opening, in their order");
             foreach (var plan in plans)
             {

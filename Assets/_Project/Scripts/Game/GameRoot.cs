@@ -101,7 +101,7 @@ namespace Nightpost.Game
             // A new game keeps the scenes watched to the end on this machine: once watched, a scene may be skipped. Nothing has fired yet.
             foreach (var scene in Saves.ReadSeen()) { Story.Seen.Add(scene.id); Story.SeenFor[scene.id] = scene.seconds; } // watched to the end in an earlier game: the story knows it as well as the way out does
             if (Tallyman != null) Tallyman.Forget();
-            Board.Fired += e => { toShow.Enqueue(e); if (e.Id == "M04") truceUntil = Time.time + 12; };
+            Board.Fired += e => { if (!e.Gate.OpensWhenTheyAreOver || toShow == null) toShow.Enqueue(e); if (e.Id == "M04") truceUntil = Time.time + 12; }; // the first beat is the town's beginning: it is not shown as news
             Board.NotYet += (e, why) => Ui.Toast(e.NotYetHint);
         }
 

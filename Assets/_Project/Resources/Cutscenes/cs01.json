@@ -1,6 +1,7 @@
 {
   "id": "cs01",
   "model": "CS01_Car",
+  "_units": "Unity space: metres, x right, y up, z forward. fov is vertical degrees of the full 16:9 frame; the bars crop it to 2.39:1.",
   "seconds": 86,
   "skip": "onceWatched",
   "skipHint": "cut_seen_skip",
@@ -9,7 +10,6 @@
   "pauseHint": "cut_pause",
   "paused": "cut_paused",
   "fogMetres": 420,
-  "_units": "As in cs00.json. The car runs towards +z. look: how far the player may turn the head to each side. every: seconds after which a move starts over.",
   "shots": [
     { "shot": 1, "start": 6.0, "end": 14.0, "from": [0.12, 1.5, -2.2], "to": [0.06, 1.46, -1.75], "lookFrom": [0.0, 1.28, 2.4], "lookTo": [0.0, 1.32, 2.4], "fovFrom": 46, "fovTo": 43, "dutchFrom": 0, "dutchTo": 0, "shake": 0.012 },
     { "shot": 2, "start": 14.0, "end": 22.0, "from": [0.16, 1.7, 1.3], "to": [0.1, 1.74, 1.5], "lookFrom": [0.0, 1.95, 2.49], "lookTo": [0.0, 1.95, 2.49], "fovFrom": 26, "fovTo": 23, "dutchFrom": 0, "dutchTo": 0, "shake": 0.004 },

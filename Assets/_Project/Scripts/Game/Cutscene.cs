@@ -284,6 +284,7 @@ namespace Nightpost.Game
         }
 
         // What is written small in the corner: the way out, in a scene watched before, or the pause, the first time. The keys are in the data file of the scene and the words in the Names table.
+        // They say "pause key" and "hold a finger still", so that one text is true of a keyboard and of a phone alike.
         string Corner()
         {
             string key = plan.CornerText(seenBefore, game.IsTouch, paused);

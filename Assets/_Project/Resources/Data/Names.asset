@@ -51,9 +51,9 @@ MonoBehaviour:
   - key: cut_skip_tap
     text: "Tap to skip"
   - key: cut_pause
-    text: "Press {pause} to pause. On a phone, tap the screen without moving your finger."
+    text: "Press the pause key to pause. On a phone, hold a finger still on the screen."
   - key: cut_paused
-    text: "Paused. Press {pause} to go on."
+    text: "Paused. Press the pause key to go on."
   - key: start_again
     text: "Start again"
   - key: start_again_ask
