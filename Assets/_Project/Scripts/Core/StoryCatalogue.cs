@@ -117,7 +117,6 @@ namespace Nightpost.Core
             for (int i = 0; i < data.Events.Length; i++) order[data.Events[i].id] = i;
             tied.Sort((a, b) => order[a.Id].CompareTo(order[b.Id])); // in the order of the story table
             opening = tied.ToArray();
-            CutscenePlaces.Read(data); // which event carries on from which scene, and after which the game saves
         }
 
         static bool WaitsFor(GameData data, TriggerGate gate)
