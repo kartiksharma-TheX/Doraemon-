@@ -81,7 +81,7 @@ Trees are grown in code (`CherryTree.cs`): five shapes with three detail levels 
 |---|---|
 | Gap between scares in Part 2: 8 or 10 minutes | 10, as the latest instruction says |
 | Rest after a catch: 20 seconds or 10 minutes | Both: 20 seconds for a quiet catch, 10 minutes for a loud one |
-| 12 districts, but 13 listed | One hub plus 12 |
+| 12 districts, but 13 listed | One hub plus 12 in the compatibility table; Drive 17 Town Plan V2 adds the mandatory 17 landmark groups and 8×8 sector audit |
 | Six separate maps, or one of 1400 m | One of 1400 m |
 | 16 or 24 side events | 16, from the newer document |
 
