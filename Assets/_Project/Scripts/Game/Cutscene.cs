@@ -16,7 +16,6 @@ namespace Nightpost.Game
     /// </summary>
     public sealed class Cutscene : MonoBehaviour
     {
-        const float SkipHold = 0.9f, HintSeconds = 2.5f;
         static readonly Vector3 Stage = new Vector3(0, 600, 0); // far above the town, turned the same way so the real moon shines in
 
         sealed class Part { public Transform T; public Vector3 Place; public Quaternion Turn; public CutMove Move; }
@@ -33,18 +32,27 @@ namespace Nightpost.Game
         readonly List<Figure> figures = new List<Figure>();
         Vector2 turned; // how far the player has turned the head in a shot that allows it
         bool looksBack;
-        float held, hintUntil;
-        bool released;
+        bool fingerSkip; // in a shot where the player looks round, a finger skips only if the scene says so
+        bool wasTouched;
+        bool firstFrame = true; // a scene watched before says so for a moment when its way out opens
+        bool seenBefore;
+        readonly CutPlan.SkipWatch skipWatch = new CutPlan.SkipWatch();
 
         public CutPlan Plan => plan;
 
-        public static CutPlan Read(string id) => JsonUtility.FromJson<CutPlan>(Resources.Load<TextAsset>("Cutscenes/" + id).text);
+        /// <summary>The scene's data file, or null if there is none by that name.</summary>
+        public static CutPlan Read(string id)
+        {
+            var file = string.IsNullOrEmpty(id) ? null : Resources.Load<TextAsset>("Cutscenes/" + id);
+            return file != null ? JsonUtility.FromJson<CutPlan>(file.text) : null;
+        }
 
         /// <summary>Builds the set. The screen should already be black.</summary>
         public void Build(GameRoot root, string id)
         {
             game = root;
             plan = Read(id);
+            fingerSkip = plan.skipByHoldingAFinger;
             transform.position = Stage;
             Atmosphere.Current.ClearAir(plan.fogMetres);
             var set = Painted("Cutscenes/" + plan.model);
@@ -157,11 +165,22 @@ namespace Nightpost.Game
             director.SetGenericBinding(track, brain);
         }
 
-        /// <summary>Plays to the end, or until the player holds any key, button or finger down.</summary>
-        public IEnumerator Play()
+        /// <summary>Where the scene stood when a finger was last pressed or let go. For the launch check: a finger that was held still must have skipped there.</summary>
+        public float FingerAt { get; private set; } = -1;
+
+        /// <summary>
+        /// Plays the scene: to the end, to its own end when it is only begun, or until the player skips it.
+        /// It can be skipped once its way out is open: at any time if skippable is set, and otherwise once it has been watched to the end before.
+        /// A key or a button skips it. So does a finger, unless the shot lets the player look round and the scene has not said a finger may.
+        /// </summary>
+        public IEnumerator Play(bool skippable, float from = 0, bool seenBefore = false)
         {
+            this.seenBefore = seenBefore;
+            firstFrame = true;
+            skipWatch.Begin();
             float began = Time.realtimeSinceStartup;
-            Debug.Log("NIGHTPOST CUTSCENE " + plan.id + " START");
+            if (from > 0) director.time = from;
+            Debug.Log("NIGHTPOST CUTSCENE " + plan.id + " START" + (skippable ? ", can be skipped" : ", cannot be skipped") + (seenBefore ? ", watched before" : "") + (from > 0 ? ", from " + from.ToString("0.#") + " s" : ""));
             game.Sound.Loudness(); // what came before does not count
             director.Play();
             bool skipped = false;
@@ -169,24 +188,37 @@ namespace Nightpost.Game
             while (!skipped && director.time < plan.seconds - 0.02 && director.state == PlayState.Playing)
             {
                 float t = (float)director.time;
-                Look(plan.ShotAt(t));
+                var now = plan.ShotAt(t);
+                Look(now);
                 Pose(t); Sound(t);
-                int shot = System.Array.IndexOf(plan.shots, plan.ShotAt(t));
+                int shot = System.Array.IndexOf(plan.shots, now);
                 loud[shot] = Mathf.Max(loud[shot], game.Sound.Loudness());
-                skipped = Skip(plan.ShotAt(t).look > 0);
-                game.Ui.Cut(plan.Black(t), plan.CaptionAt(t), Time.unscaledTime < hintUntil ? Mathf.Clamp01(held / SkipHold) : -1);
+                skipped = Skip(t, now.look > 0, skippable);
+                game.Ui.Cut(plan.Black(t), plan.CaptionAt(t), Hint(t, skippable, now));
+                if (skipped) Debug.Log("NIGHTPOST CUTSCENE " + plan.id + " SKIPPED after " + (Time.realtimeSinceStartup - began).ToString("0") + " s, at " + t.ToString("0.0") + " s into the scene, in shot " + now.shot);
                 yield return null;
             }
             for (float left = skipped ? 0.25f : 0; left > 0; left -= Time.unscaledDeltaTime)
             {
                 foreach (var v in voices) v.Source.volume = Mathf.MoveTowards(v.Source.volume, 0, Time.unscaledDeltaTime * 5);
-                game.Ui.Cut(Mathf.Max(plan.Black((float)director.time), 1 - left / 0.25f), null, -1);
+                game.Ui.Cut(Mathf.Max(plan.Black((float)director.time), 1 - left / 0.25f), null, "");
                 yield return null;
             }
-            game.Ui.Cut(1, null, -1);
+            game.Ui.Cut(1, null, "");
             string levels = "";
             for (int i = 0; i < loud.Length; i++) levels += ", shot " + plan.shots[i].shot + " " + AudioDirector.Decibels(loud[i]) + " dB";
-            Debug.Log("NIGHTPOST CUTSCENE " + plan.id + " END after " + (Time.realtimeSinceStartup - began).ToString("0") + " s" + (skipped ? ", skipped" : "") + levels);
+            bool whole = !skipped && from <= 0;
+            Debug.Log("NIGHTPOST CUTSCENE " + plan.id + " END after " + (Time.realtimeSinceStartup - began).ToString("0") + " s" + (skipped ? ", skipped" : whole ? (seenBefore ? "" : ", watched whole for the first time, so it is remembered as watched") : ", from " + from.ToString("0.#") + " s, so not heard whole") + levels);
+            if (skipped) game.Skipped(plan.id);
+            else if (whole) game.Saw(plan.id, plan.seconds);
+        }
+
+        // The way out is written small in the corner. A scene watched before says so in the same place for a moment when its way out opens.
+        string Hint(float t, bool skippable, CutShot s)
+        {
+            bool open = skipWatch.Open(plan, t, skippable);
+            if (firstFrame && open && seenBefore && game.IsTouch) return "cut_seen_skip";
+            return CutPlan.SkipHintKey(open, game.IsTouch, s.look > 0, fingerSkip);
         }
 
         /// <summary>For the launch check: hold still at one moment.</summary>
@@ -198,7 +230,7 @@ namespace Nightpost.Game
             director.time = t;
             Pose(t);
             director.Evaluate();
-            game.Ui.Cut(plan.Black(t), plan.CaptionAt(t), -1);
+            game.Ui.Cut(plan.Black(t), plan.CaptionAt(t), "");
         }
 
         void Pose(float t)
@@ -257,15 +289,17 @@ namespace Nightpost.Game
             Debug.Log("NIGHTPOST CUTSCENE " + plan.id + " the player looked back");
         }
 
-        // The press that chose "New game" must be let go before it can count, and a finger that looks around is not a finger that skips.
-        bool Skip(bool looking)
+        // A press skips, once the way out is open. The press that chose "New game" counts for nothing, and neither does a finger that is being drawn to look round.
+        bool Skip(float t, bool looking, bool skippable)
         {
-            bool down = AnythingHeld() && !(looking && Touchscreen.current != null && Touchscreen.current.primaryTouch.press.isPressed && Moved(Touchscreen.current.primaryTouch));
-            if (!down) { released = true; held = 0; return false; }
-            if (!released) return false;
-            hintUntil = Time.unscaledTime + HintSeconds;
-            held += Time.unscaledDeltaTime;
-            return held >= SkipHold;
+            var finger = Touchscreen.current?.primaryTouch;
+            if (finger != null && (finger.wasPressedThisFrame || finger.wasReleasedThisFrame)) FingerAt = (float)director.time;
+            wasTouched = finger != null && finger.press.isPressed;
+            bool down = AnythingHeld() && !(looking && !fingerSkip && wasTouched && Moved(finger));
+            bool skipped = skipWatch.Feed(plan, t, skippable, down, looking && !fingerSkip && wasTouched && Moved(finger));
+            if (skipWatch.Open(plan, t, skippable)) firstFrame = false;
+            if (skipped && wasTouched) game.Input.ClearTaps(); // the tap that skipped must not also do something in the town
+            return skipped;
         }
 
         static bool Moved(TouchControl finger) => (finger.position.ReadValue() - finger.startPosition.ReadValue()).magnitude > Screen.height * 0.03f;

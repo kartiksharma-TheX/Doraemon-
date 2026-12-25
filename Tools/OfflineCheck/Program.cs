@@ -19,7 +19,7 @@ static class Program
             {
                 var o = Activator.CreateInstance(t);
                 Exception err = null;
-                try { Call(t, o, typeof(SetUpAttribute)); m.Invoke(o, null); }
+                try { GameData.Reload(); Call(t, o, typeof(SetUpAttribute)); m.Invoke(o, null); } // every test starts from the tables as they are on disk
                 catch (TargetInvocationException e) { err = e.InnerException; }
                 finally { Call(t, o, typeof(TearDownAttribute)); }
                 if (err == null) pass++; else fail++;

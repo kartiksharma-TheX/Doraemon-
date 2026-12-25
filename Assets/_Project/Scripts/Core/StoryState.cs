@@ -13,6 +13,14 @@ namespace Nightpost.Core
         public readonly HashSet<string> Met = new HashSet<string>();
         public readonly HashSet<string> Items = new HashSet<string>();
         public readonly HashSet<string> Flags = new HashSet<string>();
+        /// <summary>The cutscenes watched to the end, and for each how many seconds of it were on the screen.</summary>
+        public readonly HashSet<string> Seen = new HashSet<string>();
+        public readonly Dictionary<string, float> SeenFor = new Dictionary<string, float>();
+        /// <summary>The cutscenes that were skipped rather than watched to the end. A skip gets the story past them and nothing else.</summary>
+        public readonly HashSet<string> Skipped = new HashSet<string>();
+
+        public float SeenForScene(string scene) => SeenFor.TryGetValue(scene, out float seconds) ? seconds : float.MaxValue;
+
 
         public int Part => Chapter <= 3 ? 1 : 2;
         public double Minute => StoryClock.MinuteAt(Part, SecondsIntoPart);

@@ -27,13 +27,18 @@ MonoBehaviour:
     needsChapter: 1
     needsMet: []
     needsItems: []
-    needsFlags: []
+    needsSeenOver:
+    - cs00
+    - cs01
     needsSky: 
     givesMet: []
     givesItems:
     - satchel
-    givesFlags: []
+    givesFlags:
+    - opening_done
     givesChapter: 0
+    scene: cs01
+    firesAnywhere: 1
   - id: M02
     title: "Carbide Lamp"
     side: 0
@@ -49,7 +54,8 @@ MonoBehaviour:
     needsMet: []
     needsItems:
     - satchel
-    needsFlags: []
+    needsFlags:
+    - opening_done
     needsSky: 
     givesMet: []
     givesItems:
@@ -193,6 +199,7 @@ MonoBehaviour:
     givesFlags:
     - part_one_done
     givesChapter: 4
+    firesAnywhere: 1
   - id: M09
     title: "What the Chapel Hears"
     side: 0
@@ -642,6 +649,10 @@ MonoBehaviour:
     givesItems: []
     givesFlags: []
     givesChapter: 0
+  openingSkippableAnytime: 1
+  openingScenes:
+  - cs00
+  - cs01
   scaresPart1:
   - lamp_dies
   - window_face

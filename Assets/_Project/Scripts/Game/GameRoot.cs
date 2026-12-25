@@ -98,7 +98,8 @@ namespace Nightpost.Game
             Scares = new ScareBudget(Scares, Story?.PlayedSeconds ?? 0);
             Story = new StoryState();
             Board = new GateBoard(StoryCatalogue.All);
-            toShow.Clear();
+            // A new game keeps the scenes watched to the end on this machine, because the Bible lets a scene be skipped after first viewing. Nothing has fired yet.
+            foreach (var scene in Saves.ReadSeen()) { Story.Seen.Add(scene.id); Story.SeenFor[scene.id] = scene.seconds; } // watched to the end in an earlier game: the story knows it as well as the way out does
             if (Tallyman != null) Tallyman.Forget();
             Board.Fired += e => { toShow.Enqueue(e); if (e.Id == "M04") truceUntil = Time.time + 12; };
             Board.NotYet += (e, why) => Ui.Toast(e.NotYetHint);
@@ -139,16 +140,74 @@ namespace Nightpost.Game
             StartCoroutine(Opening());
         }
 
-        // The opening plays on every new game and can always be skipped. The town loads behind it.
+        // The opening plays on every new game. The town loads behind it. Each scene can be skipped, and each one carries the story on when it is over.
         IEnumerator Opening()
         {
-            var home = World.StopAt("D01");
-            foreach (string id in OpeningScenes) { yield return Stage(home, id); yield return cutscene.Play(); Strike(); }
+            var home = World.StopAt(HaltDistrict);
+            foreach (string id in OpeningScenes)
+            {
+                var plan = Cutscene.Read(id);
+                if (plan == null) { Debug.LogError("NIGHTPOST CUTSCENE " + id + " is named in the data table and has no file. Left out of the opening."); continue; }
+                bool seen = Seen(id);
+                float from = seen ? plan.StartFor(Story.SeenForScene(id)) : 0;
+                yield return Stage(home, id);
+                yield return cutscene.Play(seen || plan.SkippableAnytime, from, seen);
+                SceneOver(id);
+                Strike();
+            }
             yield return Arrive(home, 60, false);
         }
 
-        /// <summary>The night before, and the ride down. Each can be skipped by itself.</summary>
-        public static readonly string[] OpeningScenes = { "cs00", "cs01" };
+        /// <summary>The night before, and the ride down, in order. The data table names them; each has its own file, shot list and set.</summary>
+        public static string[] OpeningScenes => StoryCatalogue.OpeningScenes;
+        public static string HaltDistrict = "D01";
+
+        /// <summary>Has this scene been watched to the end on this machine? Then the Bible lets it be skipped.</summary>
+        public bool Seen(string scene) => Story.Seen.Contains(scene);
+
+        /// <summary>The scene was watched to the end. It is remembered for later games. The story goes on from it in SceneOver, which the opening calls next.</summary>
+        public void Saw(string scene, float seconds)
+        {
+            Story.Seen.Add(scene);
+            if (!Story.SeenFor.TryGetValue(scene, out float before) || seconds > before) Story.SeenFor[scene] = seconds;
+            Saves.WriteSeen(Story.SeenFor);
+            Debug.Log("NIGHTPOST CUTSCENE " + scene + " SEEN");
+        }
+
+        /// <summary>The player skipped the scene. It is marked so, and the machine does not remember it as watched. The story does not go on from it here: that happens in SceneOver, once there is a screen for the card.</summary>
+        public void Skipped(string scene)
+        {
+            Story.Skipped.Add(scene);
+            Debug.Log("NIGHTPOST CUTSCENE " + scene + " SKIPPED, so not remembered as watched");
+        }
+
+        /// <summary>
+        /// A scene of the opening is over. The scene is marked watched or skipped, and the story goes on from it, wherever the player is.
+        /// Its card is left waiting; it comes up once there is a screen for it, which is after the next scene has been struck.
+        /// </summary>
+        void SceneOver(string scene)
+        {
+            int fired = Board.SceneOver(scene, Story);
+            Debug.Log("NIGHTPOST STORY " + scene + " is over: " + fired + " event" + (fired == 1 ? "" : "s") + " fired. Objective: " + Objective());
+        }
+
+        /// <summary>
+        /// May the opening be skipped now, as far as the story is concerned? The title asks before it offers the way out, so it is no before there is a story to ask about,
+        /// and no once the story has begun.
+        /// </summary>
+        public bool CanSkipOpening => StoryCatalogue.MaySkipOpening(Board);
+
+        /// <summary>The scenes were skipped, not watched. The story is carried on past them, and the player is set down at the halt.</summary>
+        public void SkipOpening()
+        {
+            if (!CanSkipOpening) return;
+            foreach (string id in OpeningScenes) Story.Skipped.Add(id);
+            foreach (string id in OpeningScenes) Board.SceneOver(id, Story);
+            Debug.Log("NIGHTPOST OPENING SKIPPED. Fired: " + FiredBeats() + ". Objective: " + Objective());
+            Ui.Toast(GameData.Line("opening_skipped"));
+            if (!CarryOn()) return;
+            StartCoroutine(Arrive(World.StopAt(HaltDistrict), 60, false));
+        }
 
         Cutscene cutscene;
 
@@ -164,7 +223,11 @@ namespace Nightpost.Game
             cutscene.Build(this, id);
         }
 
-        void Strike() { Atmosphere.Current.ClearAir(0); Destroy(cutscene.gameObject); cutscene = null; Silent = false; }
+        void Strike()
+        {
+            Atmosphere.Current.ClearAir(0); Destroy(cutscene.gameObject); cutscene = null; Silent = false;
+            World.Settle(); // the cutscene's camera stood half a kilometre above the town
+        }
 
         /// <summary>For the launch check: every shot of the opening, held still past its middle, and what is behind the player where they may turn round.</summary>
         public IEnumerator Rehearse(System.Func<string, IEnumerator> stop)
@@ -181,23 +244,49 @@ namespace Nightpost.Game
             }
         }
 
+        /// <summary>For the launch check: what a new game is given when the opening is skipped from the title. Says so in the log.</summary>
+        public void TrySkipOpening()
+        {
+            Fresh();
+            bool allowed = CanSkipOpening;
+            foreach (string id in OpeningScenes) Story.Skipped.Add(id);
+            foreach (string id in OpeningScenes) Board.SceneOver(id, Story);
+            Board.Refresh(Story);
+            Debug.Log("NIGHTPOST OPENING SKIPPED from the title: " + (allowed ? "allowed by the story's gates" : "NOT allowed by the story's gates") + ". Fired: " + FiredBeats() + ". In hand: " + (Story.Items.Count == 0 ? "nothing" : string.Join(", ", Story.Items)) + ". Flag " + StoryCatalogue.OpeningFlag + ": " + Story.Flags.Contains(StoryCatalogue.OpeningFlag) + ". Objective: " + Objective());
+        }
+
+        /// <summary>The main beats that have fired, in order, for the log.</summary>
+        string FiredBeats()
+        {
+            var order = new List<string>();
+            foreach (var e in StoryCatalogue.Main) if (Board.StatusOf(e.Id) == GateStatus.Fired) order.Add(e.Id);
+            return order.Count == 0 ? "nothing" : string.Join(", ", order);
+        }
+
         public void Load(int slot)
         {
             var data = Saves.Read(slot, out bool backup);
             if (data == null) { Ui.Toast("That save could not be read."); return; }
             var scares = Scares; double at = Story.PlayedSeconds;
             Fresh();
-            data.Apply(Story, Board, Scares);
+            // What was watched to the end on this machine is remembered besides the saves, and a skip never is. Fresh() has told the story of it already.
+            var opened = new List<StoryEvent>();
+            Saves.Restore(data, Story, Board, Scares, opened); // the same door every test of a save goes through
+            // Whatever the save has just opened, its card is shown: the save did not list it, or it opens by itself as the town begins.
+            foreach (var e in opened) if (!toShow.Contains(e)) toShow.Enqueue(e);
+            foreach (var e in Board.OpenedByTheSave) if (!toShow.Contains(e)) toShow.Enqueue(e);
             Scares.KeepGap(scares, at, Story.PlayedSeconds);
             Player.Extinguish();
             if (backup) Ui.Toast("That save was damaged, so the backup was used.");
             // Height comes from the ground, so saves survive changes to the terrain.
-            StartCoroutine(Arrive(new Vector3(data.x, World.Surface(data.x, data.z), data.z), data.yaw, false));
+            StartCoroutine(Arrive(new Vector3(data.x, World.Surface(data.x, data.z), data.z), data.yaw, false, true));
         }
 
         public void Save(int slot, bool quiet = true)
         {
-            var d = SaveData.Capture(Story, Board, Scares);
+            var d = SaveData.Capture(Story, Board, Scares, ScenesSeen());
+            foreach (var kv in Story.SeenFor) d.sceneSeconds.Add(new SeenScene { id = kv.Key, seconds = kv.Value });
+            d.skippedScenes = new List<string>(Story.Skipped); d.skippedScenes.Sort(StringComparer.Ordinal);
             var p = Player.transform.position;
             d.x = p.x; d.y = p.y; d.z = p.z; d.yaw = Player.Yaw; d.place = PlaceName(p);
             try { Saves.Write(slot, d); }
@@ -214,6 +303,9 @@ namespace Nightpost.Game
         }
 
         public void QuitToTitle() { if (!Tallyman.Hunting) Save(SaveStore.AutoSlot); SetMode(GameMode.Title); }
+
+        string[] ScenesSeen() { var ids = new List<string>(Story.Seen); ids.Sort(StringComparer.Ordinal); return ids.ToArray(); }
+
 
         // ---- the telephone line ----
 
@@ -257,7 +349,7 @@ namespace Nightpost.Game
             Atmosphere.Current.SetSky(phase, 0);
         }
 
-        IEnumerator Arrive(Vector3 at, float yaw, bool save)
+        IEnumerator Arrive(Vector3 at, float yaw, bool save, bool loaded = false)
         {
             SetMode(GameMode.Travelling);
             Ui.Loading(save ? GameData.Line("travelling") : GameData.Line("arriving"));
@@ -271,6 +363,8 @@ namespace Nightpost.Game
             truceUntil = Time.time + 8;
             nextAutosave = Time.time + AutosaveSeconds;
             SetMode(GameMode.Playing);
+            // A loaded save may open what its scenes have opened, and whatever fires now does so with the player standing in the town.
+            if (loaded) { Board.CatchUp(Story); ShowWaitingCard(); }
             if (save) Save(SaveStore.AutoSlot);
         }
 
@@ -301,7 +395,7 @@ namespace Nightpost.Game
             if (Time.time >= nextPoll || interact) { nextPoll = Time.time + 0.2f; Look(interact); }
             if (Mode != GameMode.Playing) return;
 
-            if (toShow.Count > 0) { Ui.Card(toShow.Dequeue()); return; }
+            if (ShowWaitingCard()) return;
             if (Story.Part == 2 && Story.SecondsIntoPart >= StoryClock.PartSeconds && !Story.Flags.Contains("finale")) { End(false, true); return; }
             if (Time.time >= nextAutosave && !Tallyman.Hunting) Save(SaveStore.AutoSlot);
         }
@@ -327,11 +421,12 @@ namespace Nightpost.Game
             foreach (var e in Board.All)
             {
                 if (Board.StatusOf(e.Id) == GateStatus.Fired || World.Flat(p, new Vector3(e.X, 0, e.Z)) > EventReach) continue;
-                if (e.Kind == EventKind.Main) { if (Board.Arrive(e.Id, Story)) return; }
+                if (!e.SideEvent) { if (Board.Arrive(e.Id, Story)) return; }
                 else if (e.Gate.IsOpen(Story)) side = e;
                 else Board.Arrive(e.Id, Story); // records PENDING and hints once
             }
             Board.Refresh(Story);
+            if (Mode == GameMode.Card) return;
             if (side != null && !Tallyman.Hunting) prompt = side.Title;
             Ui.Prompt(prompt);
             if (!interact || prompt.Length == 0) return;
@@ -339,12 +434,24 @@ namespace Nightpost.Game
             else SetMode(GameMode.Map);
         }
 
+        /// <summary>
+        /// Shows the card of the next beat that has fired, if there is one and the player is standing in the town. Says whether it did.
+        /// Its card is shown before anything else in the town happens, the first time they walk as well as after a scene or a load.
+        /// </summary>
+        bool ShowWaitingCard()
+        {
+            if (toShow.Count == 0 || Mode != GameMode.Playing) return false;
+            Ui.Card(toShow.Dequeue());
+            return true;
+        }
+
         /// <summary>Called by the UI when a story card is closed.</summary>
         public void CardClosed(StoryEvent e)
         {
-            if (e.Id == "M13") return; // the last card asks for a choice and calls End
+            if (StoryCatalogue.IsFinal(e.Id)) return; // the last card asks for a choice and calls End
             SetMode(GameMode.Playing);
-            Save(SaveStore.AutoSlot);
+            Board.Refresh(Story);
+            if (!Tallyman.Hunting) Save(SaveStore.AutoSlot);
         }
 
         public void End(bool burnedLedger, bool outOfTime)
@@ -402,9 +509,8 @@ namespace Nightpost.Game
 
         public string Objective()
         {
-            string text = GameData.Line("first_objective");
-            foreach (var e in StoryCatalogue.Main) if (Board.StatusOf(e.Id) == GateStatus.Fired) text = e.Objective;
-            return text;
+            var now = StoryCatalogue.Objective(Board);
+            return now ?? GameData.Line("first_objective");
         }
 
         public StoryEvent NextBeat()

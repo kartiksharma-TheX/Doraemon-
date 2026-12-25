@@ -1,6 +1,8 @@
 {
   "id": "cs00",
   "model": "CS00_Room",
+  "skipAnytime": true,
+  "skipAfter": 10.6,
   "seconds": 43,
   "_units": "Unity space: metres, x right, y up, z forward. fov is vertical degrees of the full 16:9 frame; the bars crop it to 2.39:1.",
   "shots": [
@@ -39,6 +41,6 @@
     { "line": "cs00.room.001", "at": 22.4, "until": 25.6, "style": "line" },
     { "line": "cs00.room.002", "at": 31.4, "until": 37.6, "style": "line" }
   ],
-  "blackTimes": [0, 9.0, 10.6, 37.98, 38.0, 43],
+  "blackTimes": [0, 0.3, 1.9, 37.98, 38.0, 43],
   "blackValues": [1, 1, 0, 0, 1, 1]
 }

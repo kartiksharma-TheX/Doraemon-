@@ -12,7 +12,9 @@ namespace Nightpost.Tests
         {
             "tagline", "waking", "loading_tip", "first_objective", "arriving", "travelling", "use_call_box", "map_help", "travel_line_dead", "travel_unknown",
             "travel_hunted", "travel_no_box", "travel_wait", "caught", "woken", "river", "choice_deliver", "choice_burn",
-            "howto_1", "howto_2", "howto_3", "howto_4", "howto_5", "howto_6", "howto_7"
+            "howto_1", "howto_2", "howto_3", "howto_4", "howto_5", "howto_6", "howto_7",
+            "cut_skip", "cut_skip_keys", "cut_skip_key", "cut_skip_tap", "cut_skip_look_touch", "cut_seen_skip",
+            "title_notice", "opening_skip", "opening_skip_ask", "opening_skipped", "cut_ends"
         };
 
         [TearDown]

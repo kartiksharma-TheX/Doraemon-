@@ -44,6 +44,14 @@ namespace Nightpost.Core
         public string needsSky = "";
         public string[] givesMet = Array.Empty<string>(), givesItems = Array.Empty<string>(), givesFlags = Array.Empty<string>();
         public int givesChapter;
+        /// <summary>The cutscene the event belongs to, or "" for none. For a log, and for tools.</summary>
+        public string scene = "";
+        /// <summary>Scenes that must have been watched to the end before this event may fire. A skip does not stand in for them.</summary>
+        public string[] needsSeen = Array.Empty<string>();
+        /// <summary>Scenes that must have been watched to the end, or skipped by the player, before this event may fire. They are what opens it.</summary>
+        public string[] needsSeenOver = Array.Empty<string>();
+        /// <summary>True when it fires wherever the player is, once its conditions hold, without their going to its place.</summary>
+        public bool firesAnywhere;
     }
 
     /// <summary>
@@ -56,13 +64,29 @@ namespace Nightpost.Core
         public RoadRow[] Roads;
         public EventRow[] Events;
         public string[] ScaresPart1, ScaresPart2;
+        /// <summary>The scenes a new game opens with. Empty leaves out whichever is missing, so a scene not yet written cannot stop the game from starting.</summary>
+        public string[] OpeningScenes = Array.Empty<string>();
+        /// <summary>May the opening be skipped at any time? The Bible says cutscenes are skippable after first viewing; this opening was made skippable at any time (Docs/DECISIONS.md).</summary>
+        public bool OpeningSkippableAnytime;
         public TextRow[] Names, Lines;
+        /// <summary>A line by its key, or null when the tables have none. For text that is part of a sentence which may name an objective or a hint.</summary>
 
         /// <summary>Where to read the tables from when nobody has called Use yet.</summary>
         public static Func<GameData> Source;
 
+        /// <summary>The folder the tables were read from, or null in the game, where Unity finds everything by name. Tools and tests use it to look beside the tables.</summary>
+        public static string SourceFolder;
+
         static GameData current;
+        /// <summary>Goes up by one each time tables are put in use. What is made from the tables remembers the number it was made under.</summary>
+        internal static int StoryVersion { get; private set; }
+
+        /// <summary>The tables in use now. Callers that reach this through Ready() know there are some.</summary>
+        public static GameData Current => current;
         Dictionary<string, string> names, lines;
+
+        /// <summary>Reads the tables from Source again and uses them, so that nothing a test changed can reach the next one. The game never needs this.</summary>
+        public static void Reload() { if (Source != null) Use(Source()); }
 
         internal static void Ready()
         {
@@ -80,6 +104,7 @@ namespace Nightpost.Core
             TownPlan.Read(data);
             StoryCatalogue.Read(data);
             current = data;
+            StoryVersion++;
         }
 
         /// <summary>A name by its key, such as "title", "town" or "odile".</summary>

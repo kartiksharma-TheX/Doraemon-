@@ -614,6 +614,14 @@ namespace Nightpost.Game
             return true;
         }
 
+        /// <summary>The camera has come down from somewhere else, such as a cutscene's stage: sort the lamps and the walking ground around it at once.</summary>
+        public void Settle()
+        {
+            nextLampSort = 0;
+            navDirty = true;
+            if (Camera.main != null) Follow(Camera.main.transform.position);
+        }
+
         void SortLamps(Vector3 p)
         {
             if (Time.unscaledTime < nextLampSort) return;

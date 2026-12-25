@@ -2,6 +2,8 @@
   "id": "cs01",
   "model": "CS01_Car",
   "seconds": 86,
+  "skipAnytime": true,
+  "skipAfter": 7.4,
   "fogMetres": 420,
   "_units": "As in cs00.json. The car runs towards +z. look: how far the player may turn the head to each side. every: seconds after which a move starts over.",
   "shots": [
@@ -70,6 +72,6 @@
     { "line": "cs01.car.005", "at": 49.4, "until": 54.4, "style": "line" },
     { "line": "cs01.car.006", "at": 71.8, "until": 77.0, "style": "line" }
   ],
-  "blackTimes": [0, 6.0, 7.4, 78.98, 79.0, 86],
+  "blackTimes": [0, 0.3, 1.7, 78.98, 79.0, 86],
   "blackValues": [1, 1, 0, 0, 1, 1]
 }

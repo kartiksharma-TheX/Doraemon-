@@ -16,7 +16,26 @@ namespace Nightpost.Tests
         {
             var s = new StoryState();
             var open = StoryCatalogue.All.Where(e => e.Gate.IsOpen(s)).Select(e => e.Id).ToArray();
-            Assert.AreEqual(new[] { "M01" }, open);
+            Assert.AreEqual(new string[0], open, "the first beat waits for the opening to be over");
+        }
+
+        /// <summary>The state of someone who has watched or skipped the opening.</summary>
+        public static StoryState OpeningDone() { var s = new StoryState(); s.Seen.UnionWith(StoryCatalogue.OpeningScenes); return s; }
+
+        [Test]
+        public void TheFirstBeatOpensWhenTheOpeningIsOver()
+        {
+            var s = new StoryState();
+            var first = Find("M01");
+            foreach (var scene in StoryCatalogue.OpeningScenes)
+            {
+                Assert.Contains(scene, first.Gate.ScenesOver, "the first beat waits for " + scene + " to be over");
+                Assert.AreEqual("seen:" + scene, first.Gate.Blocker(s));
+                s.Seen.Add(scene);
+            }
+            Assert.AreEqual(null, first.Gate.Blocker(s));
+            Assert.IsTrue(first.GivesFlags.Contains(StoryCatalogue.OpeningFlag), "it says that the opening is over");
+            Assert.IsTrue(Find("M02").Gate.Flags.Contains(StoryCatalogue.OpeningFlag), "and the next beat cannot come before it");
         }
 
         [Test]
@@ -27,6 +46,7 @@ namespace Nightpost.Tests
             int hints = 0, fired = 0;
             board.NotYet += (e, why) => hints++;
             board.Fired += e => fired++;
+            s.Seen.UnionWith(StoryCatalogue.OpeningScenes); // the opening is over, and M05 itself is not
             Assert.IsFalse(board.Arrive("M05", s));
             Assert.IsFalse(board.Arrive("M05", s));
             Assert.AreEqual(GateStatus.Pending, board.StatusOf("M05"));
@@ -56,13 +76,14 @@ namespace Nightpost.Tests
         [Test]
         public void TheWholeStoryCanBeFinishedInOrder()
         {
-            var s = new StoryState();
+            var s = OpeningDone();
             var board = new GateBoard(StoryCatalogue.All);
+            board.CatchUp(s); // the opening is over, so the first beat has fired as it does in the game
             foreach (var e in StoryCatalogue.Main)
             {
                 if (e.Id == "M13") s.SecondsIntoPart = StoryClock.PartSeconds * 0.7;
                 Assert.AreEqual(null, e.Gate.Blocker(s), e.Id);
-                Assert.IsTrue(board.Arrive(e.Id, s), e.Id);
+                Assert.IsTrue(board.Arrive(e.Id, s) || board.StatusOf(e.Id) == GateStatus.Fired, e.Id);
             }
             Assert.AreEqual(6, s.Chapter);
             foreach (var e in StoryCatalogue.Side) Assert.IsTrue(board.Arrive(e.Id, s), e.Id + " is unreachable");
@@ -71,13 +92,18 @@ namespace Nightpost.Tests
         [Test]
         public void MainBeatsCannotBeSkipped()
         {
-            // With every place visited each round, only the scripted order may unlock beats.
+            // With every place visited each round, only the scripted order may unlock beats. The first waits for the opening to be over.
             var s = new StoryState { SecondsIntoPart = 0 };
             var board = new GateBoard(StoryCatalogue.Main);
             var order = new List<string>();
             board.Fired += e => order.Add(e.Id);
             for (int round = 0; round < 20; round++)
             {
+                if (round == 1)
+                {
+                    s.Seen.UnionWith(StoryCatalogue.OpeningScenes); // the opening is over
+                    board.SceneOver(StoryCatalogue.OpeningScenes[StoryCatalogue.OpeningScenes.Length - 1], s);
+                }
                 foreach (var e in StoryCatalogue.Main.Reverse()) board.Arrive(e.Id, s);
                 if (s.Chapter == 6) s.SecondsIntoPart = StoryClock.PartSeconds * 0.7;
             }
@@ -206,12 +232,15 @@ namespace Nightpost.Tests
         public void StoryGatesAndScaresSurviveASave()
         {
             var s = new StoryState(); var board = new GateBoard(StoryCatalogue.All); var scares = new ScareBudget();
-            board.Arrive("M01", s); board.Arrive("M02", s);
+            s.Seen.UnionWith(StoryCatalogue.OpeningScenes); // the opening is over
+            board.SceneOver(StoryCatalogue.OpeningScenes[StoryCatalogue.OpeningScenes.Length - 1], s); // and its last scene opens the first beat
+            Assert.AreEqual(GateStatus.Fired, board.StatusOf("M01"));
+            board.Arrive("M02", s);
             s.PlayedSeconds = 700; scares.TrySpend("lamp_dies", 1, 650, SceneContext.None);
             store.Write(SaveStore.AutoSlot, SaveData.Capture(s, board, scares));
 
             var s2 = new StoryState(); var board2 = new GateBoard(StoryCatalogue.All); var scares2 = new ScareBudget();
-            store.Read(SaveStore.AutoSlot, out bool backup).Apply(s2, board2, scares2);
+            store.Restore(store.Read(SaveStore.AutoSlot, out bool backup), s2, board2, scares2);
             Assert.IsFalse(backup);
             Assert.AreEqual(GateStatus.Fired, board2.StatusOf("M02"));
             Assert.AreEqual(ScareVerdict.AlreadyUsed, scares2.Check("lamp_dies", 1, 9999, SceneContext.None));

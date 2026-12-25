@@ -18,17 +18,41 @@ namespace Nightpost.Tests
         GameObject Set => Resources.Load<GameObject>("Cutscenes/" + Plan.model);
 
         [Test]
-        public void ThePlanHasNoGapsAndStartsAndEndsOnBlack() => Assert.IsEmpty(Plan.Problems());
+        public void ThePlanHasNoGapsAndStartsAndEndsOnBlack()
+        {
+            // The Bible has every cutscene skipped after first viewing. The opening's scenes are let through at any time by the data table; any other scene is not.
+            var tables = Tables.Read();
+            bool opening = System.Array.IndexOf(tables.OpeningScenes, id) >= 0;
+            bool anytime = opening && tables.OpeningSkippableAnytime;
+            Assert.IsEmpty(Plan.Problems(anytime));
+            Assert.AreEqual(anytime, Plan.skipAnytime, "the opening's own scenes may be skipped at any time, and only if the data table says so");
+            Assert.AreEqual(Plan.skipAnytime, Plan.SkippableAnytime);
+            Assert.AreEqual(Plan.skipAnytime, Plan.SkippableFromTheStart, "the way out is open from the start of every scene that may be skipped at any time");
+            Assert.GreaterOrEqual(Plan.SkipAfter, 1f, "the way out opens once the first picture is up");
+            Assert.Less(Plan.SkipAfter, Plan.seconds - 5f, "and long before the end");
+            Assert.IsTrue(Plan.MaySkipAt(Plan.SkipAfter) && !Plan.MaySkipAt(Plan.SkipAfter - 0.1f), "and it opens at the moment it names, not before");
+            Assert.IsFalse(Plan.MaySkipAt(0f) || Plan.MaySkipAt(Plan.seconds), "never while the picture is black");
+            // A scene watched part of before is begun where something was never heard out, and from there its way out is open at once.
+            float half = Plan.seconds / 2f;
+            float begun = Plan.StartFor(half);
+            Assert.Greater(begun, half - 0.001f, "a scene begun half way begins at the next thing that starts, or at its start");
+            Assert.Less(begun, Plan.seconds - 5f, "and not at its very end");
+            Assert.IsTrue(Plan.MaySkipAt(begun + 0.5f), "a scene that is only begun can be skipped at once");
+            var watch = new CutPlan.SkipWatch();
+            watch.Begin();
+            Assert.IsFalse(watch.Feed(Plan, begun, true, true, false), "a scene that is only begun is not skipped by the press that began it");
+            Assert.IsTrue(watch.Feed(Plan, begun + 0.2f, true, false, false) == false && watch.Feed(Plan, begun + 0.3f, true, true, false), "but by a fresh press, a moment later");
+        }
 
         [Test]
-        public void ItPlaysWhenANewGameStarts() => Assert.Contains(id, GameRoot.OpeningScenes);
+        public void ItPlaysWhenANewGameStarts() => Assert.Contains(id, StoryCatalogue.OpeningScenes);
 
         [Test]
         public void EverySoundAndLineExists()
         {
             foreach (var s in Plan.sounds) Assert.IsNotNull(Resources.Load<AudioClip>("Audio/" + s.clip), s.clip);
             foreach (var c in Plan.captions) Assert.IsNotEmpty(GameData.Line(c.line), c.line);
-            Assert.IsNotEmpty(GameData.Line("cut_skip"));
+            foreach (string key in new[] { "cut_skip_key", "cut_skip_tap", "cut_skip_look_touch", "cut_seen_skip" }) Assert.IsNotEmpty(GameData.Line(key), key);
         }
 
         [Test]
@@ -94,7 +118,7 @@ namespace Nightpost.Tests
         public void ThePlayerIsNeverLeftWithNothingToDoForTwoMinutes()
         {
             float spent = 0;
-            foreach (string scene in GameRoot.OpeningScenes)
+            foreach (string scene in StoryCatalogue.OpeningScenes)
                 Assert.Less(Cutscene.Read(scene).LongestWithoutControl(spent, out spent), 120f, scene);
         }
     }

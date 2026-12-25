@@ -120,6 +120,7 @@ namespace Nightpost.Game
             hud.visible = m == GameMode.Playing;
             hud.style.display = m == GameMode.Playing ? DisplayStyle.Flex : DisplayStyle.None;
             if (m == GameMode.Playing) Blank(false);
+            else if (m == GameMode.Travelling) Blank(!game.Touring); // the tour takes pictures of the street itself
             else if (m == GameMode.Title) Title();
             else if (m == GameMode.Paused) Pause();
             else if (m == GameMode.Map) Map();
@@ -145,12 +146,12 @@ namespace Nightpost.Game
             cutLine = Text(low, "", 34); cutLine.style.maxWidth = 1300; cutLine.style.unityTextAlign = TextAnchor.MiddleCenter;
             cutLine.style.textShadow = new TextShadow { offset = new Vector2(0, 2), blurRadius = 6, color = Color.black };
             var corner = Pane(screen); corner.style.top = StyleKeyword.Auto; corner.style.bottom = 40; corner.style.right = 60; corner.style.alignItems = Align.FlexEnd;
-            cutHint = Text(corner, GameData.Line("cut_skip"), 26);
-            Cut(1, null, -1);
+            cutHint = Text(corner, "", 26);
+            Cut(1, null, "");
         }
 
-        /// <summary>One frame of a cutscene's screen: how black it is, what is written on it, and how far a skip has been held (below 0 for no hint).</summary>
-        public void Cut(float black, CutCaption caption, float skip)
+        /// <summary>One frame of a cutscene's screen: how black it is, what is written on it, and which line tells the player the way out ("" for none).</summary>
+        public void Cut(float black, CutCaption caption, string hint)
         {
             curtain.style.opacity = black;
             float w = root.resolvedStyle.width, h = root.resolvedStyle.height;
@@ -159,7 +160,8 @@ namespace Nightpost.Game
             bool title = caption != null && caption.style == "title";
             cutTitle.text = title ? GameData.Line(caption.line) : "";
             cutLine.text = caption != null && !title ? GameData.Line(caption.line) : "";
-            cutHint.style.opacity = skip < 0 ? 0 : 0.45f + 0.55f * skip;
+            cutHint.text = hint.Length > 0 ? GameData.Line(hint) : "";
+            cutHint.style.opacity = hint.Length > 0 ? 0.8f : 0;
         }
 
         VisualElement Blank(bool on, bool scroll = false)
@@ -193,6 +195,7 @@ namespace Nightpost.Game
             var auto = game.Saves.Read(SaveStore.AutoSlot, out _);
             if (auto != null) Button(c, "Continue", () => game.Load(SaveStore.AutoSlot));
             Button(c, "New game", () => { if (auto == null) game.NewGame(); else Confirm("Start again? The autosave will be replaced. Slots 1 to 3 are kept.", game.NewGame, Title); });
+            if (game.CanSkipOpening && !game.Touring) Small(c, GameData.Line("opening_skip"), () => Confirm(GameData.Line("opening_skip_ask"), game.SkipOpening, Title));
             Button(c, "Load", () => Slots(false, Title));
             Button(c, "Settings", () => Settings(Title));
             Button(c, "How to play", () => HowTo(Title));
@@ -242,17 +245,19 @@ namespace Nightpost.Game
                 int slot = i;
                 var d = game.Saves.Read(slot, out _);
                 string name = slot == 0 ? "Autosave" : "Slot " + slot;
-                string info = d == null ? "empty" : "Chapter " + d.chapter + ", " + d.place + ", " + StoryClock.Label(StoryClock.MinuteAt(d.chapter <= 3 ? 1 : 2, d.secondsIntoPart)) + ", played " + Played(d.playedSeconds);
-                var row = Row(c);
-                Button(row, name + ": " + info, () =>
+                string info = d == null ? "empty" : "Chapter " + d.chapter + ", " + d.place + ", " + StoryClock.Label(StoryClock.MinuteAt(d.chapter <= 3 ? 1 : 2, d.secondsIntoPart)) + ", played " + Played(d.playedSeconds) + (game.OpeningScenes.Length > 0 && !d.flags.Contains(StoryCatalogue.OpeningFlag) ? ", opening not finished" : "");
+                var row = Row(c); row.style.alignItems = Align.FlexStart;
+                var pick = Row(row); pick.style.width = 980;
+                Button(pick, name + ": " + info, () =>
                 {
                     if (!saving) { if (d != null) game.Load(slot); return; }
                     Action write = () => { game.Save(slot, false); Slots(true, back); };
                     if (d == null) write(); else Confirm("Overwrite slot " + slot + "?", write, () => Slots(true, back));
                 }).style.width = 980;
-                if (d != null) Button(row, "Delete", () => Confirm("Delete " + name.ToLowerInvariant() + "? This cannot be undone.", () => { game.Saves.Delete(slot); Slots(saving, back); }, () => Slots(saving, back))).style.width = 150;
+                if (d != null) { var drop = Row(row); Button(drop, "Delete", () => Confirm("Delete " + name.ToLowerInvariant() + "? This cannot be undone.", () => { game.Saves.Delete(slot); Slots(saving, back); }, () => Slots(saving, back))).style.width = 150); }
             }
             Gap(c, 20);
+            if (!saving && game.CanSkipOpening && !game.Touring) Button(c, GameData.Line("opening_skip"), () => Confirm(GameData.Line("opening_skip_ask"), game.SkipOpening, () => Slots(saving, back)));
             Button(c, "Back", back);
         }
 
@@ -360,7 +365,6 @@ namespace Nightpost.Game
                 Vector2 at = OnMap(me.position.x, me.position.z), f = new Vector2(me.forward.x, -me.forward.z), s = new Vector2(-f.y, f.x);
                 p.fillColor = Color.white; p.BeginPath(); p.MoveTo(at + f * 16); p.LineTo(at - f * 9 + s * 9); p.LineTo(at - f * 9 - s * 9); p.ClosePath(); p.Fill();
             };
-            var next = game.NextBeat();
             foreach (var d in TownPlan.Districts)
             {
                 var place = d;
@@ -433,6 +437,7 @@ namespace Nightpost.Game
             Body(c, GameData.Line(key));
             Gap(c, 26);
             Button(c, "Title", () => game.SetMode(GameMode.Title));
+            if (game.CanSkipOpening && !game.Touring) Small(c, GameData.Line("opening_skip"), () => Confirm(GameData.Line("opening_skip_ask"), game.SkipOpening, () => Ending(end)));
         }
 
         // ---- small parts ----

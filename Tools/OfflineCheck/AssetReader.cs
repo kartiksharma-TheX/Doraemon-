@@ -21,7 +21,15 @@ sealed class AssetReader
     public static GameData ReadAll(string dir)
     {
         var data = new GameData();
+        GameData.SourceFolder = dir;
         foreach (string name in new[] { "Town", "Story", "Names" }) new AssetReader(Path.Combine(dir, name + ".asset")).Map(data, 2, true);
+        data.OpeningScenes ??= Array.Empty<string>();
+        foreach (var e in data.Events)
+        {
+            e.needsSeen ??= Array.Empty<string>(); e.needsSeenOver ??= Array.Empty<string>(); e.needsMet ??= Array.Empty<string>(); e.needsItems ??= Array.Empty<string>();
+            e.needsFlags ??= Array.Empty<string>(); e.givesMet ??= Array.Empty<string>(); e.givesItems ??= Array.Empty<string>();
+            e.givesFlags ??= Array.Empty<string>();
+        }
         return data;
     }
 
