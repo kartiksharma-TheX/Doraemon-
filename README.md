@@ -1,8 +1,10 @@
-# Nightpost
+# Nowhere
 
-A first-person horror game in two one-hour parts, made in Unity 6: HDRP on PC, URP on Android. The story is **Anywhere Door to Nowhere**: a timid boy enters a dead copy of a Japanese suburb through the Door, follows the call-box network and tries to survive Tallyman before 03:33.
+A first-person horror game in two one-hour parts, made in Unity 6: HDRP on PC, URP on Android. The locked Drive 18 story follows the **Anywhere Door to Nowhere**: a timid hero enters a dead copy of a Japanese suburb through the Door, follows the call-box network and tries to survive Tallyman before 03:33.
 
-The town layout follows the Drive 17 Kasukabe-style plan, while names, characters and designs remain original Nightpost data-table entries. There is no letter-posting premise. The game is free, offline and single-player.
+**Drive 17 town rule:** the classic Doraemon/Kasukabe town layout, landmarks, streets, house types and architecture are mandatory corner-to-corner references. **IP rule:** direct Doraemon characters, names, likenesses, character art/dialogue and logos are not used; character and place display names remain original data-table entries. The internal `Nightpost` namespace is only a legacy code identifier.
+
+The game is free, offline and single-player. Nightpost/letter-carrier/Hollowmere text is legacy discrepancy, not the core premise.
 
 ![Town plan](Docs/img/town-plan.png)
 
@@ -37,7 +39,7 @@ Everything can be changed under Settings. On touch devices the on-screen control
 
 ## Status
 
-The last real Unity CI run for game-code commit `b98ca01` was green on both platforms, including builds and launch checks. Concept audit and canonical alignment are now in progress; new code and data changes require their own CI proof. See `PROJECT_STATE.md` and `Docs/reports/CONCEPT_AUDIT.md`.
+The last real Unity CI run for game-code commit `b98ca01` was green on both platforms, including builds and launch checks. The owner has now confirmed the locked horror/Drive 17 IP concept. Correction and new implementation work are in progress; new code and data changes require their own CI proof. See `PROJECT_STATE.md` and `Docs/reports/CONCEPT_AUDIT.md`.
 
 ## Layout
 
