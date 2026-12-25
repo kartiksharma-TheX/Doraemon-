@@ -18,16 +18,16 @@ These are offline stand-in results only, **not real Unity compatibility or build
 
 The required real test is the GameCI result for the pushed commit, not the local stand-in compile.
 
-Current pushed commit before the pending EditMode source-path correction:
+Current pushed commit before the pending Boolean assertion correction:
 
-- Commit: `431573bc6e77106b98cfe0bc8f424f9c25dcecaf`
-- Run: `51808347893`
-- URL: https://github.com/kartiksharma-TheX/Doraemon-/actions/runs/51808347893
-- Result: **failure**, completed. Unity secrets and Agent skills load passed; Android (URP) and PC Windows (HDRP) both failed after `BuildFailedException: 12 tests failed`.
-- The Report job's `Log: Android (URP)` and `Log: PC Windows (HDRP)` commit checks show `ArgumentNullException: path1` in `OpeningRulesTests`: Unity left `GameData.SourceFolder` null. The earlier HDRP `CS1503` is no longer the reported error.
+- Commit: `88d197d43c860ff8a63625a9b43b2ff5ad20a192`
+- Run: `51810329044`
+- URL: https://github.com/kartiksharma-TheX/Doraemon-/actions/runs/51810329044
+- Result: **failure**, completed. Unity secrets and Agent skills load passed; Android (URP) and PC Windows (HDRP) each report `BuildFailedException: 1 tests failed`.
+- The remaining real EditMode failure is `OpeningTests.ThePlayerMayBeginAgainOnlyBeforeAnythingHasHappened`: the test compares integer `0` with the Boolean result of `GateBoard.Arrive`. The earlier source-path and HDRP errors are no longer reported.
 - The Build report says nothing was built or launched.
 
-A targeted local correction setting `SourceFolder` to the absolute Resources/Data path in `ProjectSetup.FirstOpen` is not committed yet. After it is pushed, a new CI run must be checked; the failed run is not evidence of success. Do not use an older green run as evidence for this checkout.
+A targeted local correction changing that assertion to `Assert.IsFalse` and aligning the offline NUnit Boolean comparison is not committed yet. After it is pushed, a new CI run must be checked; the failed run is not evidence of success. Do not use an older green run as evidence for this checkout.
 
 ## Delivery and owner gate
 

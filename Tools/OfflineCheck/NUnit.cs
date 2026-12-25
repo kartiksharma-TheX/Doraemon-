@@ -13,7 +13,7 @@ namespace NUnit.Framework {
  public static class Assert{
   static void F(string w,string m){throw new AssertionException(w+(m==null?"":" ("+m+")"));}
   static bool Same(object a,object b){ if(a==null||b==null) return a==b; if(a is string||b is string) return a.Equals(b);
-   if(a is IEnumerable x&&b is IEnumerable y) return x.Cast<object>().SequenceEqual(y.Cast<object>()); if(a is IConvertible&&b is IConvertible&&!(a is Enum)&&!(a is bool)) return Convert.ToDouble(a)==Convert.ToDouble(b); return a.Equals(b);}
+   if(a is IEnumerable x&&b is IEnumerable y) return x.Cast<object>().SequenceEqual(y.Cast<object>()); if(a is IConvertible&&b is IConvertible&&!(a is Enum)&&!(a is bool)&&!(b is bool)) return Convert.ToDouble(a)==Convert.ToDouble(b); return a.Equals(b);}
   static string S(object o)=>o==null?"null":o is IEnumerable e&&!(o is string)?"["+string.Join(", ",e.Cast<object>())+"]":o.ToString();
   public static void AreEqual(object e,object a,string m=null){if(!Same(e,a))F("expected "+S(e)+" but was "+S(a),m);}
   public static void AreEqual(double e,double a,double d,string m=null){if(!(Math.Abs(e-a)<=d))F("expected "+e+" but was "+a,m);}

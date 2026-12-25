@@ -192,7 +192,7 @@ namespace Nightpost.Tests
             var s = new StoryState(); Watch(s); var board = Board();
             Assert.AreEqual(GateStatus.Untouched, board.StatusOf("M01"));
             Check.That(StoryCatalogue.MayStartAgain(board, s), "watched, and the first beat not yet fired: it may be begun again");
-            Assert.AreEqual(0, board.Arrive("M01", s), "standing where it is marked does not fire it");
+            Assert.IsFalse(board.Arrive("M01", s), "standing where it is marked does not fire it");
             Check.That(StoryCatalogue.MayStartAgain(board, s), "and still it may");
 
             // One scene short of the two: the player is still in the opening, and has no use for it.

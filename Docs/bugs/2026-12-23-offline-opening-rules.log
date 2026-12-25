@@ -144,3 +144,11 @@ Second real CI result and source-path fix (23 Dec 2026 UTC):
 - Root cause: those tests read files through `GameData.SourceFolder`. The offline `AssetReader` sets that field, but Unity's `ProjectSetup.FirstOpen` set only `GameData.Source`, leaving the field null in the real EditMode test run.
 - Fix: `ProjectSetup.FirstOpen` now sets `SourceFolder` to the absolute `Application.dataPath/_Project/Resources/Data` path before assigning `Tables.Read`. No test was disabled or weakened.
 - After the fix: offline rules remain `103 passed, 0 failed`; offline compile remains `COMPILE OK`. A new real Unity CI run is required to verify the EditMode tests and subsequent build/launch stages.
+
+Third real CI result and Boolean assertion fix (23 Dec 2026 UTC):
+- Commit 88d197d43c860ff8a63625a9b43b2ff5ad20a192 was pushed; run 51810329044 completed with conclusion failure. The source-path failures are gone; each platform now reports `BuildFailedException: 1 tests failed`.
+- Run URL: https://github.com/kartiksharma-TheX/Doraemon-/actions/runs/51810329044
+- The remaining test is `OpeningTests.ThePlayerMayBeginAgainOnlyBeforeAnythingHasHappened`: `standing where it is marked does not fire it`, with `Expected: 0` and `But was: False`.
+- Root cause: `GateBoard.Arrive` returns `bool`, but the test used `Assert.AreEqual(0, board.Arrive(...))`. Real NUnit correctly distinguishes integer zero from Boolean false. The offline NUnit stand-in incorrectly converted the Boolean actual value to a number, hiding this test error.
+- Fix: the assertion is now `Assert.IsFalse(board.Arrive(...), ...)`, preserving the intended rule. The offline stand-in no longer coerces a Boolean actual value to a numeric expected value.
+- After the correction: offline rules remain `103 passed, 0 failed`; offline compile remains `COMPILE OK`. A new real Unity CI run is required for the EditMode suite and any later build/launch stages.
