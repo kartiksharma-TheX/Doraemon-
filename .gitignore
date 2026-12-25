@@ -17,6 +17,7 @@
 
 # Local copies of the design documents
 /google_drive/
+*.fountain~
 
 # Installed skills that have no licence file, so this repository must not republish them. Tools/install-skills.sh fetches them.
 /.claude/skills/genny/

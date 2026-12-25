@@ -1,16 +1,39 @@
-# For coding agents
+# NIGHTPOST — AGENT INSTRUCTIONS (auto-loaded every session)
 
-For any game-development task, load the `router` skill first and follow the skill it points to.
+## What this is
+Unity 6000.3.31f1 LTS horror game. Repo kartiksharma-TheX/Doraemon-, branch
+arena/37edd8f6-doraemon. PC = HDRP, Android = URP (shared code/assets, split
+materials/lighting). Cloud build: GitHub Actions + game-ci/unity-builder@v6 with
+UNITY_EMAIL + UNITY_PASSWORD secrets ONLY (never UNITY_LICENSE).
 
-- Skills are in `.claude/skills`. `Tools/install-skills.sh` installs them again.
-- The design documents in the project's Drive folder override every skill. Docs/DECISIONS.md lists what was decided.
-- PC is HDRP and Android is URP. Builds run only in GitHub Actions (`.github/workflows/build.yml`): one push, one build.
+## Read first, every session
+1. PROJECT_STATE.md (repo root) — where work stands right now.
+2. Drive folder "Doraemon - Anywhere Door to Nowhere (Unity Handoff)":
+   COORDINATOR_STATUS (latest), then Drive 17 + Drive 18 USER LOCKS.
+
+## Hard rules (never break)
+- Drive is the only delivery workspace; every claim needs CI proof.
+- One build at a time. Android Medium 4 GB tier first.
+- Cutscenes: player has NO control (Drive 18 §4). Story script is locked (Bible v1.0).
+- Town must match Doraemon map corner-to-corner (Drive 17 §3); no character
+  names/likenesses/logos — names come from data tables.
+- Bug protocol: Drive 15 (keep log → read code → root cause → one fix).
+- Tool-chain saving: batch tool calls; one task per message; no long
+  explanations unless asked; update PROJECT_STATE.md before ending a session.
+- Commit + push after every green test and every 30–40 minutes of work; every
+  reply ends with the line `last commit: <hash>, pushed: yes/no`.
+
+## Definition of done
+Both platforms green in CI + proof files on Drive + honest untested list.
+
+## From the project as it stands in this repository
+- For any game-development task, load the `router` skill first and follow the skill it points to. Skills are in `.claude/skills`.
+- PC is HDRP and Android is URP. Builds run only in GitHub Actions (`.github/workflows/build.yml`): one push, one build. A commit message with `[skip ci]` starts no build.
 - Never commit a Unity licence file, and never print a secret.
 - After adding files under `Assets`, run `python3 Tools/meta.py`.
+- Every bug follows the five steps below, no exceptions. A failing build is a bug.
 
 ## When something is broken
-
-Every bug, no exceptions. A failing build is a bug.
 
 1. `debugging-and-error-recovery`: stop the line. Save the evidence in `Docs/bugs/<date>-<name>.log` and add no features.
 2. `diagnosing-bugs`, or `reproduce-my-bug` when it comes and goes: have a command that fails because of the bug before changing any code.

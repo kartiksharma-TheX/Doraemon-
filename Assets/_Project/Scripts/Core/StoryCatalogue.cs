@@ -96,21 +96,16 @@ namespace Nightpost.Core
         public static bool IsFinal(string id) { var m = Main; return m.Length > 0 && m[m.Length - 1].Id == id; }
 
         /// <summary>
-        /// <summary>
-        /// True when the player may start the game again from here without losing a step: no main beat has fired yet, and what stands between them and the first
-        /// is only the end of a cutscene of the opening. Then the story may begin anew, with the opening watched again.
-        /// </summary>
-
-        /// <summary>
-        /// True when the player may start the game again from here without losing a step: no main beat has fired yet, and what stands between them and the first
-        /// is only the end of a cutscene of the opening. Then the story may begin anew, with the opening watched again.
+        /// True when the player may begin the story again from here without losing a step: no main beat has fired yet, and what stands between them and the first
+        /// is only the end of a cutscene of the opening. Then the pause menu offers "Start again", and the opening is watched again.
         /// </summary>
         public static bool MayStartAgain(GateBoard board, StoryState s)
         {
             if (board == null || s == null || !OpeningIsKnown) return false;
-            if (board.StatusOf(OpeningEvents[0].Id) == GateStatus.Fired) return false;
+            var first = OpeningEvents[0];
+            if (board.Has(first.Id) && board.StatusOf(first.Id) == GateStatus.Fired) return false;
             foreach (var e in Main) if (board.Has(e.Id) && board.StatusOf(e.Id) == GateStatus.Fired) return false;
-            return OpeningEvents[0].WaitingForItsScene(s);
+            return first.WaitingForItsScene(s);
         }
 
         /// <summary>What the HUD asks for now: the objective of the last main beat that has fired. Before any has, what the line first says.</summary>
@@ -130,7 +125,7 @@ namespace Nightpost.Core
             scares2 = data.ScaresPart2;
             // The events the opening is: everything that waits for one of its scenes, or must have one watched, and anything carried on from one. The first of them opens the story.
             var tied = new List<StoryEvent>();
-            foreach (var e in main) if (WaitsFor(data, e.Gate) || CarriesOnFrom(data, e.Scene)) tied.Add(e);
+            foreach (var e in main) if (WaitsFor(data, e.Gate) || CarriesOnFrom(e.Scene)) tied.Add(e);
             var order = new Dictionary<string, int>();
             for (int i = 0; i < data.Events.Length; i++) order[data.Events[i].id] = i;
             tied.Sort((a, b) => order[a.Id].CompareTo(order[b.Id])); // in the order of the story table

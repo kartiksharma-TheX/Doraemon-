@@ -188,24 +188,23 @@ namespace Nightpost.Core
             }).ToArray();
             plan.captions = Pieces(json, "captions").Select(p => new CutCaption { line = Word(p, "line"), style = Word(p, "style"), at = Number(p, "at"), until = Number(p, "until") }).ToArray();
             plan.blackTimes = Numbers(json, "blackTimes"); plan.blackValues = Numbers(json, "blackValues");
-            return plan;
         }
 
         static string Word(string json, string key)
         {
-            var m = Regex.Match(json, "\\\" + key + \\\"\\s*:\\s*\\\"([^\\\"]*)\\\"");
+            var m = Regex.Match(json, "\"" + key + "\"\\s*:\\s*\"([^\"\"]*)\"");
             return m.Success ? m.Groups[1].Value : "";
         }
 
         static float Number(string json, string key)
         {
-            var m = Regex.Match(json, "\\\" + key + \\\"\\s*:\\s*(-?[0-9.]+)");
+            var m = Regex.Match(json, "\"" + key + "\"\\s*:\\s*(-?[0-9.]+)");
             return m.Success ? float.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) : 0;
         }
 
         static float[] Numbers(string json, string key)
         {
-            var m = Regex.Match(json, "\\\" + key + \\\"\\s*:\\s*\\[([^\\]]*)\\]");
+            var m = Regex.Match(json, "\"" + key + "\"\\s*:\\s*\\[([^\\]]*)\\]");
             if (!m.Success) return new float[0];
             var list = new List<float>();
             foreach (var part in m.Groups[1].Value.Split(',')) { float v; if (float.TryParse(part.Trim(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out v)) list.Add(v); }
@@ -216,7 +215,7 @@ namespace Nightpost.Core
         static List<string> TopLevelPieces(string json)
         {
             var list = new List<string>();
-            foreach (Match piece in Regex.Matches(json, "\{[^{}]*\}")) list.Add(piece.Value);
+            foreach (Match piece in Regex.Matches(json, "\\{[^{}]*\\}")) list.Add(piece.Value);
             return list;
         }
 
@@ -224,7 +223,7 @@ namespace Nightpost.Core
         static List<string> Pieces(string json, string key)
         {
             var list = new List<string>();
-            var m = Regex.Match(json, "\\\" + key + \\\"\\s*:\\s*\\[");
+            var m = Regex.Match(json, "\"" + key + "\"\\s*:\\s*\\[");
             if (!m.Success) return list;
             int at = m.Index + m.Length, end = json.IndexOf(']', at);
             if (end < 0) return list;
