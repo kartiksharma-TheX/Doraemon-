@@ -94,6 +94,9 @@ jobs:
         with:
           lfs: true
 
+      - name: Free-only and offline policy
+        run: python3 Tools/offline-policy.py
+
       - name: Restore Unity's import cache
         uses: actions/cache/restore@v6
         with:

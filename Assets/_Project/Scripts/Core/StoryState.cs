@@ -9,6 +9,9 @@ namespace Nightpost.Core
         public int Chapter = 1;
         public double PlayedSeconds;
         public double SecondsIntoPart;
+        /// <summary>Drive 23 difficulty and persistent hardcore progress. Defaults preserve old saves.</summary>
+        public DifficultyTier Difficulty = DifficultyTier.NOWHERE;
+        public readonly HardcoreProgress Hardcore = new HardcoreProgress();
         public readonly Vitals Vitals = new Vitals();
         public readonly HashSet<string> Met = new HashSet<string>();
         public readonly HashSet<string> Items = new HashSet<string>();
@@ -25,8 +28,13 @@ namespace Nightpost.Core
 
 
         public int Part => Chapter <= 3 ? 1 : 2;
-        public double Minute => StoryClock.MinuteAt(Part, SecondsIntoPart);
+        public double Minute => Math.Min(StoryClock.EndMinute, StoryClock.MinuteAt(Part, SecondsIntoPart) + Hardcore.doorClockPenaltyMinutes);
         public SkyPhase Sky => StoryClock.PhaseAt(Minute);
+        public float DorayakiSpeedBonus => Hardcore.DorayakiSpeedBonus(Difficulty);
+
+        public void RegisterDeath() => Hardcore.RegisterDeath(HardcoreRules.For(Difficulty));
+        public bool EatDorayaki(string futureObject) => Hardcore.EatDorayaki(futureObject, HardcoreRules.For(Difficulty));
+        public bool TryUseCallBox(int chapter) => Hardcore.TryUseCallBox(Difficulty, chapter, HardcoreRules.For(Difficulty));
 
         public void AdvanceTo(int chapter)
         {

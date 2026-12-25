@@ -65,6 +65,10 @@ namespace Nightpost.Core
         public DistrictRow[] Districts;
         public RoadRow[] Roads;
         public EventRow[] Events;
+        /// <summary>Drive 21 expansion rows live in the same data table as the locked story.</summary>
+        public ChapterRow[] Chapters = Array.Empty<ChapterRow>();
+        public TwistRow[] Twists = Array.Empty<TwistRow>();
+        public EpisodeRow[] Episodes = Array.Empty<EpisodeRow>();
         public string[] ScaresPart1, ScaresPart2;
         /// <summary>The scenes a new game opens with. Empty leaves out whichever is missing, so a scene not yet written cannot stop the game from starting.</summary>
         public string[] OpeningScenes = Array.Empty<string>();

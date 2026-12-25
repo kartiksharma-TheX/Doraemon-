@@ -650,6 +650,141 @@ MonoBehaviour:
     givesItems: []
     givesFlags: []
     givesChapter: 0
+  chapters:
+  - id: CH01
+    title: "The Door Opens"
+    part: 1
+    startMinute: 1367
+    endMinute: 1470
+    events:
+    - M01
+    - M02
+    - M03
+    - M04
+    oppressionZones:
+    - home_street_last_40m
+  - id: CH02
+    title: "The First Memory"
+    part: 1
+    startMinute: 1410
+    endMinute: 1470
+    events:
+    - M05
+    - M06
+    oppressionZones: []
+  - id: CH03
+    title: "The School"
+    part: 2
+    startMinute: 1470
+    endMinute: 1515
+    events:
+    - M07
+    - M08
+    oppressionZones:
+    - school_corridor_to_basement
+  - id: CH04
+    title: "The Radio"
+    part: 2
+    startMinute: 1515
+    endMinute: 1560
+    events:
+    - M09
+    - M10
+    oppressionZones:
+    - canal_after_0200
+  - id: CH05
+    title: "The Core"
+    part: 2
+    startMinute: 1560
+    endMinute: 1593
+    events:
+    - M11
+    - M12
+    - M13
+    oppressionZones: []
+  twists:
+  - id: T1
+    title: "Not the First Word"
+    chapter: 2
+    foreshadowFlags:
+    - twist_T1_hint_1
+    - twist_T1_hint_2
+    cutscene: cs04
+    mechanic: ""
+    ngPlusOnly: 0
+  - id: T2
+    title: "The Companion Has Been Here Before"
+    chapter: 4
+    foreshadowFlags:
+    - twist_T2_hint_1
+    - twist_T2_hint_2
+    cutscene: cs07
+    mechanic: ""
+    ngPlusOnly: 0
+  - id: T3
+    title: "Dorayaki Are Future Memories"
+    chapter: 5
+    foreshadowFlags:
+    - twist_T3_hint_1
+    - twist_T3_hint_2
+    cutscene: cs07
+    mechanic: "dorayaki_future_cost"
+    ngPlusOnly: 0
+  - id: T4
+    title: "0333 Is a Knock from Outside"
+    chapter: 3
+    foreshadowFlags:
+    - twist_T4_hint_1
+    - twist_T4_hint_2
+    cutscene: cs07
+    mechanic: ""
+    ngPlusOnly: 0
+  - id: T5
+    title: "The Happy Place Was Never Safe"
+    chapter: 2
+    foreshadowFlags:
+    - twist_T5_hint_1
+    - twist_T5_hint_2
+    cutscene: cs03b
+    mechanic: "furniture_drift"
+    ngPlusOnly: 0
+  - id: T6
+    title: "The Voice Knew Too Much"
+    chapter: 4
+    foreshadowFlags:
+    - twist_T6_hint_1
+    - twist_T6_hint_2
+    cutscene: cs05b
+    mechanic: ""
+    ngPlusOnly: 0
+  - id: T7
+    title: "The Door Remembers You"
+    chapter: 6
+    foreshadowFlags:
+    - twist_T7_hint_1
+    - twist_T7_hint_2
+    cutscene: cs00
+    mechanic: "ng_plus_fifth_dorayaki"
+    ngPlusOnly: 1
+  episodes:
+  - id: EP-00
+    word: NOWHERE
+    townMutations:
+    - dead_copy
+    - wrong_lights
+    - call_box_network
+  - id: EP-01
+    word: ALONE
+    townMutations:
+    - looping_streets
+  - id: EP-02
+    word: AWAY
+    townMutations:
+    - streets_that_loop
+  - id: EP-03
+    word: NOTHING
+    townMutations:
+    - buildings_without_interiors
   openingScenes:
   - cs00
   - cs01
