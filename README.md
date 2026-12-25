@@ -1,8 +1,8 @@
 # Nightpost
 
-A first-person horror game in two one-hour parts, made in Unity 6: HDRP on PC, URP on Android. You carry the night post to Hollowmere, a town that has been under a reservoir since 1961. You have four letters to deliver before the water comes back at 03:30, and someone very tall is counting everyone he can see.
+A first-person horror game in two one-hour parts, made in Unity 6: HDRP on PC, URP on Android. The story is **Anywhere Door to Nowhere**: a timid boy enters a dead copy of a Japanese suburb through the Door, follows the call-box network and tries to survive Tallyman before 03:33.
 
-The story, town, characters and look are original. Nightpost is a working title.
+The town layout follows the Drive 17 Kasukabe-style plan, while names, characters and designs remain original Nightpost data-table entries. There is no letter-posting premise. The game is free, offline and single-player.
 
 ![Town plan](Docs/img/town-plan.png)
 
@@ -16,13 +16,13 @@ The story, town, characters and look are original. Nightpost is a working title.
 
 ## Build it without a PC
 
-Every push builds both versions on GitHub: **Actions > Build**. The APK is the `android-apk` artifact and the PC version is `pc-windows`. A tag that starts with `v` also publishes a GitHub Release.
+Every push that changes game code builds both versions on GitHub: **Actions > Build**. The APK is the `android-apk` artifact and the PC version is `pc-windows`. A tag that starts with `v` also publishes a GitHub Release. Docs-only pushes are ignored by the workflow.
 
-The workflow needs two repository secrets: `UNITY_EMAIL` and `UNITY_PASSWORD`, for a free Unity account with two-step sign-in turned off. Without them it stops at once and says "secrets missing".
+The workflow needs two repository secrets: `UNITY_EMAIL` and `UNITY_PASSWORD`, for a free Unity account with two-step sign-in turned off. Without them it stops at once and says "secrets missing". The build uses `game-ci/unity-builder@v6`; no licence file or paid service is used.
 
 ## Change the names or the story
 
-All of it is data, in `Assets/_Project/Resources/Data`: `Names` (title, town, people, story lines), `Town` (districts, landmarks, roads) and `Story` (events and their gates). Text refers to names as `{odile}`, `{town}` or `{D02}`, so a rename in the table reaches every line.
+Story, town and text are data-driven in `Assets/_Project/Resources/Data`: `Names`, `Town`, `Story` and the cutscene JSON files. Text refers to names through table keys, so a rename reaches every line. Drive 17, 18, 21 and 23 are the concept sources; legacy letter-carrier/Hollowmere text is a recorded discrepancy, not canon.
 
 ## Controls
 
@@ -33,11 +33,11 @@ All of it is data, in `Assets/_Project/Resources/Data`: `Names` (title, town, pe
 | Interact / lamp | E, F | South, West |
 | Map / pause | M, Esc | Select, Start |
 
-Everything can be changed under Settings. On touch devices the on-screen controls can be moved, resized and hidden.
+Everything can be changed under Settings. On touch devices the on-screen controls can be moved, resized and hidden. During cutscenes only pause is available.
 
 ## Status
 
-Milestones 0 and 1 (greybox) are written, and milestone 2 has started with the cherry trees. The rules, saves and town plan are covered by 34 automated tests. The Unity side has been type-checked but **has not yet been run in the Unity editor**.
+The last real Unity CI run for game-code commit `b98ca01` was green on both platforms, including builds and launch checks. Concept audit and canonical alignment are now in progress; new code and data changes require their own CI proof. See `PROJECT_STATE.md` and `Docs/reports/CONCEPT_AUDIT.md`.
 
 ## Layout
 
@@ -52,6 +52,6 @@ Milestones 0 and 1 (greybox) are written, and milestone 2 has started with the c
 | `Tools/launch-check.sh`, `Tools/launch-check.ps1` | Start the APK or PC version, play past the title and take pictures |
 | `Tools/OfflineCheck/run.sh` | Runs the rule tests in seconds without Unity, and can draw the map above |
 | `Tools/check-tour.py` | Fails a build whose recording shows a fault we have had before |
-| `Docs` | Design, decisions, third-party notes |
+| `Docs` | Design, decisions, third-party notes and reports |
 
 Code is MIT licensed. The project is non-commercial.

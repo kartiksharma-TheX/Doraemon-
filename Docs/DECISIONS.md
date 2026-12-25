@@ -24,7 +24,7 @@ Forward+ is used on Android because plain Forward allows eight lights on one obj
 Android tiers, tuned Medium first because the test phone has 4 GB: Low has render scale 0.7, 20 m shadows and 4 lamps. Medium has 0.75, 28 m, 6 lamps and 2x MSAA. High has 0.9, 45 m, 12 lamps and 2x MSAA. Phones with 4 GB start on Medium. Lamp shadows: none on Low and Medium, one lamp on High, because each one costs six shadow passes. The render scale also falls by itself when frames are late. These are starting values: no phone has measured them yet.
 
 ## Data tables
-Names, districts and events are ScriptableObjects in `Resources/Data`. `GameData` in Core holds the rows and fills in names, and `TownPlan` and `StoryCatalogue` read from it, so the rules did not change. Ids such as `M04`, `D01` and `odile` are keys used by code and saves, and must stay the same.
+Names, districts and events are ScriptableObjects in `Resources/Data`. `GameData` in Core holds the rows and fills in names, and `TownPlan` and `StoryCatalogue` read from it, so the rules did not change. Ids such as `M04` and `D01` are keys used by code and saves, and must stay stable unless a migration is provided. Character and place display names remain data-table driven.
 
 ## Cloud builds
 - GitHub Actions with `game-ci/unity-builder@v6`, which signs in with the Unity email and password. Version 4 needs a licence file, and free accounts can no longer make one that works on a build server.
