@@ -18,14 +18,15 @@ These are offline stand-in results only, **not real Unity compatibility or build
 
 The required real test is the GameCI result for the pushed commit, not the local stand-in compile.
 
-Last observed before the latest local opening-rules fixes:
+Current pushed commit before the pending HDRP API correction:
 
-- Commit: `15f641d63cbe965d577f0600a43dabe974de50ef`
-- Run: `51804698233`
-- URL: https://github.com/kartiksharma-TheX/Doraemon-/actions/runs/51804698233
-- Last observed state: `in_progress`; Unity secrets and Agent skills load succeeded, Android (URP) was still running.
+- Commit: `aa9347ffaebbcc36ca5d7b4017c6c75233e1ceab`
+- Run: `51805755224`
+- URL: https://github.com/kartiksharma-TheX/Doraemon-/actions/runs/51805755224
+- Result: **failure**, completed. Unity secrets and Agent skills load passed; Android (URP) and PC Windows (HDRP) both failed in the Unity Build step with `CS1503` at `HdrpAtmosphere.cs(58,34)` because real HDRP expects `int` for `skyType.Override`.
+- The Report job's `Log: Android (URP)` and `Log: PC Windows (HDRP)` commit checks contain the compiler output. The Build report says nothing was built or launched.
 
-The CI result for that run and the result of the next pushed commit still need to be checked after the current local edits are committed and pushed. Do not use the older green run as evidence for this checkout.
+A targeted local correction restoring the real HDRP `int` call and aligning the offline stub is not committed yet. After it is pushed, a new CI run must be checked; the failed run is not evidence of success. Do not use an older green run as evidence for this checkout.
 
 ## Delivery and owner gate
 

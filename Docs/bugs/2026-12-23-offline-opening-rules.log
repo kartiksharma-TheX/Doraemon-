@@ -128,3 +128,11 @@ Final offline verification after the fixes:
 - bash Tools/check-skills.sh: 180 skills, 0 cannot be loaded.
 
 These are offline stand-in/rule results only. They are not a real Unity build, Unity Test Runner result, launch check, or CI proof. Real Unity CI remains required before any done claim or Phase 1 work.
+
+Real CI evidence and follow-up fix (23 Dec 2026 UTC):
+- Commit aa9347ffaebbcc36ca5d7b4017c6c75233e1ceab was pushed and run 51805755224 completed with conclusion failure.
+- Run URL: https://github.com/kartiksharma-TheX/Doraemon-/actions/runs/51805755224
+- The Report job's commit checks, `Log: Android (URP)` and `Log: PC Windows (HDRP)`, contain the compiler output. Both report `Assets/_Project/Scripts/Hdrp/HdrpAtmosphere.cs(58,34): error CS1503: Argument 1: cannot convert from 'UnityEngine.Rendering.HighDefinition.SkyType' to 'int'`, followed by `Scripts have compiler errors` and `Build failed, with exit code 1`.
+- Unity secrets and Agent skills load passed. Nothing was built or launched; the Build report says `Nothing was built.` and `Nothing was launched.`
+- Root cause: commit 15f641d removed the `(int)` cast to make the offline stand-in accept an enum, but real HDRP's `VisualEnvironment.skyType.Override` expects `int`. The game call is restored to `(int)SkyType.PhysicallyBased`; the offline stub now models `skyType` as `IntParameter` instead of changing the real API call to fit the stub.
+- After that targeted fix: offline rules remain `103 passed, 0 failed`; offline compile remains `COMPILE OK` with all reported assemblies at 0 errors. A new real Unity CI run is still required.
