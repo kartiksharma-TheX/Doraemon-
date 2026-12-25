@@ -56,6 +56,24 @@ namespace Nightpost.Game
         /// <summary>True once per press, from any device.</summary>
         public bool Pressed(string action) => Map.FindAction(action, true).WasPressedThisFrame() | tapped.Remove(action);
 
+        /// <summary>
+        /// True while the finger that presses Pause is on the screen, so that a cutscene can be held still with a finger. On a phone there is no key to press.
+        /// The finger counts in the corner where the button is, and as a tap made anywhere else; a finger that is being drawn to look round does not.
+        /// </summary>
+        public bool PauseHeldByAFinger
+        {
+            get
+            {
+                var finger = Touchscreen.current?.primaryTouch;
+                if (finger == null || !finger.press.isPressed || (finger.position.ReadValue() - finger.startPosition.ReadValue()).magnitude > Screen.height * 0.03f) return false;
+                var pause = Map.FindAction("Pause", true);
+                var controls = pause.controls;
+                if (controls.Count == 0) return false;
+                // The finger itself, where the button is; or any finger that was put down without being drawn.
+                return controls[0] is UnityEngine.InputSystem.Controls.ButtonControl b && b.isPressed || tapped.Contains("Pause");
+            }
+        }
+
         public void ClearTaps() => tapped.Clear();
 
         /// <summary>Every binding a player can change, with a label.</summary>

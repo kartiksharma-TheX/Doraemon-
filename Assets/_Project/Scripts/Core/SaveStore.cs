@@ -19,12 +19,15 @@ namespace Nightpost.Core
         public List<string> fired = new List<string>(), pending = new List<string>(), scares = new List<string>();
         public int scaresPart1, scaresPart2;
         public double lastScareAt;
-        /// <summary>How many seconds of each cutscene have been watched to the end. For a scene that cannot be skipped, this is where it begins when it is seen again, so that nothing is missed.</summary>
+        /// <summary>
+        /// How many seconds of each cutscene have been watched to the end in this story. Since the owner's cutscene law of 25 December a scene watched before is played again from
+        /// its first picture and may be left by the player, so these seconds say nothing about where it begins. They are kept, and read, so that saves do not lose them.
+        /// </summary>
         public List<SeenScene> sceneSeconds = new List<SeenScene>();
         public string savedAtUtc = "", place = "";
-        /// <summary>The cutscenes watched to the end, so that they may be skipped afterwards.</summary>
+        /// <summary>The cutscenes watched to the end in this story. A scene watched before may be left by the player; the first time it may not.</summary>
         public List<string> seenScenes = new List<string>();
-        /// <summary>The cutscenes that were skipped. Missing in a save written before the opening could be skipped: then nothing was skipped.</summary>
+        /// <summary>The cutscenes that were skipped. A save written before 25 December does not have the list: then nothing was skipped.</summary>
         public List<string> skippedScenes = new List<string>();
 
         public static SaveData Capture(StoryState s, GateBoard board, ScareBudget scares, string[] scenesSeen = null)
@@ -181,6 +184,19 @@ namespace Nightpost.Core
         }
 
         public void ForgetSeen() { try { File.Delete(SeenPath); } catch (IOException) { } }
+
+        /// <summary>
+        /// Remembers scenes watched to the end, in the same file as those this machine already knows. A skip is never handed in here, so it is never remembered as watched.
+        /// A file that cannot be written does not stop the game: the scene is then simply not remembered for the next time.
+        /// </summary>
+        public void RememberWatched(string scene, float seconds)
+        {
+            if (string.IsNullOrEmpty(scene)) return;
+            var all = new Dictionary<string, float>();
+            foreach (var s in ReadSeen()) all[s.id] = s.seconds;
+            if (!all.TryGetValue(scene, out float before) || seconds > before) all[scene] = seconds;
+            try { Directory.CreateDirectory(folder); WriteSeen(all); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+        }
 
         SaveData ReadFile(string path)
         {

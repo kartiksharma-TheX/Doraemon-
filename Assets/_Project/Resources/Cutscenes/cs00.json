@@ -1,8 +1,12 @@
 {
   "id": "cs00",
   "model": "CS00_Room",
-  "skipAnytime": true,
-  "skipAfter": 10.6,
+  "skip": "onceWatched",
+  "skipHint": "cut_seen_skip",
+  "skipKey": "cut_skip_key",
+  "skipTap": "cut_skip_tap",
+  "pauseHint": "cut_pause",
+  "paused": "cut_paused",
   "seconds": 43,
   "_units": "Unity space: metres, x right, y up, z forward. fov is vertical degrees of the full 16:9 frame; the bars crop it to 2.39:1.",
   "shots": [

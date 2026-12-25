@@ -174,6 +174,25 @@ namespace Nightpost.Core
             return ready.Count;
         }
 
+        /// <summary>
+        /// Called when a cutscene is over, watched to the end or skipped. A skip only gets the story past the scene, and a scene skipped is never remembered as watched.
+        /// The scene's own event has fired then, however the player stands otherwise, and so has whatever the scene opens. Returns how many fired.
+        /// </summary>
+        public int CutsceneOver(string scene, StoryState s)
+        {
+            if (string.IsNullOrEmpty(scene) || s == null) return 0;
+            if (!s.Seen.Contains(scene)) s.Skipped.Add(scene);
+            state = s;
+            int count = SceneOver(scene, s);
+            var own = StoryCatalogue.EventOf(scene);
+            if (own != null && events.TryGetValue(own.Id, out var e) && status[e.Id] != GateStatus.Fired)
+            {
+                Fire(e, s);
+                count++;
+            }
+            return count;
+        }
+
         /// <summary>After loading a save: everything the loaded state can fire anywhere does, and whatever its scenes have opened, so that a save is not left without a story. Returns how many fired.</summary>
         public int CatchUp(StoryState s)
         {
@@ -189,6 +208,10 @@ namespace Nightpost.Core
                 count++;
             }
         }
+
+        /// <summary>True when the event carries on from its scene and that scene is over, watched or skipped. For such an event nothing else about scenes is asked.</summary>
+        static bool CarriesOnItsScene(StoryEvent e, StoryState s)
+            => !string.IsNullOrEmpty(e.Scene) && (s.Seen.Contains(e.Scene) || s.Skipped.Contains(e.Scene));
 
         /// <summary>
         /// After loading a save. The save says which events have fired, and which were pending. The ones that wait for scenes it need not list: see below.
@@ -211,7 +234,16 @@ namespace Nightpost.Core
             {
                 if (!e.Gate.OpensWhenTheyAreOver) continue;
                 // Its scenes are written in the story table and nowhere in a save. A save without them is from before it waited for them, or from before it existed.
-                if (!ScenesAreOver(e.Gate, s)) continue;
+                // An event that carries on from a scene has fired once that scene is over, watched or skipped: its autosave was made then. Whatever else it asks of the player, it is done.
+                if (!string.IsNullOrEmpty(e.Scene) && (s.Seen.Contains(e.Scene) || s.Skipped.Contains(e.Scene)) && status[e.Id] != GateStatus.Fired)
+                {
+                    if (status[e.Id] != GateStatus.Pending) opened.Add(e);
+                    status[e.Id] = GateStatus.Fired;
+                    e.Grant(s);
+                    continue;
+                }
+                // An event that carries on from a scene waits for that scene, watched or skipped, and for nothing else about scenes: whatever its gate names besides does not hold it.
+                if (!CarriesOnItsScene(e, s) && !ScenesAreOver(e.Gate, s)) continue;
                 // It has fired if the save lists it, or if the player is past it (a later chapter, or everything it gives already held), or if its scenes are over, it can fire anywhere and its gate is open now.
                 bool firedInTheSave = status[e.Id] == GateStatus.Fired;
                 bool past = e.MoreThanWhatItGives(s) || e.AlreadyGiven(s);
@@ -250,7 +282,7 @@ namespace Nightpost.Core
         public EventKind Kind = EventKind.Main;
         public string District;
         public float X, Z;
-        /// <summary>True when it fires wherever the player is, once its conditions hold, without their going to its place. Every event that opens when its scenes are over does.</summary>
+        /// <summary>True when it fires wherever the player is, once its conditions hold, without their going to its place. Every event that opens when its scenes are over does, and every event of a scene does.</summary>
         public bool FiresAnywhere;
         public TriggerGate Gate = new TriggerGate();
 
@@ -263,7 +295,14 @@ namespace Nightpost.Core
         public string Play, Unease;
         public float PlaySeconds, UneaseSeconds;
         public bool IsPromise;
+        /// <summary>The cutscene this event carries on from, or "" for none. It has fired once that scene is over, however it ended.</summary>
+        public string Scene = "";
+        /// <summary>True when the game makes its autosave once this event has fired.</summary>
+        public bool AutosaveAfter;
         public bool SideEvent => Kind == EventKind.Side;
+
+        /// <summary>True when all that stands between the player and this event is the end of its cutscene, and nothing besides them is asked of them.</summary>
+        public bool WaitingForItsScene(StoryState s) => !string.IsNullOrEmpty(Scene) && Gate.Blocker(s) == "seen:" + Scene;
 
         /// <summary>The reverse of Grant, for loading a save in which this event has not happened after all.</summary>
         public void TakeBack(StoryState s)

@@ -34,20 +34,18 @@ namespace Nightpost.Core
         /// <summary>True once the opening's scenes have been named and its own event found.</summary>
         public static bool OpeningIsKnown { get { GameData.Ready(); return opening != null && opening.Length > 0; } }
 
+        /// <summary>
+        /// The story table has been made anew without GameData.Use, as some tests do. What is read from it besides the catalogue (which event a scene carries on from)
+        /// is then read again, so that it never belongs to a table that is gone.
+        /// </summary>
+        internal static void ReadIfMadeFromElsewhere()
+        {
+            if (madeFrom != main) { CutscenePlaces.Read(GameData.Current); madeFrom = main; }
+        }
+        static StoryEvent[] madeFrom;
+
         /// <summary>The events that wait for a scene of the opening. The first of them, in the order of the story table, is the one that opens the story.</summary>
         public static StoryEvent[] OpeningEvents { get { GameData.Ready(); return opening; } }
-
-        /// <summary>
-        /// May the opening be skipped now, as far as the story is concerned? Only while something that waits for its scenes has not fired and asks for nothing besides them.
-        /// So never once the story has begun, and never to get past something that asks for more.
-        /// </summary>
-        public static bool MaySkipOpening(GateBoard board)
-        {
-            if (board == null || !OpeningIsKnown) return false;
-            foreach (var e in OpeningEvents)
-                if (board.Has(e.Id) && board.StatusOf(e.Id) != GateStatus.Fired && e.Gate.OpensWhenTheyAreOver) return true;
-            return false;
-        }
 
         /// <summary>True for an event of the opening: one that waits for a scene of it. The first of them opens the story.</summary>
         public static bool IsOpening(string id)
@@ -78,8 +76,42 @@ namespace Nightpost.Core
             return madeItHappen;
         }
 
+        /// <summary>The main event that a cutscene carries on from, as the story table has it, or null.</summary>
+        public static StoryEvent EventOf(string scene) => CutscenePlaces.EventOf(scene);
+
+        /// <summary>
+        /// True when the story is in its first moments and may be begun again without losing a step: no main beat has fired yet, and all that stands between the player
+        /// and the first is the end of a cutscene of the opening. The game then offers "Start again" in its pause menu.
+        /// </summary>
+        public static bool MayStartAgain(GateBoard board, StoryState s)
+        {
+            if (board == null || s == null || !OpeningIsKnown) return false;
+            var first = OpeningEvents[0];
+            if (board.Has(first.Id) && board.StatusOf(first.Id) == GateStatus.Fired) return false;
+            foreach (var e in Main) if (board.Has(e.Id) && board.StatusOf(e.Id) == GateStatus.Fired) return false;
+            return first.WaitingForItsScene(s);
+        }
+
         /// <summary>The last main beat, whose card asks for a choice.</summary>
         public static bool IsFinal(string id) { var m = Main; return m.Length > 0 && m[m.Length - 1].Id == id; }
+
+        /// <summary>
+        /// <summary>
+        /// True when the player may start the game again from here without losing a step: no main beat has fired yet, and what stands between them and the first
+        /// is only the end of a cutscene of the opening. Then the story may begin anew, with the opening watched again.
+        /// </summary>
+
+        /// <summary>
+        /// True when the player may start the game again from here without losing a step: no main beat has fired yet, and what stands between them and the first
+        /// is only the end of a cutscene of the opening. Then the story may begin anew, with the opening watched again.
+        /// </summary>
+        public static bool MayStartAgain(GateBoard board, StoryState s)
+        {
+            if (board == null || s == null || !OpeningIsKnown) return false;
+            if (board.StatusOf(OpeningEvents[0].Id) == GateStatus.Fired) return false;
+            foreach (var e in Main) if (board.Has(e.Id) && board.StatusOf(e.Id) == GateStatus.Fired) return false;
+            return OpeningEvents[0].WaitingForItsScene(s);
+        }
 
         /// <summary>What the HUD asks for now: the objective of the last main beat that has fired. Before any has, what the line first says.</summary>
         public static string Objective(GateBoard board)
@@ -96,13 +128,14 @@ namespace Nightpost.Core
             side = Array.ConvertAll(Array.FindAll(data.Events, r => r.side), r => ToSide(r, data));
             scares1 = data.ScaresPart1;
             scares2 = data.ScaresPart2;
-            // The events the opening is: everything that waits for one of its scenes, or must have one watched. The first of them opens the story.
+            // The events the opening is: everything that waits for one of its scenes, or must have one watched, and anything carried on from one. The first of them opens the story.
             var tied = new List<StoryEvent>();
-            foreach (var e in main) if (WaitsFor(data, e.Gate)) tied.Add(e);
+            foreach (var e in main) if (WaitsFor(data, e.Gate) || CarriesOnFrom(data, e.Scene)) tied.Add(e);
             var order = new Dictionary<string, int>();
             for (int i = 0; i < data.Events.Length; i++) order[data.Events[i].id] = i;
             tied.Sort((a, b) => order[a.Id].CompareTo(order[b.Id])); // in the order of the story table
             opening = tied.ToArray();
+            CutscenePlaces.Read(data); // which event carries on from which scene, and after which the game saves
         }
 
         static bool WaitsFor(GameData data, TriggerGate gate)
@@ -112,6 +145,9 @@ namespace Nightpost.Core
             foreach (var s in gate.Watched) if (Array.IndexOf(data.OpeningScenes, s) >= 0) return true;
             return false;
         }
+
+        /// <summary>True when a main event carries on from this cutscene: the scene is over, so the event has fired, however it ended.</summary>
+        public static bool CarriesOnFrom(string scene) => !string.IsNullOrEmpty(scene) && EventOf(scene) != null;
 
         static StoryEvent Find(string id) => Array.Find(main, e => e.Id == id);
 
@@ -123,6 +159,8 @@ namespace Nightpost.Core
             e.NotYetHint = data.LineOf("not_yet_main");
             e.GivesFlags = r.givesFlags;
             e.FiresAnywhere = r.firesAnywhere;
+            e.Scene = r.scene ?? "";
+            e.AutosaveAfter = r.autosaveAfter;
             return e;
         }
 

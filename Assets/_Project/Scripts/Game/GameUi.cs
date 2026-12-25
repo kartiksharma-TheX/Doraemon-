@@ -102,7 +102,14 @@ namespace Nightpost.Game
         public void Prompt(string text)
             => prompt.text = text.Length > 0 ? (game.IsTouch ? text : text + "  [" + Key("Interact") + "]") : game.Player.Hidden ? "Hidden" : "";
 
+        /// <summary>The player's own words for the pause button, on the device they play on: "Esc" for a key, "Start" on a pad, "Pause" on a phone.</summary>
         string Key(string action) => game.Input.Map.FindAction(action, true).GetBindingDisplayString(0);
+
+        public string PauseName()
+        {
+            var controls = game.Input.Map.FindAction("Pause", true).controls;
+            return controls.Count > 0 ? controls[0].displayName : "Esc"; // "Esc" for a key, "Start" for a pad
+        }
 
         public void Toast(string text) { toast.text = text; toast.visible = true; toastUntil = Time.unscaledTime + 3.2f; }
 
@@ -150,18 +157,21 @@ namespace Nightpost.Game
             Cut(1, null, "");
         }
 
-        /// <summary>One frame of a cutscene's screen: how black it is, what is written on it, and which line tells the player the way out ("" for none).</summary>
-        public void Cut(float black, CutCaption caption, string hint)
+        /// <summary>
+        /// One frame of a cutscene's screen: how black it is, what is written on it, and what is written small in the corner (the words themselves, "" for nothing).
+        /// The letterbox is 2.39 to 1 and the subtitles are always on: the owner's cutscene law of 25 December.
+        /// </summary>
+        public void Cut(float black, CutCaption caption, string corner)
         {
             curtain.style.opacity = black;
             float w = root.resolvedStyle.width, h = root.resolvedStyle.height;
-            float bar = w > 0 && h > 0 ? Mathf.Max(0, (h - w / 2.39f) / 2) : 0;
+            float bar = CutPlan.BarHeight(w, h);
             barTop.style.height = bar; barBottom.style.height = bar;
             bool title = caption != null && caption.style == "title";
             cutTitle.text = title ? GameData.Line(caption.line) : "";
             cutLine.text = caption != null && !title ? GameData.Line(caption.line) : "";
-            cutHint.text = hint.Length > 0 ? GameData.Line(hint) : "";
-            cutHint.style.opacity = hint.Length > 0 ? 0.8f : 0;
+            cutHint.text = corner;
+            cutHint.style.opacity = corner.Length > 0 ? 0.8f : 0;
         }
 
         VisualElement Blank(bool on, bool scroll = false)
@@ -194,8 +204,7 @@ namespace Nightpost.Game
             Gap(c, 40);
             var auto = game.Saves.Read(SaveStore.AutoSlot, out _);
             if (auto != null) Button(c, "Continue", () => game.Load(SaveStore.AutoSlot));
-            Button(c, "New game", () => { if (auto == null) game.NewGame(); else Confirm("Start again? The autosave will be replaced. Slots 1 to 3 are kept.", game.NewGame, Title); });
-            if (game.CanSkipOpening && !game.Touring) Small(c, GameData.Line("opening_skip"), () => Confirm(GameData.Line("opening_skip_ask"), game.SkipOpening, Title));
+            Button(c, "New game", game.AskForNewGame);
             Button(c, "Load", () => Slots(false, Title));
             Button(c, "Settings", () => Settings(Title));
             Button(c, "How to play", () => HowTo(Title));
@@ -214,6 +223,7 @@ namespace Nightpost.Game
             Button(c, "Load", () => Slots(false, Pause));
             Button(c, "Settings", () => Settings(Pause));
             Button(c, "How to play", () => HowTo(Pause));
+            if (game.CanStartAgain) Small(c, GameData.Line("start_again"), () => Confirm(GameData.Line("start_again_ask"), game.StartAgain, Pause));
             Button(c, "Quit to title", game.QuitToTitle);
         }
 
@@ -225,6 +235,9 @@ namespace Nightpost.Game
             Gap(c, 26);
             Button(c, "Back", back);
         }
+
+        /// <summary>The question before a new game replaces the autosave. In a scene of its own, so that the button that is pressed to say yes is gone before the first cutscene begins.</summary>
+        public void AskToStartAgain() => Confirm(GameData.Line("start_again_ask"), game.NewGame, Title);
 
         void Confirm(string question, Action yes, Action no)
         {
@@ -257,7 +270,7 @@ namespace Nightpost.Game
                 if (d != null) { var drop = Row(row); Button(drop, "Delete", () => Confirm("Delete " + name.ToLowerInvariant() + "? This cannot be undone.", () => { game.Saves.Delete(slot); Slots(saving, back); }, () => Slots(saving, back))).style.width = 150); }
             }
             Gap(c, 20);
-            if (!saving && game.CanSkipOpening && !game.Touring) Button(c, GameData.Line("opening_skip"), () => Confirm(GameData.Line("opening_skip_ask"), game.SkipOpening, () => Slots(saving, back)));
+            // The opening cannot be skipped from here, or anywhere: the owner's cutscene law of 25 December, the first time there is no way out but the pause.
             Button(c, "Back", back);
         }
 
@@ -437,7 +450,6 @@ namespace Nightpost.Game
             Body(c, GameData.Line(key));
             Gap(c, 26);
             Button(c, "Title", () => game.SetMode(GameMode.Title));
-            if (game.CanSkipOpening && !game.Touring) Small(c, GameData.Line("opening_skip"), () => Confirm(GameData.Line("opening_skip_ask"), game.SkipOpening, () => Ending(end)));
         }
 
         // ---- small parts ----

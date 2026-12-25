@@ -11,7 +11,5 @@ namespace Nightpost.Game
         public string[] scaresPart1, scaresPart2;
         /// <summary>The scenes a new game opens with, in order.</summary>
         public string[] openingScenes;
-        /// <summary>The opening's scenes may be skipped whenever the player likes, on every new game. Each scene's own file says the same; the tests see that they agree.</summary>
-        public bool openingSkippableAnytime;
     }
 }

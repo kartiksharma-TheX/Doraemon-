@@ -44,28 +44,22 @@ MonoBehaviour:
     text: "Nothing here will answer to you yet."
   - key: not_yet_side
     text: "Someone should be here. Not yet."
-  - key: cut_skip
-    text: "Press a key or a button to skip"
-  - key: cut_skip_keys
-    text: "Press a key or a button to skip"
+  - key: cut_seen_skip
+    text: "Watched before, so it can be skipped"
   - key: cut_skip_key
     text: "Press any key to skip"
   - key: cut_skip_tap
     text: "Tap to skip"
-  - key: cut_skip_look_touch
-    text: "Draw a finger to look round"
-  - key: cut_seen_skip
-    text: "Watched before, so it can be skipped"
-  - key: title_notice
-    text: "A story of 1961. The town went under, and the count has never balanced."
-  - key: opening_skip
-    text: "Skip the opening"
-  - key: opening_skip_ask
-    text: "Skip the opening and go straight to the funicular halt?"
-  - key: opening_skipped
-    text: "The opening was skipped. The letters are in your satchel."
-  - key: cut_ends
-    text: "That is where this scene ends for now."
+  - key: cut_pause
+    text: "Press {pause} to pause. On a phone, tap the screen without moving your finger."
+  - key: cut_paused
+    text: "Paused. Press Escape to go on."
+  - key: start_again
+    text: "Start again"
+  - key: start_again_ask
+    text: "Start again? What happened since the last autosave is lost."
+  - key: start_over
+    text: "Start again from the first morning"
   - key: cs00.dark.001
     text: "Nobody asked for the last round. Nobody would have noticed it stop."
   - key: cs00.room.001

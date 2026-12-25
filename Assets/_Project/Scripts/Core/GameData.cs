@@ -44,8 +44,10 @@ namespace Nightpost.Core
         public string needsSky = "";
         public string[] givesMet = Array.Empty<string>(), givesItems = Array.Empty<string>(), givesFlags = Array.Empty<string>();
         public int givesChapter;
-        /// <summary>The cutscene the event belongs to, or "" for none. For a log, and for tools.</summary>
+        /// <summary>The cutscene the event belongs to, or "" for none. When that scene is over, watched or skipped, this event has fired, wherever the player is.</summary>
         public string scene = "";
+        /// <summary>True when the game makes its autosave once this event has fired, as the story table says. The autosave of a cutscene goes at its end, and nowhere else.</summary>
+        public bool autosaveAfter;
         /// <summary>Scenes that must have been watched to the end before this event may fire. A skip does not stand in for them.</summary>
         public string[] needsSeen = Array.Empty<string>();
         /// <summary>Scenes that must have been watched to the end, or skipped by the player, before this event may fire. They are what opens it.</summary>
@@ -66,8 +68,6 @@ namespace Nightpost.Core
         public string[] ScaresPart1, ScaresPart2;
         /// <summary>The scenes a new game opens with. Empty leaves out whichever is missing, so a scene not yet written cannot stop the game from starting.</summary>
         public string[] OpeningScenes = Array.Empty<string>();
-        /// <summary>May the opening be skipped at any time? The Bible says cutscenes are skippable after first viewing; this opening was made skippable at any time (Docs/DECISIONS.md).</summary>
-        public bool OpeningSkippableAnytime;
         public TextRow[] Names, Lines;
         /// <summary>A line by its key, or null when the tables have none. For text that is part of a sentence which may name an objective or a hint.</summary>
 
@@ -102,7 +102,7 @@ namespace Nightpost.Core
             data.lines = new Dictionary<string, string>();
             foreach (var l in data.Lines) data.lines.Add(l.key, data.Fill(l.text));
             TownPlan.Read(data);
-            StoryCatalogue.Read(data);
+            StoryCatalogue.Read(data); // which also tells CutscenePlaces, from the same table
             current = data;
             StoryVersion++;
         }
@@ -112,6 +112,9 @@ namespace Nightpost.Core
 
         /// <summary>A line of game text by its key, with names filled in.</summary>
         public static string Line(string key) { Ready(); return Find(current.lines, key); }
+
+        /// <summary>A line by its key, or null when the tables have none. Never throws: for callers that ask whether something is there.</summary>
+        public static string FindLine(string key) { Ready(); return current.lines.TryGetValue(key ?? "", out string s) ? s : null; }
 
         internal string LineOf(string key) => Find(lines, key);
 

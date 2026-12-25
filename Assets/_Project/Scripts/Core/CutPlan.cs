@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Text.RegularExpressions;
 
 namespace Nightpost.Core
 {
@@ -36,10 +38,16 @@ namespace Nightpost.Core
         public float seconds;
         /// <summary>How far the eye reaches through the haze, in metres. 0 leaves the night as it is.</summary>
         public float fogMetres;
-        /// <summary>Where in the scene it may be skipped. The Bible says "after first viewing"; the opening was made skippable at any time (Docs/DECISIONS.md).</summary>
-        public bool skipAnytime;
-        /// <summary>In a shot where the player may look round: may a finger held still skip? No, unless this is set. In CS-01 the finger is what looks round.</summary>
-        public bool skipByHoldingAFinger;
+        /// <summary>
+        /// Where in the scene the way out is: "none" (the first time, the only way out is to pause) or "onceWatched" (the player has watched it to the end before).
+        /// The owner's cutscene law of 25 December (Drive 18, quoted in the master order) wins over the Bible's older "after first viewing" read as "at any time".
+        /// </summary>
+        public string skip = "onceWatched";
+        /// <summary>
+        /// The words of the way out, by their key in the Names table. Whether a key is said at all is in the file: the words only say it.
+        /// skipHint: that it may be skipped. skipKey, skipTap: how, for a key and for a finger. pauseHint: how to pause it. paused: while it is paused.
+        /// </summary>
+        public string skipHint = "", pauseHint = "", paused = "", skipKey = "", skipTap = "";
         public CutShot[] shots;
         public CutLight[] lights;
         public CutMove[] moves;
@@ -58,20 +66,8 @@ namespace Nightpost.Core
         /// <summary>Moves that shift a thing. The others turn it.</summary>
         public static readonly string[] Slides = { "up", "along", "across" };
 
-        /// <summary>
-        /// Where a scene watched before begins. The Bible lets a scene be skipped after first viewing, and it is skipped by the player, from its first picture.
-        /// It begins at the start unless something was never watched to its end, and then at the first such moment. Only a scene that cannot be skipped has that.
-        /// </summary>
-        public float StartFor(float watchedUntil)
-        {
-            if (skipAnytime || watchedUntil <= 0 || watchedUntil >= seconds) return 0;
-            float next = seconds;
-            foreach (var s in shots) if (s.start > watchedUntil && s.start < next) next = s.start;
-            foreach (var c in captions) if (c.at > watchedUntil && c.at < next) next = c.at;
-            foreach (var s in sounds) if (s.at > watchedUntil && s.at < next) next = s.at;
-            foreach (var f in figures ?? new CutFigure[0]) if (f.from > watchedUntil && f.from < next) next = f.from;
-            return next >= seconds ? 0 : next;
-        }
+        /// <summary>True when the player may leave the scene once they have watched it to the end before. Nobody may leave it the first time.</summary>
+        public bool SkippableOnceWatched => skip == "onceWatched";
 
         /// <summary>The longest time the player can do nothing at all, counted from a number of seconds already spent like that.</summary>
         public float LongestWithoutControl(float already, out float leftOver)
@@ -87,95 +83,153 @@ namespace Nightpost.Core
             return Math.Max(longest, leftOver);
         }
 
+        /// <summary>How black the picture is at a moment, 0 to 1, from the scene's own curve.</summary>
+        public float Black(float t) => blackTimes != null && blackTimes.Length > 0 ? Sample(blackTimes, blackValues, t, false) : 0;
+
         public CutCaption CaptionAt(float t)
         {
             foreach (var c in captions) if (t >= c.at && t < c.until) return c;
             return null;
         }
 
-        /// <summary>The moment after which the player can see something they could skip. A scene can hold its first picture back longer than usual, for the line in the dark.</summary>
-        public float SkipAfter = 1f;
-        /// <summary>False for a scene that may only be skipped once it has been watched to the end, as the Bible asks. True when the data table lets it be skipped whenever the player likes, as the opening's are.</summary>
-        public bool SkippableAnytime => skipAnytime;
+        /// <summary>The height of each letterbox bar, in pixels of a screen of the given size: the picture between the bars is 2.39 to 1. The owner's number of 25 December.</summary>
+        public const float LetterboxAspect = 2.39f;
+        public static float BarHeight(float width, float height) => width > 0 && height > 0 ? Math.Max(0, (height - width / LetterboxAspect) / 2) : 0;
 
         /// <summary>
-        /// The first moment of the scene when the picture is not black. Its length if it never is.
-        /// The black at the very start is there so that the set can be built behind it, so it is looked past. A picture that comes up later,
-        /// for a line in the dark or a pause in the telling, is not the first one.
+        /// What is written small in the corner. The first time: how to pause. After the first viewing: that it may be skipped, and how, for a key or for a finger.
+        /// While it is paused: that it is. Empty when the file gives no words for it.
         /// </summary>
-        public float FirstPictureAt()
+        public string CornerText(bool seenBefore, bool touch, bool isPaused)
         {
-            float from = 0;
-            if (NoBlackCurve || Black(from) < 0.5f) return from;
-            for (int i = 0; i < blackTimes.Length; i++)
-                if (blackTimes[i] > from && blackValues[i] < 0.5f) return blackTimes[i];
-            return seconds;
+            if (isPaused) return paused ?? "";
+            if (!SkippableOnceWatched || !seenBefore) return pauseHint ?? "";
+            return (skipHint ?? "") + "  " + (touch ? skipTap ?? "" : skipKey ?? "");
         }
 
-        /// <summary>True when a scene that may be skipped at any time can be skipped as soon as it has begun: there is a picture the moment it may be skipped.</summary>
-        public bool SkippableFromTheStart => skipAnytime && FirstPictureAt() <= SkipAfter;
+        /// <summary>Is the scene held still this frame? The first time, the player may pause it and may do nothing else; afterwards they may skip it, and pause it.</summary>
+        public static bool PausedThisFrame(bool pausePressed, bool held) => pausePressed || held;
 
-        public float Black(float t) => NoBlackCurve ? 0f : Sample(blackTimes, blackValues, t, false);
-
-        /// <summary>True when the plan has no curve of black at all, or one that cannot be read. The scene is then a picture from its first moment to its last.</summary>
-        bool NoBlackCurve => blackTimes == null || blackValues == null || blackTimes.Length == 0 || blackTimes.Length != blackValues.Length;
-
-        /// <summary>The first moment of the scene when the picture is not black, and the last, as times. Its length and 0 if it never shows anything.</summary>
-        public void FirstAndLastPicture(out float first, out float last)
+        /// <summary>The scene stands where it was: how far into it, and how far the head had been turned.</summary>
+        public struct Standing
         {
-            first = FirstPictureAt();
-            last = 0;
-            if (first >= seconds) return;
-            // Where the black at the end starts: the last moment of picture, before the black begins to come down.
-            float[] times = blackTimes, values = blackValues;
-            if (NoBlackCurve) { last = seconds; return; }
-            last = seconds;
-            if (Black(seconds) < 0.5f) return; // it does not end on black, so there is a picture all the way
-            for (int i = times.Length - 1; i > 0; i--)
-                if (times[i] > first && values[i] >= 0.5f) { last = Math.Max(times[i - 1], first); break; }
+            public float Seconds, Turn;
+            public Standing(float seconds, float turn) { Seconds = seconds; Turn = turn; }
         }
 
-        /// <summary>May the scene be skipped now? Only while there is a picture to skip: from SkipAfter, once something is to be seen, and not once it has gone black for good.</summary>
-        public bool MaySkipAt(float t)
+        /// <summary>Where the scene stands at each frame, and where it is while it is held: the same moment, and the head as it was.</summary>
+        public sealed class PauseWatch
         {
-            if (t < SkipAfter || t > seconds) return false;
-            FirstAndLastPicture(out float first, out float last);
-            return first <= t && t < last;
-        }
+            public bool Held;
+            Standing before;
 
-        /// <summary>Which words tell the player the way out, or "" when it is not written: none before it opens; the finger does not skip in a shot where the player looks round.</summary>
-        public static string SkipHintKey(bool open, bool touch, bool looksRound, bool fingerSkips) // fingerSkips: a finger held still may skip, even in a shot where the player looks round
-            => !open ? "" : touch ? (looksRound && !fingerSkips ? "cut_skip_look_touch" : "cut_skip_tap") : "cut_skip_key";
-
-        /// <summary>The whole of the way out of a scene. Until the way out opens a press does nothing. After it, a press of a key or a button, or of a finger that is not looking round, is enough.</summary>
-        public sealed class SkipWatch
-        {
-            bool armed, wasDown;
-            float nextPressFrom;
-
-            /// <summary>
-            /// Call before a scene plays. Whatever was pressed before, the press that skips is one that begins after this: the press that chose the scene,
-            /// or that began it again, is let go first and counts for nothing. So there is nothing to remember of where the scene began.
-            /// </summary>
-            public void Begin() { armed = false; wasDown = true; nextPressFrom = float.NegativeInfinity; }
-
-            /// <summary>
-            /// One frame. down: a key, a button or a finger is pressed this frame. lookingRound: the finger is being drawn across the screen to look round. Returns true on the frame the player skips.
-            /// A finger is down for several frames, and a slow machine shows each of them: the press is taken once, so the next one that counts begins a fifth of a second later.
-            /// </summary>
-            public bool Feed(CutPlan plan, float t, bool skippable, bool down, bool lookingRound)
+            public Standing Feed(float seconds, float turn)
             {
-                bool press = down && !wasDown && !lookingRound && t >= nextPressFrom;
-                wasDown = down;
-                if (!skippable) { armed = false; return false; }
-                if (!plan.MaySkipAt(t)) return false;
-                if (!armed) { armed = true; return false; } // whatever was pressed as the way out opened does not count
-                if (press) nextPressFrom = t + 0.2f;
-                return press;
+                if (!Held) { before = new Standing(seconds, turn); return before; }
+                return before;
             }
 
-            /// <summary>Is the way out open now?</summary>
-            public bool Open(CutPlan plan, float t, bool skippable) => skippable && plan.MaySkipAt(t);
+            public Standing Now => before;
+        }
+
+        /// <summary>The game is begun or started again from a menu. A button is pressed as the first cutscene begins, and that press must not count in it, neither to pause it nor to leave it.</summary>
+        public const float PressThatBeginsCountsFor = 0.5f;
+
+        /// <summary>
+        /// Is this press of the player's one that counts, with the scene having stood this many seconds? Not in its first half second: that is the press that began it.
+        /// </summary>
+        public static bool PressCounts(float sceneSeconds) => sceneSeconds >= PressThatBeginsCountsFor;
+
+        /// <summary>
+        /// One frame of the way out. Returns true on the frame the player leaves: they have watched the scene to the end before, and a fresh press of a key, a button or a finger
+        /// that is not being drawn to look round. The press that began the scene counts for nothing, and the first time there is no way out at all.
+        /// </summary>
+        public static bool LeavesNow(bool seenBefore, bool freshPress, bool lookingRound) => seenBefore && freshPress && !lookingRound;
+
+        /// <summary>The scene's data file, read as plain text, for tests that run without the game. The game reads it with Unity's own reader.</summary>
+        public static CutPlan Read(string json) => ReadAll(json)[0];
+
+        /// <summary>
+        /// Every scene file in a folder of scene files, in the order of their ids. For tests that run without the game: the game finds a scene by its name.
+        /// </summary>
+        public static CutPlan[] ReadEveryFileIn(string folder)
+        {
+            var list = new List<CutPlan>();
+            foreach (string path in System.IO.Directory.GetFiles(folder, "*.json"))
+                if (System.IO.Path.GetFileNameWithoutExtension(path).StartsWith("cs", StringComparison.Ordinal))
+                    list.AddRange(ReadAll(System.IO.File.ReadAllText(path, System.Text.Encoding.UTF8)));
+            return list.OrderBy(p => p.id, StringComparer.Ordinal).ToArray();
+        }
+
+        // One scene file, read as plain text. It holds one scene. (An array of scenes, as earlier drafts were written, would give one plan for each.)
+        static List<CutPlan> ReadAll(string json)
+        {
+            var plans = new List<CutPlan>();
+            foreach (string piece in json.TrimStart().StartsWith("[", StringComparison.Ordinal) ? TopLevelPieces(json) : new List<string> { json })
+            {
+                var plan = new CutPlan();
+                ReadInto(plan, piece);
+                plans.Add(plan);
+            }
+            return plans;
+        }
+
+        static void ReadInto(CutPlan plan, string json)
+        {
+            plan.id = Word(json, "id"); plan.model = Word(json, "model"); plan.skip = Word(json, "skip");
+            plan.skipHint = Word(json, "skipHint"); plan.pauseHint = Word(json, "pauseHint"); plan.paused = Word(json, "paused");
+            plan.skipKey = Word(json, "skipKey"); plan.skipTap = Word(json, "skipTap");
+            plan.seconds = Number(json, "seconds"); plan.fogMetres = Number(json, "fogMetres");
+            plan.shots = Pieces(json, "shots").Select(p => new CutShot
+            {
+                shot = (int)Number(p, "shot"), start = Number(p, "start"), end = Number(p, "end"), fovFrom = Number(p, "fovFrom"), fovTo = Number(p, "fovTo"),
+                dutchFrom = Number(p, "dutchFrom"), dutchTo = Number(p, "dutchTo"), from = Numbers(p, "from"), to = Numbers(p, "to"), lookFrom = Numbers(p, "lookFrom"), lookTo = Numbers(p, "lookTo"),
+                look = Number(p, "look"), shake = Number(p, "shake")
+            }).ToArray();
+            plan.captions = Pieces(json, "captions").Select(p => new CutCaption { line = Word(p, "line"), style = Word(p, "style"), at = Number(p, "at"), until = Number(p, "until") }).ToArray();
+            plan.blackTimes = Numbers(json, "blackTimes"); plan.blackValues = Numbers(json, "blackValues");
+            return plan;
+        }
+
+        static string Word(string json, string key)
+        {
+            var m = Regex.Match(json, "\\\" + key + \\\"\\s*:\\s*\\\"([^\\\"]*)\\\"");
+            return m.Success ? m.Groups[1].Value : "";
+        }
+
+        static float Number(string json, string key)
+        {
+            var m = Regex.Match(json, "\\\" + key + \\\"\\s*:\\s*(-?[0-9.]+)");
+            return m.Success ? float.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) : 0;
+        }
+
+        static float[] Numbers(string json, string key)
+        {
+            var m = Regex.Match(json, "\\\" + key + \\\"\\s*:\\s*\\[([^\\]]*)\\]");
+            if (!m.Success) return new float[0];
+            var list = new List<float>();
+            foreach (var part in m.Groups[1].Value.Split(',')) { float v; if (float.TryParse(part.Trim(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out v)) list.Add(v); }
+            return list.ToArray();
+        }
+
+        // The objects of a file that begins with an array: each as the text between its own braces.
+        static List<string> TopLevelPieces(string json)
+        {
+            var list = new List<string>();
+            foreach (Match piece in Regex.Matches(json, "\{[^{}]*\}")) list.Add(piece.Value);
+            return list;
+        }
+
+        // The objects of a named array, each as the text between its own braces. A caption or a shot is written on one line, with nothing nested.
+        static List<string> Pieces(string json, string key)
+        {
+            var list = new List<string>();
+            var m = Regex.Match(json, "\\\" + key + \\\"\\s*:\\s*\\[");
+            if (!m.Success) return list;
+            int at = m.Index + m.Length, end = json.IndexOf(']', at);
+            if (end < 0) return list;
+            foreach (Match piece in Regex.Matches(json.Substring(at, end - at), "\\{[^{}]*\\}")) list.Add(piece.Value);
+            return list;
         }
 
         /// <summary>How loud a sound that runs until a set time is now, 0 to its volume. Other sounds just play once.</summary>
@@ -203,21 +257,16 @@ namespace Nightpost.Core
         }
 
         /// <summary>Everything wrong with the plan that can be seen without a picture. Empty when it is fine.</summary>
-        public List<string> Problems(bool skipAnytimeAllowed = false)
+        public List<string> Problems()
         {
             var bad = new List<string>();
             void Check(bool ok, string text) { if (!ok) bad.Add(id + ": " + text); }
             Check(shots != null && shots.Length > 0, "no shots");
             if (bad.Count > 0) return bad;
-            Check(!skipAnytime || skipAnytimeAllowed, "may be skipped at any time only if the data tables allow it");
-            Check(SkipAfter >= 0 && SkipAfter < seconds, "may be skipped only while it is still playing");
-            if (skipAnytime) Check(SkippableFromTheStart, "may be skipped from its first picture, so its first picture must be there once it may be skipped");
-            // A finger held still skips only in a scene that may be skipped at any time, and only if there is one shot to look round in and one where the finger can be still.
-            bool someLooks = false, someStill = false;
-            foreach (var s in shots) { if (s.look > 0) someLooks = true; else someStill = true; }
-            if (skipByHoldingAFinger && !skipAnytime) bad.Add(id + ": lets a finger skip it whenever the player likes, so it must say it may be skipped at any time");
-            else if (skipByHoldingAFinger && !someLooks) bad.Add(id + ": says a finger held still may skip it, but has no shot where the player looks round");
-            else if (skipByHoldingAFinger && !someStill) bad.Add(id + ": says a finger held still may skip it, but looks round in every shot, so a finger is always busy");
+            // The owner's law: the first time there is no way out but the pause; afterwards there may be one. The words for it are named here and written in the tables.
+            Check(skip == "none" || skip == "onceWatched", "the way out is none or onceWatched, not '" + skip + "'");
+            if (skip == "onceWatched") Check(skipHint.Length > 0 && skipKey.Length > 0 && skipTap.Length > 0, "may be skipped once watched, so it must name the words that say so, for a key and for a finger");
+            Check(pauseHint.Length > 0 && paused.Length > 0, "the first time it can only be paused, so it must name the words that say how, and that it is paused");
             for (int i = 0; i < shots.Length; i++)
             {
                 var s = shots[i];
@@ -228,6 +277,8 @@ namespace Nightpost.Core
             Check(shots[shots.Length - 1].end <= seconds, "the last shot runs past the end");
             Curve("black", blackTimes, blackValues, Check);
             Check(Black(0) == 1 && Black(seconds) == 1, "must start and end on black, so that the hand-off is hidden");
+            // Subtitles are always on, so a scene is never a picture with nothing said in it.
+            Check(captions != null && captions.Length > 0, "has no subtitles, and subtitles are always on");
             foreach (var m in moves ?? new CutMove[0])
             {
                 Curve(m.node, m.times, m.values, Check);

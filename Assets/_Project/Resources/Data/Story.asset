@@ -38,6 +38,7 @@ MonoBehaviour:
     - opening_done
     givesChapter: 0
     scene: cs01
+    autosaveAfter: 1
     firesAnywhere: 1
   - id: M02
     title: "Carbide Lamp"
@@ -649,7 +650,6 @@ MonoBehaviour:
     givesItems: []
     givesFlags: []
     givesChapter: 0
-  openingSkippableAnytime: 1
   openingScenes:
   - cs00
   - cs01

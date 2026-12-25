@@ -15,7 +15,7 @@ namespace Nightpost.Game
             {
                 Districts = town.districts, Roads = town.roads,
                 Events = story.events, ScaresPart1 = story.scaresPart1, ScaresPart2 = story.scaresPart2,
-                Names = names.names, Lines = names.lines, OpeningScenes = story.openingScenes ?? System.Array.Empty<string>(), OpeningSkippableAnytime = story.openingSkippableAnytime
+                Names = names.names, Lines = names.lines, OpeningScenes = story.openingScenes ?? System.Array.Empty<string>()
             };
         }
 
