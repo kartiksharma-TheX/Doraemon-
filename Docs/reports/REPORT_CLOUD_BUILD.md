@@ -1,6 +1,6 @@
 # Cloud build report
 
-24 December 2026, branch `current branch`
+24 December 2026, branch `arena/37edd8f6-doraemon`
 
 ## Status
 
@@ -12,7 +12,7 @@
 | PC version launched | **Yes, on a Windows server without a graphics card.** The same steps, plus the autosave |
 | Tried on a real phone or a real gaming PC | **No** |
 
-Run with everything green: GitHub Actions run 51473895106
+Run with everything green: https://github.com/kartiksharma-TheX/Doraemon-/actions/runs/51473895106
 
 Pictures from those launches: `town.jpg`, `opening.jpg` and `skies.jpg`. Sizes: `BUILD_SIZES.txt`.
 

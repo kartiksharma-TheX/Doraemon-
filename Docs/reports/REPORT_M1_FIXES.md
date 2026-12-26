@@ -1,6 +1,6 @@
 # M1 status
 
-23 December 2026. Branch `current branch`.
+23 December 2026. Branch `arena/37edd8f6-doraemon`.
 
 **The Unity check of M1 has not happened.** The work environment has no Unity and cannot download it. `Boot.unity` has not been opened, Play mode has not run, and no Console errors have been seen or fixed. There are no game screenshots.
 

@@ -1,8 +1,8 @@
 # Opening rework — CI and launch report
 
 **Commit under test:** `b98ca01df0bf721f54bbe66ebaf35d55b51a7509` (`b98ca01`)
-**Branch:** `current branch`
-**GitHub Actions run:** `51812302592`
+**Branch:** `arena/37edd8f6-doraemon`
+**GitHub Actions run:** [51812302592](https://github.com/kartiksharma-TheX/Doraemon-/actions/runs/51812302592)
 **Result:** **success — Android URP and PC HDRP builds and both launch checks passed in one run.**
 
 This is the real Unity/GameCI result, not the offline stand-in result. The final docs-only report/state update does not change the game code or replace this run as the code proof.
