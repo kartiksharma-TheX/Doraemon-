@@ -218,18 +218,19 @@ namespace Nightpost.Game
         // The way to the low wall the player reaches with him farthest behind, or null. Never one that starts towards him.
         Vector3[] HidingPlace(Vector3 me, Vector3 his, out float lead)
         {
-            Vector3[] best = null; lead = -99; float speed = TallymanBrain.ChaseSpeed(game.Story.Chapter);
+            Vector3[] best = null; lead = -99;
+            float speed = TallymanBrain.ChaseSpeed(game.Story.Chapter, game.Story.Difficulty, game.Story.Hardcore.yumeMochiEaten);
             foreach (var wall in game.World.Cover())
                 foreach (float side in new[] { -1.3f, 1.3f })
                 {
-                    if (World.Flat(wall, me) > 50 || World.Flat(wall, his) < 12) continue; // a full breath takes the player about that far
+                    if (World.Flat(wall, me) > Gait.MaxEscapeRouteMetres || World.Flat(wall, his) < 12) continue; // Drive 23: a real escape route is within 25 m
                     if (Gait.LeadOnArrival(World.Flat(wall, me) - 1.4f, World.Flat(wall, his) + 1.4f, speed) <= lead) continue; // not even in a straight line
                     if (!NavMesh.SamplePosition(me, out var start, 3, NavMesh.AllAreas) || !NavMesh.SamplePosition(wall + new Vector3(0, 0, side), out var end, 1.5f, NavMesh.AllAreas) || World.Flat(end.position, wall) > 1.4f) continue; // beside the wall, or it is no cover
                     var path = new NavMeshPath();
                     if (!NavMesh.CalculatePath(start.position, end.position, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete || path.corners.Length < 2) continue;
                     float metres = Length(path.corners);
                     float ahead = Gait.LeadOnArrival(metres, World.Flat(end.position, his), speed);
-                    if (metres < 14 || metres > 50 || ahead <= lead || Vector3.Dot((path.corners[1] - me).normalized, (his - me).normalized) > 0) continue;
+                    if (metres < 14 || !Gait.IsFairEscapeRoute(metres, ahead) || ahead <= lead || Vector3.Dot((path.corners[1] - me).normalized, (his - me).normalized) > 0) continue;
                     lead = ahead; best = path.corners;
                 }
             return best;

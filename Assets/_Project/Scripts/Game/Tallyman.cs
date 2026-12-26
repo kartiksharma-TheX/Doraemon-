@@ -120,7 +120,7 @@ namespace Nightpost.Game
                 Distance = distance, SeesPlayer = sees, EasySeen = player.LampOn || player.Running, PlayerWatchesHim = watched,
                 Noise = noise, Light = player.LightOnMe(), Nerve = game.Story.Vitals.Nerve, Crouched = player.Crouched, Hidden = hidden,
                 LampOnHim = player.LampOn && clear && distance < 25 && onScreen > 0.83f, Truce = game.Truce
-            }, game.Story.Chapter, game.Story.SecondsIntoPart);
+            }, game.Story.Chapter, game.Story.SecondsIntoPart, game.Story.Difficulty);
             if (Brain.NerveDrainPerSecond > 0) game.Story.Vitals.Unnerve(Brain.NerveDrainPerSecond * Time.deltaTime);
             if (sees && !hidden) lastSaw = Time.time;
             if (sees && !hidden || noise >= distance) lastKnown = player.transform.position;
@@ -149,7 +149,7 @@ namespace Nightpost.Game
         void Walk(TallyState state, PlayerRig player, float distance, bool watched)
         {
             agent.isStopped = false;
-            agent.speed = Brain.Speed(game.Story.Chapter) * (state == TallyState.Stalk && !watched ? 1.6f : 1); // he gains ground while nobody looks
+            agent.speed = Brain.Speed(game.Story.Chapter, game.Story.Difficulty, game.Story.Hardcore.yumeMochiEaten) * (state == TallyState.Stalk && !watched ? 1.6f : 1); // he gains ground while nobody looks
             if (Time.time >= nextPlan) { nextPlan = Time.time + (state == TallyState.Chase ? 0.2f : 1); Plan(state, player.transform.position, player.Yaw, distance); }
 
             float speed = agent.velocity.magnitude;
