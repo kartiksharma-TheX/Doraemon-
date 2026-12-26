@@ -156,3 +156,9 @@ PASS TreeTests.BarkFacesOutwards
 PASS TreeTests.BlossomTextureHasFlowersAndGaps
 140 passed, 1 failed
 test exit: 1
+
+Resolution verification:
+- The original 46 m straight-line diagnostic was outside Drive 23's <=25 m escape-route contract; its failing result is retained above as pre-fix evidence.
+- The replacement test uses a real 20 m cover route with a 16 m initial gap, all three tiers, chapters 1-6, and 0/8 eaten Yume-mochi.
+- The locked +8% speed curve is unchanged. Tour route planning now uses the actual hardcore speed and Gait.IsFairEscapeRoute.
+- Offline verification after the route/hiding fix: COMPILE OK; 141 passed, 0 failed.

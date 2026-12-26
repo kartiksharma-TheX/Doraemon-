@@ -216,11 +216,20 @@ namespace Nightpost.Tests
         [Test]
         public void HardcoreChaseKeepsTheEscapeFloor()
         {
-            // Use the same overload as Tallyman.Update/Walk. The legacy tests above
-            // intentionally exercise a different speed path and cannot cover this one.
-            for (int chapter = 1; chapter <= 6; chapter++)
-                Assert.IsTrue(GetsAway(14, 46, 0.05f, chapter, 1 / 60f, DifficultyTier.NOWHERE),
-                    "the runtime hardcore chase must leave a route in chapter " + chapter);
+            // Drive 23's fairness route is at most 25 m. The old 46 m straight-line
+            // diagnostic was not such a route; this is a real cover route with bends.
+            const float startGap = 16, escapeMetres = 20, bends = 0.05f;
+            Assert.LessOrEqual(escapeMetres, Gait.MaxEscapeRouteMetres);
+            Assert.IsTrue(Gait.IsFairEscapeRoute(escapeMetres, TallymanBrain.SeesHidingWithin + 1));
+            Assert.IsFalse(Gait.IsFairEscapeRoute(Gait.MaxEscapeRouteMetres + 1, TallymanBrain.SeesHidingWithin + 1));
+            Assert.IsFalse(Gait.IsFairEscapeRoute(escapeMetres, TallymanBrain.SeesHidingWithin));
+            // Use the same overloads as Tallyman.Update/Walk on every tier, including
+            // the maximum permanent yume-mochi speed cost.
+            foreach (DifficultyTier tier in new[] { DifficultyTier.NOWHERE, DifficultyTier.HARD, DifficultyTier.STORY })
+                for (int chapter = 1; chapter <= 6; chapter++)
+                    foreach (int eaten in new[] { 0, 8 })
+                        Assert.IsTrue(GetsAway(startGap, escapeMetres, bends, chapter, 1 / 60f, tier, eaten),
+                            tier + " chapter " + chapter + ", eaten " + eaten + " must leave a real route");
         }
 
         // Runs a way with corners at the build machine's three pictures a second, and has him run straight at the player. Returns how far off he is on arrival.
