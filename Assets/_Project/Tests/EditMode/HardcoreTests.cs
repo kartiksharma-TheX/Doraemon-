@@ -80,5 +80,17 @@ namespace Nightpost.Tests
             Assert.AreEqual(a.TrySpend("same", 1, 100, SceneContext.None), b.TrySpend("same", 1, 100, SceneContext.None));
             Assert.AreEqual(ScareVerdict.TooSoon, b.TrySpend("other", 1, 699, SceneContext.None));
         }
+
+        [Test]
+        public void LoadingSaveKeepsEatenFuturesWhenCounterIsMissing()
+        {
+            GameData.Reload();
+            var save = new SaveData();
+            save.deletedFutureObjects.Add("future_0");
+            save.deletedFutureObjects.Add("future_1");
+            var state = new StoryState();
+            save.Apply(state, new GateBoard(new StoryEvent[0]), new ScareBudget());
+            Assert.AreEqual(2, state.Hardcore.yumeMochiEaten);
+        }
     }
 }

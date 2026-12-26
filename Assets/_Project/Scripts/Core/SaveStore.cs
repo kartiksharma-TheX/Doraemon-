@@ -83,6 +83,8 @@ namespace Nightpost.Core
             s.Hardcore.doorClockPenaltyMinutes = doorClockPenaltyMinutes;
             s.Hardcore.callBoxChapters.Clear(); foreach (int chapter in callBoxChapters ?? new List<int>()) s.Hardcore.callBoxChapters.Add(chapter);
             s.Hardcore.deletedFutureObjects.Clear(); foreach (string future in deletedFutureObjects ?? new List<string>()) s.Hardcore.deletedFutureObjects.Add(future);
+            // Older saves already record eaten futures here; retain that progress if the counter was renamed.
+            s.Hardcore.yumeMochiEaten = Math.Max(s.Hardcore.yumeMochiEaten, s.Hardcore.deletedFutureObjects.Count);
             s.Vitals.Health = health; s.Vitals.Nerve = nerve; s.Vitals.Stamina = stamina;
             Fill(s.Met, met); Fill(s.Items, items); Fill(s.Flags, flags);
             board.Restore(fired, pending, s, openingByItself, firstBeatHasHappened);
