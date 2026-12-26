@@ -1,6 +1,6 @@
 # Pipeline split: PC = HDRP, Android = URP
 
-23 December 2026. Branch `arena/37edd8f6-doraemon`.
+23 December 2026. Branch `current branch`.
 
 **The code is written and type-checked. It has not been run in Unity, and no build has been made, so there are no build sizes yet.** The work environment has no Unity and cannot download it.
 

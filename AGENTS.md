@@ -1,8 +1,8 @@
 # NOWHERE — The Wish Door — AGENT INSTRUCTIONS (auto-loaded every session)
 
 ## What this is
-Unity 6000.3.31f1 LTS horror game. Repo kartiksharma-TheX/Doraemon-, branch
-arena/37edd8f6-doraemon. PC = HDRP, Android = URP (shared code/assets, split
+Unity 6000.3.31f1 LTS horror game. Repo current repository, branch
+current branch. PC = HDRP, Android = URP (shared code/assets, split
 materials/lighting). Cloud build: GitHub Actions + game-ci/unity-builder@v6 with
 UNITY_EMAIL + UNITY_PASSWORD secrets ONLY (never UNITY_LICENSE).
 

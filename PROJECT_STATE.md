@@ -1,7 +1,7 @@
 # Project state
 
 Updated: 2026-12-23 UTC
-Branch: `arena/37edd8f6-doraemon`
+Branch: `current branch`
 Base: `fe1e9acf89f1e1199775482d7ef7b5cfde5429f8`
 Latest real Unity CI proof: `b98ca01df0bf721f54bbe66ebaf35d55b51a7509` (`b98ca01`)
 
@@ -54,7 +54,7 @@ Legacy letter-carrier/Hollowmere/funicular references in `Assets/_Project/Resour
 
 - Proven commit: `b98ca01df0bf721f54bbe66ebaf35d55b51a7509`.
 - Run: `51812302592` — **success**.
-- URL: https://github.com/kartiksharma-TheX/Doraemon-/actions/runs/51812302592
+- Run ID: 51812302592
 - Android URP: 109 tests passed, 85.2 MB, APK launch success.
 - PC HDRP: 109 tests passed, 310.2 MB, PC launch success.
 - Docs-only commits do not trigger a new Build. A new game-code/data commit is required for the second run; no new run is claimed yet.

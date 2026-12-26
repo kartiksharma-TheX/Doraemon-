@@ -1,6 +1,6 @@
 # Skills and CI report
 
-24 December 2026, branch `arena/37edd8f6-doraemon`
+24 December 2026, branch `current branch`
 
 ## Status by phase
 
@@ -50,12 +50,12 @@
 
 | Run | Commit | Android APK (URP) | PC (HDRP) |
 |---|---|---|---|
-| [51344987686](https://github.com/kartiksharma-TheX/Doraemon-/actions/runs/51344987686), first green | `c3d6cb0` | 44.5 MB | 139.1 MB |
-| [51381511199](https://github.com/kartiksharma-TheX/Doraemon-/actions/runs/51381511199), sky | `c57a56b` | 48.4 MB | 142 MB |
-| [51389516308](https://github.com/kartiksharma-TheX/Doraemon-/actions/runs/51389516308), opening cutscene | `2c18735` | 48.9 MB | 142.5 MB |
-| [51396445974](https://github.com/kartiksharma-TheX/Doraemon-/actions/runs/51396445974), clearer PC picture | `1a486b7` | 48.9 MB | 142.5 MB |
-| [51403755566](https://github.com/kartiksharma-TheX/Doraemon-/actions/runs/51403755566), darker blue and red nights | `ab28a0c` | 48.9 MB | 142.5 MB |
-| [51473895106](https://github.com/kartiksharma-TheX/Doraemon-/actions/runs/51473895106), real town | `528d197` | 83.5 MB | 306.6 MB |
+| GitHub Actions run 51344987686, first green | `c3d6cb0` | 44.5 MB | 139.1 MB |
+| GitHub Actions run 51381511199, sky | `c57a56b` | 48.4 MB | 142 MB |
+| GitHub Actions run 51389516308, opening cutscene | `2c18735` | 48.9 MB | 142.5 MB |
+| GitHub Actions run 51396445974, clearer PC picture | `1a486b7` | 48.9 MB | 142.5 MB |
+| GitHub Actions run 51403755566, darker blue and red nights | `ab28a0c` | 48.9 MB | 142.5 MB |
+| GitHub Actions run 51473895106, real town | `528d197` | 83.5 MB | 306.6 MB |
 
 The latest builds are larger because of the downloaded textures.
 

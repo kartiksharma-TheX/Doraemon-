@@ -131,7 +131,7 @@ These are offline stand-in/rule results only. They are not a real Unity build, U
 
 Real CI evidence and follow-up fix (23 Dec 2026 UTC):
 - Commit aa9347ffaebbcc36ca5d7b4017c6c75233e1ceab was pushed and run 51805755224 completed with conclusion failure.
-- Run URL: https://github.com/kartiksharma-TheX/Doraemon-/actions/runs/51805755224
+- Run ID: 51805755224
 - The Report job's commit checks, `Log: Android (URP)` and `Log: PC Windows (HDRP)`, contain the compiler output. Both report `Assets/_Project/Scripts/Hdrp/HdrpAtmosphere.cs(58,34): error CS1503: Argument 1: cannot convert from 'UnityEngine.Rendering.HighDefinition.SkyType' to 'int'`, followed by `Scripts have compiler errors` and `Build failed, with exit code 1`.
 - Unity secrets and Agent skills load passed. Nothing was built or launched; the Build report says `Nothing was built.` and `Nothing was launched.`
 - Root cause: commit 15f641d removed the `(int)` cast to make the offline stand-in accept an enum, but real HDRP's `VisualEnvironment.skyType.Override` expects `int`. The game call is restored to `(int)SkyType.PhysicallyBased`; the offline stub now models `skyType` as `IntParameter` instead of changing the real API call to fit the stub.
@@ -139,7 +139,7 @@ Real CI evidence and follow-up fix (23 Dec 2026 UTC):
 
 Second real CI result and source-path fix (23 Dec 2026 UTC):
 - Commit 431573bc6e77106b98cfe0bc8f424f9c25dcecaf was pushed; run 51808347893 completed with conclusion failure. The HDRP `CS1503` is no longer the reported error.
-- Run URL: https://github.com/kartiksharma-TheX/Doraemon-/actions/runs/51808347893
+- Run ID: 51808347893
 - Both platform Report checks now say `BuildFailedException: 12 tests failed`; the visible failures are `System.ArgumentNullException` with `Parameter name: path1` (and `One of the paths contains a null value`) in `OpeningRulesTests`.
 - Root cause: those tests read files through `GameData.SourceFolder`. The offline `AssetReader` sets that field, but Unity's `ProjectSetup.FirstOpen` set only `GameData.Source`, leaving the field null in the real EditMode test run.
 - Fix: `ProjectSetup.FirstOpen` now sets `SourceFolder` to the absolute `Application.dataPath/_Project/Resources/Data` path before assigning `Tables.Read`. No test was disabled or weakened.
@@ -147,14 +147,14 @@ Second real CI result and source-path fix (23 Dec 2026 UTC):
 
 Third real CI result and Boolean assertion fix (23 Dec 2026 UTC):
 - Commit 88d197d43c860ff8a63625a9b43b2ff5ad20a192 was pushed; run 51810329044 completed with conclusion failure. The source-path failures are gone; each platform now reports `BuildFailedException: 1 tests failed`.
-- Run URL: https://github.com/kartiksharma-TheX/Doraemon-/actions/runs/51810329044
+- Run ID: 51810329044
 - The remaining test is `OpeningTests.ThePlayerMayBeginAgainOnlyBeforeAnythingHasHappened`: `standing where it is marked does not fire it`, with `Expected: 0` and `But was: False`.
 - Root cause: `GateBoard.Arrive` returns `bool`, but the test used `Assert.AreEqual(0, board.Arrive(...))`. Real NUnit correctly distinguishes integer zero from Boolean false. The offline NUnit stand-in incorrectly converted the Boolean actual value to a number, hiding this test error.
 - Fix: the assertion is now `Assert.IsFalse(board.Arrive(...), ...)`, preserving the intended rule. The offline stand-in no longer coerces a Boolean actual value to a numeric expected value.
 - After the correction: offline rules remain `103 passed, 0 failed`; offline compile remains `COMPILE OK`. A new real Unity CI run is required for the EditMode suite and any later build/launch stages.
 
 Final real Unity CI result (commit b98ca01, run 51812302592):
-- Run URL: https://github.com/kartiksharma-TheX/Doraemon-/actions/runs/51812302592
+- Run ID: 51812302592
 - Overall conclusion: **success**, completed for `b98ca01df0bf721f54bbe66ebaf35d55b51a7509`.
 - Android (URP): **success**, 109 EditMode tests passed, 85.2 MB, built in 367 s. `Launch the APK` also succeeded; OpenGLES3/Medium, cs01 ended after 151 s, tour finished with 66 stops.
 - PC Windows (HDRP): **success**, 109 EditMode tests passed, 310.2 MB, built in 19 s. `Launch the PC version` also succeeded; Direct3D11/High, cs01 ended after 98 s, tour finished with 64 stops.

@@ -1,6 +1,6 @@
 # Unity licence report (unity-builder v6)
 
-23 December 2026, branch `arena/37edd8f6-doraemon`
+23 December 2026, branch `current branch`
 
 | Item | Value |
 |---|---|
@@ -8,8 +8,8 @@
 | GitHub Secrets | `UNITY_EMAIL` and `UNITY_PASSWORD` only. `UNITY_LICENSE` is not used |
 | Action | `game-ci/unity-builder@v6`, `cliVersion: v0.1.85` |
 | Unity | 6000.3.31f1 |
-| First run where the sign-in worked | [51339570264](https://github.com/kartiksharma-TheX/Doraemon-/actions/runs/51339570264). Both builds then failed on a project setting, not on the licence |
-| First fully green run | [51344987686](https://github.com/kartiksharma-TheX/Doraemon-/actions/runs/51344987686): Android 44.5 MB, PC 139.1 MB |
+| First run where the sign-in worked | GitHub Actions run 51339570264. Both builds then failed on a project setting, not on the licence |
+| First fully green run | GitHub Actions run 51344987686: Android 44.5 MB, PC 139.1 MB |
 
 ## Is the seat given back?
 

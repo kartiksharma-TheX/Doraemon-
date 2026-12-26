@@ -1,7 +1,7 @@
 # Debugging skills and the last fixes
 
-24 December 2026. Branch `arena/37edd8f6-doraemon`, commit `57bfa7b`.
-Build: https://github.com/kartiksharma-TheX/Doraemon-/actions/runs/51505513123 (all green)
+24 December 2026. Branch `current branch`, commit `57bfa7b`.
+Build: GitHub Actions run 51505513123 (all green)
 
 ## Installed
 
