@@ -46,5 +46,12 @@ Minimum correction after CI
 - Added a source-contract regression for this cross-PowerShell handle conversion. Before the correction, 5 tests ran with 1 failure; after it, 5 passed.
 - Follow-up offline results: regression 5/5, `COMPILE OK`, 114/114 tests, name migration for 1734 files, fixed-string grep OK, offline policy OK, and 180 skills loaded. These remain offline stand-in/rule results, not Unity playback proof.
 
+Real CI attempt 2 (402596b)
+- Automatic push run 51996115266 completed with failure. PC launch job 160771918357 ran the corrected helper; the earlier IntPtr argument-transformation error is gone.
+- The Report check run `Log: Launch the PC version` (160784017978) shows the helper reached Windows UIA but ended with `No invokable UI Automation button named 'New game' was found.` The player log contains `NIGHTPOST LAUNCH CHECK New game button ready` and `NIGHTPOST READY after 11 s`; it contains no PC cs01 END or tour-completion result.
+- The same run's APK launch job 160769051718 succeeded. Its Build report records `NIGHTPOST CUTSCENE cs01 END after 118 s` and `Tour finished, 65 stops`, and its player log ends with `NIGHTPOST TOUR END`. This is Android evidence only, not PC proof.
+- The helper still hides the specific UIA failure behind a catch block. The next change is diagnostic-only: retain the same lookup and invocation behavior, but report the window handle/root, descendant names and count, match/InvokePattern state, and caught exception in the final error. This will distinguish node exposure, name matching, and invocation in the next real CI log without claiming a fix.
+- Candidate offline checks after the diagnostic change: regression 5/5, compile OK, 114 offline tests, name migration and fixed-string grep, offline policy, and 180 skills loaded. These are not Windows playback proof.
+
 Still required / not claimed
-A new automatic CI run must execute the corrected Windows PowerShell helper, prove named Windows UIA activation, and prove PC cs01 END plus tour completion. Do not claim the bug fixed until that real PC run passes. If named activation still fails, preserve the evidence and do not broaden into story or Town Plan V2 changes. Upload the resulting CI report and SHIFT_REPORT to Drive and verify their returned file IDs.
+A new automatic CI run must execute the diagnostic helper and provide the missing UIA detail, then prove named Windows UIA activation and PC cs01 END plus tour completion. Do not claim the bug fixed until that real PC run passes. If named activation still fails, preserve the evidence and do not broaden into story or Town Plan V2 changes. Upload the resulting CI report and SHIFT_REPORT to Drive and verify their returned file IDs.
