@@ -1,8 +1,8 @@
-# Nowhere
+# NOWHERE — The Wish Door
 
-A first-person horror game in two one-hour parts, made in Unity 6: HDRP on PC, URP on Android. The locked Drive 18 story follows the **Anywhere Door to Nowhere**: a timid hero enters a dead copy of a Japanese suburb through the Door, follows the call-box network and tries to survive Tallyman before 03:33.
+A first-person horror game in two one-hour parts, made in Unity 6: HDRP on PC, URP on Android. The locked Drive 18 story follows the **Wish Door to Nowhere**: a timid hero enters a dead copy of a Japanese suburb through the Door, follows the call-box network and tries to survive Tallyman before 03:33.
 
-**Drive 17 town rule:** the classic Doraemon/Kasukabe town layout, landmarks, streets, house types and architecture are mandatory corner-to-corner references. **IP rule:** direct Doraemon characters, names, likenesses, character art/dialogue and logos are not used; character and place display names remain original data-table entries. The internal `Nightpost` namespace is only a legacy code identifier.
+**Drive 17 town rule:** the classic Hanamori town layout, landmarks, streets, house types and architecture are mandatory corner-to-corner references. **IP rule:** direct existing-franchise characters, names, likenesses, character art/dialogue and logos are not used; character and place display names remain original data-table entries. The internal `Nightpost` namespace is only a legacy code identifier.
 
 The game is free, offline and single-player. Nightpost/letter-carrier/Hollowmere text is legacy discrepancy, not the core premise.
 

@@ -1,4 +1,4 @@
-# NIGHTPOST — AGENT INSTRUCTIONS (auto-loaded every session)
+# NOWHERE — The Wish Door — AGENT INSTRUCTIONS (auto-loaded every session)
 
 ## What this is
 Unity 6000.3.31f1 LTS horror game. Repo kartiksharma-TheX/Doraemon-, branch
@@ -8,14 +8,14 @@ UNITY_EMAIL + UNITY_PASSWORD secrets ONLY (never UNITY_LICENSE).
 
 ## Read first, every session
 1. PROJECT_STATE.md (repo root) — where work stands right now.
-2. Drive folder "Doraemon - Anywhere Door to Nowhere (Unity Handoff)":
+2. Drive folder "NOWHERE - Wish Door to Nowhere (Unity Handoff)":
    COORDINATOR_STATUS (latest), then Drive 17 + Drive 18 USER LOCKS.
 
 ## Hard rules (never break)
 - Drive is the only delivery workspace; every claim needs CI proof.
 - One build at a time. Android Medium 4 GB tier first.
 - Cutscenes: player has NO control (Drive 18 §4). Story script is locked (Bible v1.0).
-- Town must match Doraemon map corner-to-corner (Drive 17 §3); no character
+- Town must match Hanamori map corner-to-corner (Drive 17 §3); no character
   names/likenesses/logos — names come from data tables.
 - Bug protocol: Drive 15 (keep log → read code → root cause → one fix).
 - Tool-chain saving: batch tool calls; one task per message; no long

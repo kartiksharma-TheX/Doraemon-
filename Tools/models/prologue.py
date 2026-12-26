@@ -1,7 +1,7 @@
 """CS-00 Prologue: the locked 22:12 bedroom scene, not the old letter-carrier room.
 Run with Blender's Python: python Tools/models/prologue.py [--panels]
 The model is deliberately original: a human hero, a human companion and a domestic
-Anywhere Door. No Doraemon character design, name, likeness or logo is used.
+Wish Door. No existing-franchise character design, name, likeness or logo is used.
 """
 import math, pathlib, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))

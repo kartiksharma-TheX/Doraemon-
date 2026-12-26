@@ -10,7 +10,7 @@
 - Fog shaders are kept in the build. Unity would otherwise strip them, because the Boot scene has no fog of its own.
 
 ## Theme
-The game remains Nightpost, with its own story, cast, town and look. The Doraemon re-skin was not done, so there is no `REPORT_DORAEMON_RESKIN`. The repository name is unchanged.
+The game remains Nightpost, with its own story, cast, town and look. The existing-franchise re-skin was not done, so there is no `REPORT_NOWHERE_RESKIN`. The repository name is unchanged.
 
 ## M2 so far
 The cherry trees are written: five shapes, three detail levels, and a blossom texture, all made in code. `cherry-trees.png` is an offline drawing of those meshes, not a game screenshot.

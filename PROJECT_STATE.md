@@ -9,12 +9,12 @@ Latest real Unity CI proof: `b98ca01df0bf721f54bbe66ebaf35d55b51a7509` (`b98ca01
 
 The owner has confirmed the **locked horror concept under Drive 17's IP compromise**:
 
-- **Mandatory:** Doraemon's classic town layout, Kasukabe/Saitama geography, landmarks, streets, house types and Japanese architecture must match corner-to-corner in Town Plan V2.
-- **Not allowed:** direct Doraemon character names, character likenesses, character art/dialogue or logos. Characters and display names remain original data-table entries, not Doraemon names.
-- The core premise is the Drive 18 locked horror script: the Anywhere Door to Nowhere, a dead copy of the familiar town, Tallyman, the call-box network and the four cursed items. Drive 21 extends that script; Drive 23 adds NOWHERE difficulty and fear systems.
+- **Mandatory:** Hanamori's classic town layout, Hanamori geography, landmarks, streets, house types and Japanese architecture must match corner-to-corner in Town Plan V2.
+- **Not allowed:** direct existing-franchise character names, character likenesses, character art/dialogue or logos. Characters and display names remain original data-table entries, not existing-franchise names.
+- The core premise is the Drive 18 locked horror script: the Wish Door to Nowhere, a dead copy of the familiar town, Tallyman, the call-box network and the four cursed items. Drive 21 extends that script; Drive 23 adds NOWHERE difficulty and fear systems.
 - **Nightpost/letter-carrier/Hollowmere/four-letters is not the core premise.** The earlier Nightpost alignment in commit `a666504` was incorrect and is superseded by this owner decision. Internal identifiers may remain for save/code compatibility, but they must not define the game's story or public premise.
 - Drive 17's post-box/letter entries are minor lore/interaction events only. They do not make letter posting the game.
-- The owner may later issue a direct-Doraemon override; until then this locked concept is authoritative.
+- The owner may later issue a direct-existing-franchise override; until then this locked concept is authoritative.
 
 ## Autonomous work authorization
 
@@ -33,7 +33,7 @@ The owner authorized the 6–7 hour work block. Do not wait for the earlier plan
 2. **Town Plan V2 draft and greyboxing:** draft a 1400 m, 8×8 sector (64-sector), 17-landmark-group Kasukabe-style plan, upload the draft to Drive, mark owner review pending, and start the data-driven greybox alignment.
 3. **CS-00/CS-01 audit and rebuild:** audit the built scenes against Drive 18/Bible v1.0, publish every deviation, and rebuild deviating content. The existing funicular/tunnel version is known to deviate; no compliance claim yet.
 4. **Drive 21 story expansion:** implement data-driven chapters/episodes, seven twists and foreshadowing, CS-03B/CS-05B, furniture drift/title decay, EXTREME and Oppression Zones, Ending D/NG+ flags and rating evidence. Create `LORE_BIBLE.md` with Bible v1.0 as its base.
-5. **Drive 23 hardcore systems:** implement NOWHERE default difficulty, death clock, scarcity/dorayaki cost, Tallyman escalation, twist protection/delivery report, Hallucination Layer v2, fairness checks and ₹0/offline/no-multiplayer CI guards.
+5. **Drive 23 hardcore systems:** implement NOWHERE default difficulty, death clock, scarcity/Yume-mochi cost, Tallyman escalation, twist protection/delivery report, Hallucination Layer v2, fairness checks and ₹0/offline/no-multiplayer CI guards.
 
 Legacy letter-carrier/Hollowmere/funicular references in `Assets/_Project/Resources/Data`, `cinematics/*`, `Docs/assets.csv`, `Tools/models/*` and `Tools/OfflineCheck/plan.py` are tracked for alignment. Documentation alone is not proof that game content was rebuilt.
 
@@ -70,7 +70,7 @@ New correction, Town Plan, story and hardcore reports must be uploaded to Drive 
 ## Do not touch
 
 - Do not invent a letter-posting, Nightpost-core or other replacement premise; follow Drive 17/18/21/23 and the owner's confirmed locked horror decision.
-- Do not use Doraemon character names, likenesses, character art/dialogue or logos. Keep original names in data tables.
+- Do not use existing-franchise character names, likenesses, character art/dialogue or logos. Keep original names in data tables.
 - Preserve cutscene locks: pause-only player control, no first-playthrough skip, subtitles on, multi-shot presentation, 2.39:1 letterbox and autosave only at cutscene end.
 - Preserve fairness: no RNG deaths, no invisible walls, no unavoidable damage, no lost autosaves, 10-minute scare gaps and bot-verified escape routes.
 - No paid assets/services, ads, IAP, analytics, networking, accounts, servers or multiplayer. Keep the Android manifest offline and use free tooling only.

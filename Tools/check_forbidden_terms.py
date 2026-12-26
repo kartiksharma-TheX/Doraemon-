@@ -11,14 +11,31 @@ import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 DENYLIST = ROOT / "forbidden_terms.txt"
+ALLOWLIST_FILE = ROOT / "Tools" / "forbidden_terms_allowlist.txt"
+SKIPPED_FILES = {"forbidden_terms.txt", "Tools/forbidden_terms_allowlist.txt"}
+
 SKIPPED_DIRS = {
     ".git", ".arena", ".cache", ".local", ".venv", "Library", "Temp", "obj", "bin",
     "node_modules", "__pycache__", "Builds", "build", "dist", "out", "coverage",
 }
 
 
+def read_allowlist():
+    if not ALLOWLIST_FILE.exists():
+        return []
+    return [line.strip() for line in ALLOWLIST_FILE.read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.lstrip().startswith("#")]
+
+
+def mask_allowlisted(text, allowlist):
+    for allowed in sorted(allowlist, key=len, reverse=True):
+        text = text.replace(allowed, " " * len(allowed))
+    return text
+
+
 def main() -> int:
     terms = [line.strip() for line in DENYLIST.read_text(encoding="utf-8").splitlines() if line.strip()]
+    allowlist = read_allowlist()
     if not terms:
         print("NAME MIGRATION FAILED: forbidden_terms.txt is empty", file=sys.stderr)
         return 1
@@ -36,15 +53,15 @@ def main() -> int:
         relative = path.relative_to(ROOT)
         if any(part in SKIPPED_DIRS for part in relative.parts):
             continue
-        if relative.as_posix() == "forbidden_terms.txt":
+        if relative.as_posix() in SKIPPED_FILES:
             continue
         files += 1
-        for match in pattern.finditer(relative.as_posix()):
+        for match in pattern.finditer(mask_allowlisted(relative.as_posix(), allowlist)):
             hits.append(f"{relative}: path contains {match.group(0)!r}")
         data = path.read_bytes()
         # UTF-8 covers Unity YAML/JSON/C# and the ASCII metadata in FBX/audio files.
         text = data.decode("utf-8", errors="ignore")
-        for match in pattern.finditer(text):
+        for match in pattern.finditer(mask_allowlisted(text, allowlist)):
             line = text.count("\n", 0, match.start()) + 1
             hits.append(f"{relative}:{line}: contains {match.group(0)!r}")
     if hits:

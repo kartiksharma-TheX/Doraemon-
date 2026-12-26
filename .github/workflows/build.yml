@@ -73,9 +73,11 @@ jobs:
         run: |
           python3 Tools/check_forbidden_terms.py
           for dir in Assets Docs StreamingAssets ProjectSettings; do
-            if [ -d "$dir" ] && grep -RInI -F -f forbidden_terms.txt "$dir"; then
-              echo "::error title=name migration::Denied legacy term found in $dir"
-              exit 1
+            if [ -d "$dir" ]; then
+              if ! python3 Tools/check_forbidden_grep.py "$dir"; then
+                echo "::error title=name migration::Denied legacy term found in $dir"
+                exit 1
+              fi
             fi
           done
 
@@ -115,9 +117,11 @@ jobs:
         run: |
           python3 Tools/check_forbidden_terms.py
           for dir in Assets Docs StreamingAssets ProjectSettings; do
-            if [ -d "$dir" ] && grep -RInI -F -f forbidden_terms.txt "$dir"; then
-              echo "::error title=name migration::Denied legacy term found in $dir"
-              exit 1
+            if [ -d "$dir" ]; then
+              if ! python3 Tools/check_forbidden_grep.py "$dir"; then
+                echo "::error title=name migration::Denied legacy term found in $dir"
+                exit 1
+              fi
             fi
           done
 

@@ -13,11 +13,11 @@ The canonical scene files now point to new original greybox sets rather than the
 
 ### CS-00 — Prologue
 
-The rebuilt scene includes the domestic bedroom, sleeping companion and dim bell, broken-pencil/window beats, the worn keyboard insert, and the Anywhere Door ending. Captions have speaker names and data-table lines. The Door keyboard camera target was checked in the refreshed panel.
+The rebuilt scene includes the domestic bedroom, sleeping companion and dim bell, broken-pencil/window beats, the worn keyboard insert, and the Wish Door ending. Captions have speaker names and data-table lines. The Door keyboard camera target was checked in the refreshed panel.
 
 ### CS-01 — The Step
 
-The rebuilt scene includes the handheld Door and keyboard/pixel insert, the white step transition, sky → ground/house → companion loading, the empty-house/petal staging, cracked bell, backwards hallway bell, and the blue Shadow with black bell, white eyes, wrong smile and head tilt. The final line is `NOW! Run!` followed by `RUN TO THE ANYWHERE DOOR`.
+The rebuilt scene includes the handheld Door and keyboard/pixel insert, the white step transition, sky → ground/house → companion loading, the empty-house/petal staging, cracked bell, backwards hallway bell, and the blue Shadow with black bell, white eyes, wrong smile and head tilt. The final line is `NOW! Run!` followed by `RUN TO THE WISH DOOR`.
 
 ## Verification completed
 

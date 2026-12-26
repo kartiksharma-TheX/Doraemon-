@@ -722,7 +722,7 @@ MonoBehaviour:
     mechanic: ""
     ngPlusOnly: 0
   - id: T3
-    title: "Dorayaki Are Future Memories"
+    title: "Yume-mochi Are Future Memories"
     chapter: 5
     foreshadowFlags:
     - twist_T3_hint_1

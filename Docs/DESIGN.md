@@ -2,7 +2,7 @@
 
 ## Story — locked horror concept
 
-The game is a first-person horror experience in two parts, following the Drive 18 locked script. A timid, kind hero enters **Nowhere** through the Anywhere Door at 22:47. The companion follows one second late; the Door seals behind them. The familiar town is a dead copy: out-of-season cherry blossoms, wrong lights, empty streets, fog walls and a bell that should not ring.
+The game is a first-person horror experience in two parts, following the Drive 18 locked script. A timid, kind hero enters **Nowhere** through the Wish Door at 22:47. The companion follows one second late; the Door seals behind them. The familiar town is a dead copy: out-of-season cherry blossoms, wrong lights, empty streets, fog walls and a bell that should not ring.
 
 The antagonist is **Tallyman**: a black bell, white pupil-less eyes and the companion's reversed, slowed voice. He mimics, whispers and appears when the player looks away. The hero must survive, recover the Door and reach the ending determined by the locked script. The call-box network connects places already discovered; it is not a letter-delivery system.
 
@@ -12,7 +12,7 @@ The base script is Bible v1.0 as locked by Drive 18. Drive 21 adds twists, lore 
 
 ## People and places
 
-Names and designs remain original data-table entries. No character names, likenesses, character art/dialogue or logos from Doraemon or another franchise are used. The internal `Nightpost` namespace is retained only for code/save compatibility.
+Names and designs remain original data-table entries. No character names, likenesses, character art/dialogue or logos from an existing franchise are used. The internal `Nightpost` namespace is retained only for code/save compatibility.
 
 | Role | Place / system |
 |---|---|
@@ -24,7 +24,7 @@ Names and designs remain original data-table entries. No character names, likene
 | Townspeople | Six data-table-driven roles with schedules and interactions |
 | Call boxes | Fast travel between discovered locations, subject to difficulty rules |
 
-The town is a 1400 × 1400 m plan with 17 mandatory landmark groups from Drive 17: vacant lot, canal/footbridge, shrine/torii, school, hero home, friend home, grocer, piano house, top-student house, shopping street, rail crossing, park, street network, back alleys, outskirts, town edge and call-box network. Town Plan V2 must follow the classic Kasukabe/Doraemon town corner-to-corner. The exact plan remains **owner review pending**; greyboxing is authorized and is not a compliance certificate.
+The town is a 1400 × 1400 m plan with 17 mandatory landmark groups from Drive 17: vacant lot, canal/footbridge, shrine/torii, school, hero home, friend home, grocer, piano house, top-student house, shopping street, rail crossing, park, street network, back alleys, outskirts, town edge and call-box network. Town Plan V2 must follow the classic Hanamori town corner-to-corner. The exact plan remains **owner review pending**; greyboxing is authorized and is not a compliance certificate.
 
 ## Dread rules
 

@@ -14,11 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   names:
   - key: title
-    text: "Nightpost"
+    text: "NOWHERE — The Wish Door"
   - key: town
-    text: "Hollowmere"
+    text: "Hanamori"
   - key: tallyman
-    text: "Tallyman"
+    text: "The Tallyman"
   - key: odile
     text: "Odile"
   - key: corin
@@ -26,17 +26,17 @@ MonoBehaviour:
   - key: wenna
     text: "Wenna"
   - key: tobit
-    text: "Tobit"
+    text: "Tobi"
   - key: sister_hale
     text: "Sister Hale"
   - key: bas
     text: "Bas"
   - key: hero
-    text: "Aren"
+    text: "Ren"
   - key: companion
-    text: "Mio"
+    text: "Tobi"
   - key: shadow
-    text: "Vey"
+    text: "The Tallyman"
   - key: narration
     text: "Narration"
   - key: objective
@@ -165,7 +165,7 @@ MonoBehaviour:
   - key: cs01.run
     text: "NOW! Run!"
   - key: cs01.objective
-    text: "RUN TO THE ANYWHERE DOOR"
+    text: "RUN TO THE WISH DOOR"
   - key: call_box_limit
     text: "The call box is spent for this chapter."
   - key: death_clock
