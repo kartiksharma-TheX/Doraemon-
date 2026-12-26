@@ -62,9 +62,26 @@ jobs:
       - uses: actions/checkout@v7
       - run: bash Tools/check-skills.sh
 
+  copyright:
+    name: Name migration grep
+    if: ${{ !inputs.read_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Denied-term Python and grep checks
+        run: |
+          python3 Tools/check_forbidden_terms.py
+          for dir in Assets Docs StreamingAssets ProjectSettings; do
+            if [ -d "$dir" ] && grep -RInI -F -f forbidden_terms.txt "$dir"; then
+              echo "::error title=name migration::Denied legacy term found in $dir"
+              exit 1
+            fi
+          done
+
   android:
     name: Android (URP)
-    needs: secrets
+    needs: [secrets, copyright]
     runs-on: ubuntu-latest
     timeout-minutes: 350
     outputs:
@@ -93,6 +110,16 @@ jobs:
       - uses: actions/checkout@v7
         with:
           lfs: true
+
+      - name: Denied-term build gate
+        run: |
+          python3 Tools/check_forbidden_terms.py
+          for dir in Assets Docs StreamingAssets ProjectSettings; do
+            if [ -d "$dir" ] && grep -RInI -F -f forbidden_terms.txt "$dir"; then
+              echo "::error title=name migration::Denied legacy term found in $dir"
+              exit 1
+            fi
+          done
 
       - name: Free-only and offline policy
         run: python3 Tools/offline-policy.py
