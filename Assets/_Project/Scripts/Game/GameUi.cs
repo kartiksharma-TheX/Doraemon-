@@ -136,7 +136,7 @@ namespace Nightpost.Game
 
         // ---- cutscenes ----
 
-        VisualElement curtain, barTop, barBottom;
+        VisualElement curtain, whiteCurtain, barTop, barBottom;
         Label cutTitle, cutLine, cutHint;
 
         void CutScreen()
@@ -147,6 +147,7 @@ namespace Nightpost.Game
             curtain = Pane(screen); curtain.style.backgroundColor = Color.black;
             barTop = Pane(screen); barTop.style.backgroundColor = Color.black; barTop.style.bottom = StyleKeyword.Auto;
             barBottom = Pane(screen); barBottom.style.backgroundColor = Color.black; barBottom.style.top = StyleKeyword.Auto;
+            whiteCurtain = Pane(screen); whiteCurtain.style.backgroundColor = Color.white; whiteCurtain.style.opacity = 0; whiteCurtain.pickingMode = PickingMode.Ignore;
             var middle = Pane(screen); middle.style.justifyContent = Justify.Center; middle.style.alignItems = Align.Center;
             cutTitle = Text(middle, "", 42); cutTitle.style.maxWidth = 1100; cutTitle.style.unityTextAlign = TextAnchor.MiddleCenter;
             var low = Pane(screen); low.style.top = StyleKeyword.Auto; low.style.bottom = 150; low.style.alignItems = Align.Center;
@@ -161,15 +162,18 @@ namespace Nightpost.Game
         /// One frame of a cutscene's screen: how black it is, what is written on it, and what is written small in the corner (the words themselves, "" for nothing).
         /// The letterbox is 2.39 to 1 and the subtitles are always on: the owner's cutscene law of 25 December.
         /// </summary>
-        public void Cut(float black, CutCaption caption, string corner)
+        public void Cut(float black, CutCaption caption, string corner, float white = 0)
         {
             curtain.style.opacity = black;
+            whiteCurtain.style.opacity = white;
             float w = root.resolvedStyle.width, h = root.resolvedStyle.height;
             float bar = CutPlan.BarHeight(w, h);
             barTop.style.height = bar; barBottom.style.height = bar;
             bool title = caption != null && caption.style == "title";
+            string speaker = caption != null && !string.IsNullOrEmpty(caption.speaker) ? GameData.Name(caption.speaker).ToUpperInvariant() + ": " : "";
             cutTitle.text = title ? GameData.Line(caption.line) : "";
-            cutLine.text = caption != null && !title ? GameData.Line(caption.line) : "";
+            if (title && caption.speaker != "narration" && speaker.Length > 0) cutTitle.text = speaker + cutTitle.text;
+            cutLine.text = caption != null && !title ? speaker + GameData.Line(caption.line) : "";
             cutHint.text = corner;
             cutHint.style.opacity = corner.Length > 0 ? 0.8f : 0;
         }

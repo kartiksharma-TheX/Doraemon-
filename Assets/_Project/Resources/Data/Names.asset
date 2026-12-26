@@ -31,6 +31,16 @@ MonoBehaviour:
     text: "Sister Hale"
   - key: bas
     text: "Bas"
+  - key: hero
+    text: "Aren"
+  - key: companion
+    text: "Mio"
+  - key: shadow
+    text: "Vey"
+  - key: narration
+    text: "Narration"
+  - key: objective
+    text: "Objective"
   lines:
   - key: tagline
     text: "The last delivery to {town}"
@@ -132,3 +142,31 @@ MonoBehaviour:
     text: "The ledger burns quickly. He watches the pages go, and then looks at his empty hands. You get out. Some nights since, on quiet streets, you have heard chalk, and it always begins again from one."
   - key: ending_counted
     text: "The water comes back at half past three, exactly on time. He counts you in with the rest. In the spring, a new carrier steps off the last car with a letter in her satchel. It is addressed to you."
+  - key: cs00.narration
+    text: "He was not brave. He was not strong. He was only tired of being a burden."
+  - key: cs00.window
+    text: "I was alone in my room. I broke the window. I never told anyone that."
+  - key: cs00.wish
+    text: "If I just… disappeared for one night."
+  - key: cs00.warning
+    text: "Don't go to a place you can't name."
+  - key: cs00.door
+    text: "The Door opens. Then silence."
+  - key: cs01.narration
+    text: "22:47. The Door is in his hand."
+  - key: cs01.type
+    text: "NOWHERE."
+  - key: cs01.step
+    text: "He steps through."
+  - key: cs01.companion
+    text: "I know this street."
+  - key: cs01.bell
+    text: "The bell is cold."
+  - key: cs01.run
+    text: "NOW! Run!"
+  - key: cs01.objective
+    text: "RUN TO THE ANYWHERE DOOR"
+  - key: call_box_limit
+    text: "The call box is spent for this chapter."
+  - key: death_clock
+    text: "The Door clock advances four minutes."

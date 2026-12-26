@@ -28,7 +28,7 @@ namespace Nightpost.Core
     /// <summary>Someone who stands in the scene. He changes from one of his movements to the other at turnAt, over turnSeconds, and stops turnHold seconds into it.</summary>
     [Serializable] public sealed class CutFigure { public string model, clip, turnClip; public float[] at; public float yaw, from, until, turnAt, turnSeconds, turnHold; }
     [Serializable] public sealed class CutSound { public string clip; public float at, until, volume, fadeIn, fadeOut; }
-    [Serializable] public sealed class CutCaption { public string line, style; public float at, until; }
+    [Serializable] public sealed class CutCaption { public string line, speaker, style; public float at, until; }
 
     /// <summary>One cutscene as data: Resources/Cutscenes/*.json. The game plays it and Tools/models draws its storyboard from the same file.</summary>
     [Serializable]
@@ -54,7 +54,7 @@ namespace Nightpost.Core
         public CutFigure[] figures;
         public CutSound[] sounds;
         public CutCaption[] captions;
-        public float[] blackTimes, blackValues;
+        public float[] blackTimes, blackValues, whiteTimes, whiteValues;
 
         /// <summary>The shot on screen, or the nearest one while the picture is black.</summary>
         public CutShot ShotAt(float t)
@@ -85,6 +85,9 @@ namespace Nightpost.Core
 
         /// <summary>How black the picture is at a moment, 0 to 1, from the scene's own curve.</summary>
         public float Black(float t) => blackTimes != null && blackTimes.Length > 0 ? Sample(blackTimes, blackValues, t, false) : 0;
+
+        /// <summary>A scripted white transition, such as the step through the Door. It is presentation, not player control.</summary>
+        public float White(float t) => whiteTimes != null && whiteTimes.Length > 0 ? Sample(whiteTimes, whiteValues, t, false) : 0;
 
         public CutCaption CaptionAt(float t)
         {
@@ -191,8 +194,9 @@ namespace Nightpost.Core
                 dutchFrom = Number(p, "dutchFrom"), dutchTo = Number(p, "dutchTo"), from = Numbers(p, "from"), to = Numbers(p, "to"), lookFrom = Numbers(p, "lookFrom"), lookTo = Numbers(p, "lookTo"),
                 look = Number(p, "look"), shake = Number(p, "shake")
             }).ToArray();
-            plan.captions = Pieces(json, "captions").Select(p => new CutCaption { line = Word(p, "line"), style = Word(p, "style"), at = Number(p, "at"), until = Number(p, "until") }).ToArray();
+            plan.captions = Pieces(json, "captions").Select(p => new CutCaption { line = Word(p, "line"), speaker = Word(p, "speaker"), style = Word(p, "style"), at = Number(p, "at"), until = Number(p, "until") }).ToArray();
             plan.blackTimes = Numbers(json, "blackTimes"); plan.blackValues = Numbers(json, "blackValues");
+            plan.whiteTimes = Numbers(json, "whiteTimes"); plan.whiteValues = Numbers(json, "whiteValues");
         }
 
         static string Word(string json, string key)
@@ -297,6 +301,7 @@ namespace Nightpost.Core
             }
             Check(shots[shots.Length - 1].end <= seconds, "the last shot runs past the end");
             Curve("black", blackTimes, blackValues, Check);
+            if ((whiteTimes != null && whiteTimes.Length > 0) || (whiteValues != null && whiteValues.Length > 0)) Curve("white", whiteTimes, whiteValues, Check);
             Check(Black(0) == 1 && Black(seconds) == 1, "must start and end on black, so that the hand-off is hidden");
             // Subtitles are always on, so a scene is never a picture with nothing said in it.
             Check(captions != null && captions.Length > 0, "has no subtitles, and subtitles are always on");

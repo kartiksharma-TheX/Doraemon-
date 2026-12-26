@@ -393,13 +393,13 @@ namespace Nightpost.Tests
         {
             // The game writes it down when a scene is watched to the end, and nowhere else. A skipped scene is never written.
             Store.RememberWatched("cs00", 43);
-            Store.RememberWatched("cs01", 86);
+            Store.RememberWatched("cs01", 90);
             Check.That(Store.HasSeen, "the memory has a file once something has been written in it");
             var again = new SaveStore(savesDir, new SystemCodec()); // the next start of the game
             var kept = again.ReadSeen();
             Assert.AreEqual(2, kept.Count, "the next start of the game knows both scenes");
             Assert.AreEqual(43f, kept.Single(x => x.id == "cs00").seconds, 0.01f);
-            Assert.AreEqual(86f, kept.Single(x => x.id == "cs01").seconds, 0.01f);
+            Assert.AreEqual(90f, kept.Single(x => x.id == "cs01").seconds, 0.01f);
 
             again.RememberWatched("cs01", 20); // watched again, and less of it this time: what was remembered whole stays
             again.RememberWatched("cs01", 90); // watched whole again: the longer time is kept
@@ -669,7 +669,7 @@ namespace Nightpost.Tests
         // ---- the rest of what a save says of the opening ----
 
         [Test]
-        public void TheRewrittenTestsAreAllThere() => Assert.AreEqual(28, HowManyTests, "a test of the opening was lost in the rewrite");
+        public void TheRewrittenTestsAreAllThere() => Assert.AreEqual(29, HowManyTests, "a test of the opening was lost in the rewrite");
 
         // ---- a cutscene: the player watches, and has no control ----
 
@@ -872,7 +872,27 @@ namespace Nightpost.Tests
             // One scene as plain text reads as itself.
             var json = File.ReadAllText(Path.Combine(GameData.SourceFolder, "..", "Cutscenes", "cs01.json"));
             Assert.AreEqual("cs01", CutPlan.Read(json).id);
-            Assert.AreEqual(86f, CutPlan.Read(json).seconds, 0.001f);
+            Assert.AreEqual(90f, CutPlan.Read(json).seconds, 0.001f);
+        }
+
+        [Test]
+        public void LockedOpeningHasNoPlayerLookAndEveryCaptionHasASpeaker()
+        {
+            foreach (var plan in Plans())
+            {
+                foreach (var shot in plan.shots) Assert.AreEqual(0f, shot.look, plan.id + ": a cutscene camera is not the player's head");
+                foreach (var caption in plan.captions)
+                {
+                    Assert.IsNotEmpty(caption.speaker, plan.id + ": every caption names its speaker");
+                    Assert.IsNotEmpty(GameData.Name(caption.speaker), plan.id + ": the speaker is in the data table");
+                }
+                string model = Path.Combine(GameData.SourceFolder, "..", "Cutscenes", plan.model + ".fbx");
+                Assert.IsTrue(File.Exists(model), plan.id + ": the rebuilt model exists");
+            }
+            if (GameData.SourceFolder == null) return;
+            var step = CutPlan.Read(File.ReadAllText(Path.Combine(GameData.SourceFolder, "..", "Cutscenes", "cs01.json")));
+            Assert.Greater(step.White(28.5f), 0.99f, "the step through the Door has its white transition");
+            Assert.AreEqual(0f, step.White(50f), "the transition does not stay on screen");
         }
 
         /// <summary>Writes the two lists a scene's memory is kept in, in plain text.</summary>

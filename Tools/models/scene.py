@@ -42,6 +42,7 @@ def storyboard(id, args, back=0):
     cut = json.loads((CUTS / (id + ".json")).read_text())
     moon = [math.sin(math.radians(25)) * math.cos(math.radians(38)), math.sin(math.radians(38)), math.cos(math.radians(25)) * math.cos(math.radians(38))]
     rest = {m["node"]: bpy.data.objects[m["node"]].location.copy() for m in cut["moves"]}
+    rest_turn = {m["node"]: bpy.data.objects[m["node"]].rotation_euler.copy() for m in cut["moves"]}
     people = []
     for f in cut.get("figures", []):
         before = set(bpy.data.objects); bpy.ops.import_scene.fbx(filepath=str(ROOT / f"Assets/_Project/Resources/Characters/{f['model']}.fbx")); new = [o for o in bpy.data.objects if o not in before]
@@ -51,7 +52,9 @@ def storyboard(id, args, back=0):
         people.append((f, new))
     for t, behind in times or [(s["start"] + .72 * (s["end"] - s["start"]), False) for s in cut["shots"]]:
         s = next(s for s in cut["shots"] if t < s["end"]); k = (t - s["start"]) / (s["end"] - s["start"])
-        for n in rest: bpy.data.objects[n].location = rest[n]
+        for n in rest:
+            bpy.data.objects[n].location = rest[n]
+            bpy.data.objects[n].rotation_euler = rest_turn[n]
         for m in cut["moves"]:
             o, v = bpy.data.objects[m["node"]], at(list(zip(m["times"], m["values"])), t, m.get("every", 0))
             if m["what"] == "up": o.location += Vector((0, 0, v))
@@ -70,5 +73,5 @@ def storyboard(id, args, back=0):
         eye, look = mix(s["from"], s["to"]), mix(s["lookFrom"], s["lookTo"])
         if behind: look = [2 * eye[0] - look[0], look[1], 2 * eye[2] - look[2]]
         view(pathlib.Path(f"/tmp/{id}_at_{t:.1f}{'b' if behind else ''}.jpg") if times else ROOT / f"cinematics/panels/{id}_{s['shot']}.jpg", eye, look, s["fovFrom"] + (s["fovTo"] - s["fovFrom"]) * k, (640, 360),
-             s["dutchFrom"] + (s["dutchTo"] - s["dutchFrom"]) * k, 24 if times else 160, [dict(type="SUN", dir=[-c for c in moon], power=3.2, colour=(.62, .74, 1))]
+             s["dutchFrom"] + (s["dutchTo"] - s["dutchFrom"]) * k, 24 if times else 48, [dict(type="SUN", dir=[-c for c in moon], power=3.2, colour=(.62, .74, 1))]
              + [dict(type="POINT", at=l["at"], power=l["power"] if s["shot"] in l["shots"] else 0, colour=l["colour"], size=l["size"]) for l in cut["lights"]], (.03, .045, .10), .6)

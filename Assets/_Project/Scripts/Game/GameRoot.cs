@@ -250,7 +250,6 @@ namespace Nightpost.Game
                 foreach (var s in cutscene.Plan.shots)
                 {
                     cutscene.Freeze(Mathf.Lerp(s.start, s.end, 0.72f)); yield return stop(id + "-shot" + s.shot);
-                    if (s.look > 0) { cutscene.Freeze(Mathf.Lerp(s.start, s.end, 0.72f), s.look); yield return stop(id + "-shot" + s.shot + "-back"); }
                 }
                 Strike();
             }

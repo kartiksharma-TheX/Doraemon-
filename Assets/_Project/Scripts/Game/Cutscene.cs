@@ -30,8 +30,6 @@ namespace Nightpost.Game
         readonly List<Voice> voices = new List<Voice>();
         readonly List<Light> lights = new List<Light>();
         readonly List<Figure> figures = new List<Figure>();
-        Vector2 turned; // how far the player has turned the head in a shot that allows it
-        bool looksBack;
         bool wasDown = true; // a key, a button or a finger was held down in the last frame: only a fresh press counts. The scene begins as if one were, so the press that chose it counts for nothing.
         bool paused; // the player has paused it
         bool away; // the game was put behind something else
@@ -191,11 +189,11 @@ namespace Nightpost.Game
                 float heldNow = Time.unscaledDeltaTime;
                 Watch();
                 var now = plan.ShotAt((float)director.time);
-                if (!Paused) Look(now);
+                // Cutscenes are watched, never steered. In particular, no shot can hand the head to the player.
                 Pose(); Sound();
                 int shot = System.Array.IndexOf(plan.shots, now);
                 loud[shot] = Mathf.Max(loud[shot], game.Sound.Loudness());
-                game.Ui.Cut(plan.Black(standing.Now.Seconds), plan.CaptionAt(standing.Now.Seconds), Corner());
+                game.Ui.Cut(plan.Black(standing.Now.Seconds), plan.CaptionAt(standing.Now.Seconds), Corner(), plan.White(standing.Now.Seconds));
                 if (Paused) held += heldNow;
                 skipped = leave;
                 if (skipped) Debug.Log("NIGHTPOST CUTSCENE " + plan.id + " SKIPPED after " + (Time.realtimeSinceStartup - began).ToString("0") + " s, at " + standing.Now.Seconds.ToString("0.0") + " s into the scene, in shot " + now.shot);
@@ -293,27 +291,25 @@ namespace Nightpost.Game
             return key == "cut_pause" || key == "cut_paused" ? words.Replace("{pause}", game.Ui.PauseName()) : words;
         }
 
-        /// <summary>For the launch check: hold still at one moment.</summary>
-        public void Freeze(float t, float turn = 0)
+        /// <summary>For the launch check: hold still at one moment. There is no look input or look-back variant.</summary>
+        public void Freeze(float t)
         {
-            turned = new Vector2(turn, 0);
             if (director.state != PlayState.Playing) director.Play();
             director.playableGraph.GetRootPlayable(0).SetSpeed(0); // Pause() would let go of the camera
             director.time = t;
             frozen = true;
             standing.Held = false;
-            standing.Feed(t, turned.x);
+            standing.Feed(t, 0);
             standing.Held = true; // held still, as a pause holds it, so that a tour's picture stays exactly where it was put
             Pose();
             director.Evaluate();
-            game.Ui.Cut(plan.Black(t), plan.CaptionAt(t), Corner());
+            game.Ui.Cut(plan.Black(t), plan.CaptionAt(t), Corner(), plan.White(t));
         }
 
         // Posed from where the scene stands. While it is held, that is the same moment as before, so the picture cannot move.
         void Pose()
         {
-            var at = standing.Feed((float)director.time, turned.x);
-            turned.x = at.Turn;
+            var at = standing.Feed((float)director.time, 0);
             float t = at.Seconds;
             for (int i = 0; i < cameras.Count; i++)
             {
@@ -323,7 +319,6 @@ namespace Nightpost.Game
                 var cam = cameras[i];
                 cam.transform.localPosition = place;
                 var ahead = Quaternion.LookRotation(Vector3.Lerp(V(s.lookFrom), V(s.lookTo), k) - place);
-                if (s.look > 0) ahead = Quaternion.Euler(0, turned.x, 0) * ahead * Quaternion.Euler(turned.y, 0, 0);
                 cam.transform.localRotation = ahead;
                 if (s.shake > 0) cam.transform.localPosition = place + new Vector3(Mathf.PerlinNoise(t * 3.1f, 0) - 0.5f, Mathf.PerlinNoise(0, t * 7.3f) - 0.5f, 0) * s.shake;
                 var lens = cam.Lens;
@@ -332,13 +327,17 @@ namespace Nightpost.Game
                 lens.NearClipPlane = 0.05f; lens.FarClipPlane = 1600;
                 cam.Lens = lens;
             }
-            foreach (var p in parts) p.T.localPosition = p.Place; // a thing may slide two ways at once
+            // Reset each transform once, then apply every move that names it.  A
+            // node can need both a visibility slide and a turn (the Shadow's
+            // head, for example); resetting inside the second loop would undo
+            // the first move.
+            foreach (var p in parts) { p.T.localPosition = p.Place; p.T.localRotation = p.Turn; }
             foreach (var p in parts)
             {
                 bool slide = System.Array.IndexOf(CutPlan.Slides, p.Move.what) >= 0;
                 float v = p.Move.At(t, !slide);
                 if (slide) p.T.localPosition += (p.Move.what == "up" ? Vector3.up : p.Move.what == "along" ? Vector3.forward : Vector3.right) * v;
-                else p.T.localRotation = p.Turn * Quaternion.AngleAxis(v, p.Move.what == "yaw" ? Vector3.up : p.Move.what == "pitch" ? Vector3.right : Vector3.forward);
+                else p.T.localRotation *= Quaternion.AngleAxis(v, p.Move.what == "yaw" ? Vector3.up : p.Move.what == "pitch" ? Vector3.right : Vector3.forward);
             }
             foreach (var f in figures) f.Pose(t);
             int now = plan.ShotAt(t).shot;
@@ -355,22 +354,6 @@ namespace Nightpost.Game
                 else if (v.Sound.until > 0 && t >= v.Sound.until && v.Source.isPlaying) v.Source.Stop();
             }
         }
-
-        // In a shot with "look" the head is the player's: mouse, right stick, or a finger drawn over the screen.
-        void Look(CutShot s)
-        {
-            if (s.look <= 0) { turned = Vector2.zero; return; }
-            var by = game.Input.TakeLook(Time.deltaTime) * game.Prefs.lookSpeed;
-            var finger = Touchscreen.current?.primaryTouch;
-            if (finger != null && finger.press.isPressed) by += finger.delta.ReadValue() * (110f / Screen.height) * game.Prefs.lookSpeed;
-            turned.x = Mathf.Clamp(turned.x + by.x * (game.Prefs.invertX ? -1 : 1), -s.look, s.look);
-            turned.y = Mathf.Clamp(turned.y - by.y * (game.Prefs.invertY ? -1 : 1), -30, 25);
-            if (looksBack || Mathf.Abs(turned.x) < 120) return;
-            looksBack = true;
-            Debug.Log("NIGHTPOST CUTSCENE " + plan.id + " the player looked back");
-        }
-
-
 
         static Vector3 V(float[] p) => new Vector3(p[0], p[1], p[2]);
 
