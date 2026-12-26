@@ -1,0 +1,40 @@
+PC launch: New game fixed-coordinate activation
+Date: 23 Dec 2026 UTC
+
+Scope
+Only the PC launch-check activation of the title's New game button is in scope. The display title remains NOWHERE — The Wish Door. Story beats, cutscenes, mechanics, autosave behavior, Town Plan V2, and the Android launcher are unchanged.
+
+Evidence before the fix
+- CI run 51977079688 for c3a14f0e625ec65b49b075d836e8eca464841a6f finished completed/failure.
+- PC job 160723847867 (Launch the PC version) failed its launch step with: The opening did not finish. Process completed with exit code 1.
+- The same run's Android launch passed cs01 END after 94 s and completed 64 tour stops.
+- Comparison with 5f50231086c47a010bba281c1d310d2d470024e3: the earlier PC launch passed cs01 END after 111 s and completed 62 tour stops. Saved check-run output and decoded screenshots are under .arena/ in the working evidence area.
+- Tools/launch-check.ps1 line 49 used Click 100 268 for New game. The title is UI Toolkit, so a pixel coordinate is not a stable activation seam when the title wraps or the menu moves.
+
+Ranked hypotheses before changing code
+1. The fixed click misses New game after the longer title changes the title/menu layout. Prediction: replacing the coordinate with activation of the actual named button will let the opening start. This is the leading hypothesis, supported by the title-only PC captures and the unchanged GameUi/Cutscene/GameRoot between the compared commits; it is not yet proven by a fixed PC launch.
+2. The title was not ready when the click was sent. Prediction: waiting for a named, invokable button will also fix this timing case. The existing ready wait plus 60-second delay makes this less likely, but the new named-button wait tests it without assuming it away.
+3. The opening itself regressed. Prediction: named activation alone will not produce cs01 END if this is the cause. GameUi, Cutscene, and GameRoot were unchanged between the compared commits and Android passed in the same run, so this is lower ranked but remains open until PC CI proves it.
+
+Red reproduction
+The isolated HEAD candidate first received Tools/pc_launcher_regression_test.py without the fix. Command:
+  python3 Tools/pc_launcher_regression_test.py
+Result: exit 1; 4 tests ran, 3 failed. The failures were the old Click 100 268 line, missing named UI Automation activation, and missing launch-check accessibility seam. The canonical-title test passed. The red output is preserved as .arena/pc-launcher-red.log in the working evidence area.
+
+Minimum fix
+- Pass -launch-check only to the first PC launch-check process.
+- In GameUi, only in that mode, expose the existing New game button as an AccessibilityRole.Button node named New game. Its frameGetter follows the button's actual worldBound; NavigationSubmitEvent invokes the existing button callback. Normal play does not create this test node.
+- Replace only the New game coordinate click with Tools/invoke-pc-button.ps1. That helper runs in Windows PowerShell, finds the game window's descendant by NameProperty = New game, and calls InvokePattern.Invoke(). It retries briefly while the accessibility hierarchy is being laid out.
+- Leave the later Go on click, opening wait, tour launch, screenshots, and all story/autosave code unchanged. No layout resize was needed for this fix.
+
+Regression and offline results after the fix
+- python3 Tools/pc_launcher_regression_test.py: 4 passed, 0 failed.
+- bash Tools/OfflineCheck/compile.sh: COMPILE OK; Stubs, Core, Game, Urp, Hdrp, Editor, and Tests each reported 0 errors.
+- bash Tools/OfflineCheck/run.sh: 114 passed, 0 failed.
+- python3 Tools/check_forbidden_terms.py: NAME MIGRATION OK, 1733 files or their paths.
+- python3 Tools/check_forbidden_grep.py for Assets, Docs, StreamingAssets, and ProjectSettings: NAME MIGRATION GREP OK after the exact repository-identifier allowlist.
+- python3 Tools/offline-policy.py: OFFLINE POLICY OK.
+- bash Tools/check-skills.sh: 180 skills, 0 cannot be loaded.
+
+Still required / not claimed
+These are offline stand-in and rule results, not Unity playback proof. The Windows PowerShell helper has not been executed in this Linux sandbox. A new CI run must build the actual Unity player and prove PC cs01 END plus tour completion. If named activation still fails, preserve the evidence and do not broaden into story or Town Plan V2 changes. Upload the resulting CI report and SHIFT_REPORT to Drive and verify their returned file IDs.

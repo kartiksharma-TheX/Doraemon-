@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Nightpost.Core;
 using UnityEngine;
+using UnityEngine.Accessibility;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
@@ -20,10 +21,14 @@ namespace Nightpost.Game
         Label clock, objective, prompt, toast;
         TouchControls touch;
         float toastUntil, blinkUntil;
+        bool launchCheckMode;
+        AccessibilityHierarchy launchHierarchy;
+        AccessibilityNode launchNewGame;
 
         public void Setup(GameRoot g)
         {
             game = g;
+            launchCheckMode = Array.IndexOf(Environment.GetCommandLineArgs(), "-launch-check") >= 0;
             var panel = ScriptableObject.CreateInstance<PanelSettings>();
             panel.themeStyleSheet = Resources.Load<ThemeStyleSheet>("NightpostTheme");
             panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
@@ -122,6 +127,7 @@ namespace Nightpost.Game
 
         public void Show(GameMode m)
         {
+            ClearLaunchCheckAccessibility();
             Rebinding = false;
             touch?.LetGo();
             hud.visible = m == GameMode.Playing;
@@ -208,11 +214,54 @@ namespace Nightpost.Game
             Gap(c, 40);
             var auto = game.Saves.Read(SaveStore.AutoSlot, out _);
             if (auto != null) Button(c, "Continue", () => game.Load(SaveStore.AutoSlot));
-            Button(c, "New game", game.AskForNewGame);
+            ExposeNewGameForLaunchCheck(Button(c, "New game", game.AskForNewGame));
             Button(c, "Load", () => Slots(false, Title));
             Button(c, "Settings", () => Settings(Title));
             Button(c, "How to play", () => HowTo(Title));
             if (!game.IsTouch) Button(c, "Quit", Application.Quit);
+        }
+
+        // Unity 6.3 exposes UI Toolkit buttons to Windows UI Automation only through an accessibility node.
+        // Keep that test-only node out of normal play; the PC launcher passes -launch-check.
+        void ExposeNewGameForLaunchCheck(Button button)
+        {
+            if (!launchCheckMode) return;
+            ClearLaunchCheckAccessibility();
+            button.name = "New game";
+            launchHierarchy = new AccessibilityHierarchy();
+            launchNewGame = launchHierarchy.AddNode(button.text);
+            launchNewGame.role = AccessibilityRole.Button;
+            launchNewGame.state = button.enabledSelf ? AccessibilityState.None : AccessibilityState.Disabled;
+            launchNewGame.frameGetter = () =>
+            {
+                if (button.panel == null) return new Rect();
+                var bounds = button.worldBound;
+                float scale = button.panel.scaledPixelsPerPoint;
+                return new Rect(bounds.position * scale, bounds.size * scale);
+            };
+            launchNewGame.invoked += () =>
+            {
+                if (button == null || !button.enabledSelf) return false;
+                using (var evt = NavigationSubmitEvent.GetPooled())
+                {
+                    evt.target = button;
+                    button.SendEvent(evt);
+                }
+                return true;
+            };
+            AssistiveSupport.screenReaderStatusOverride = AssistiveSupport.ScreenReaderStatusOverride.ForceEnabled;
+            AssistiveSupport.activeHierarchy = launchHierarchy;
+            Debug.Log("NIGHTPOST LAUNCH CHECK New game button ready");
+        }
+
+        void ClearLaunchCheckAccessibility()
+        {
+            if (launchHierarchy == null) return;
+            AssistiveSupport.activeHierarchy = null;
+            launchHierarchy.Clear();
+            launchHierarchy = null;
+            launchNewGame = null;
+            AssistiveSupport.screenReaderStatusOverride = AssistiveSupport.ScreenReaderStatusOverride.OSDriven;
         }
 
         void Pause()

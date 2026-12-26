@@ -82,7 +82,7 @@ namespace UnityEngine.UIElements
     public enum PanelScaleMode { ConstantPixelSize, ScaleWithScreenSize, ScaleWithScreenSizeFallback }
     public struct Length { public static Length Percent(float p) => new Length(); }
     public struct TextShadow { public Vector2 offset; public float blurRadius; public Color color; }
-    public class EventBase { public object currentTarget; public void StopPropagation() { } }
+    public class EventBase { public object currentTarget; public VisualElement target; public void StopPropagation() { } }
     public class GeometryChangedEvent : EventBase { }
     public class PointerDownEvent : EventBase { public Vector2 position; public int pointerId; }
     public class PointerMoveEvent : EventBase { public Vector2 position; public int pointerId; }
@@ -92,24 +92,34 @@ namespace UnityEngine.UIElements
     public class PointerLeaveEvent : EventBase { }
     public class FocusInEvent : EventBase { }
     public class FocusOutEvent : EventBase { }
+    public class NavigationSubmitEvent : EventBase, IDisposable
+    {
+        public static NavigationSubmitEvent GetPooled() => new NavigationSubmitEvent();
+        public void Dispose() { }
+    }
     public class ChangeEvent<T> : EventBase { public T newValue; }
     public delegate void EventCallback<T>(T e);
     public class VisualElementGenerateVisualContentEvent : EventBase { public dynamic painter2D; }
     public class ScheduledItem { public void StartingIn(long milliseconds) { } }
     public class Scheduler { public ScheduledItem Execute(Action action) => new ScheduledItem(); }
+    public interface IPanel { float scaledPixelsPerPoint { get; } }
     public class VisualElement
     {
         // Dynamic is intentional here: this is a compile-only stand-in, not a UI implementation.
         public dynamic style, resolvedStyle;
         public PickingMode pickingMode;
         public bool visible = true;
+        public bool enabledSelf = true;
         public string name;
         public VisualElement parent;
+        public IPanel panel;
+        public Rect worldBound;
         public Scheduler schedule = new Scheduler();
         public event Action<VisualElementGenerateVisualContentEvent> generateVisualContent;
         public void Add(VisualElement v) { } public void Remove(VisualElement v) { } public void Clear() { }
         public void RemoveFromHierarchy() { }
         public void RegisterCallback<T>(EventCallback<T> callback) { } public void UnregisterCallback<T>(EventCallback<T> callback) { }
+        public void SendEvent(EventBase e) { }
         public void CapturePointer(int id) { } public void ReleasePointer(int id) { } public bool HasPointerCapture(int id) => false;
         public Vector2 WorldToLocal(Vector2 p) => p; public Vector2 LocalToWorld(Vector2 p) => p;
     }
@@ -124,6 +134,31 @@ namespace UnityEngine.UIElements
     public class ThemeStyleSheet : ScriptableObject { }
     public class PanelSettings : ScriptableObject { public ThemeStyleSheet themeStyleSheet; public PanelScaleMode scaleMode; public Vector2Int referenceResolution; public float match; }
     public class UIDocument : Behaviour { public PanelSettings panelSettings; public VisualElement rootVisualElement = new VisualElement(); }
+}
+
+namespace UnityEngine.Accessibility
+{
+    public enum AccessibilityRole { None, Button }
+    public enum AccessibilityState { None, Disabled }
+    public class AccessibilityNode
+    {
+        public AccessibilityRole role;
+        public AccessibilityState state;
+        public Rect frame;
+        public Func<Rect> frameGetter;
+        public event Func<bool> invoked;
+    }
+    public class AccessibilityHierarchy
+    {
+        public AccessibilityNode AddNode(string label) => new AccessibilityNode();
+        public void Clear() { }
+    }
+    public static class AssistiveSupport
+    {
+        public enum ScreenReaderStatusOverride { OSDriven, ForceDisabled, ForceEnabled }
+        public static AccessibilityHierarchy activeHierarchy;
+        public static ScreenReaderStatusOverride screenReaderStatusOverride;
+    }
 }
 
 namespace UnityEngine.InputSystem
