@@ -22,6 +22,11 @@ class PcLauncherRegressionTests(unittest.TestCase):
         self.assertIn("InvokePattern", HELPER)
         self.assertRegex(HELPER, r"(['\"])New game\1")
 
+    def test_window_handle_crosses_powershell_as_decimal_text(self):
+        self.assertIn("param([string]$WindowHandle", HELPER)
+        self.assertIn("[IntPtr]::new([long]$WindowHandle)", HELPER)
+        self.assertIn("FromHandle($windowHandle)", HELPER)
+
     def test_launch_check_mode_exposes_the_button_to_ui_automation(self):
         self.assertIn("'-launch-check'", LAUNCH)
         self.assertIn('"-launch-check"', UI)

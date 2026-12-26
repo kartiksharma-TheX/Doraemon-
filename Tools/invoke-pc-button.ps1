@@ -1,14 +1,17 @@
 # Invoke a named Windows UI Automation button from the PC launch check.
 # This file is run by Windows PowerShell so UIAutomationClient is available in PowerShell Core runners too.
-param([IntPtr]$WindowHandle, [string]$Name = 'New game')
+param([string]$WindowHandle, [string]$Name = 'New game')
 
 Add-Type -AssemblyName UIAutomationClient
 Add-Type -AssemblyName UIAutomationTypes
 
+# PowerShell 7 passes the handle to Windows PowerShell 5.1 as decimal text.
+# Parse it explicitly instead of asking the 5.1 binder to convert it to IntPtr.
+$windowHandle = [IntPtr]::new([long]$WindowHandle)
 $deadline = [DateTime]::UtcNow.AddSeconds(30)
 do {
   try {
-    $window = [System.Windows.Automation.AutomationElement]::FromHandle($WindowHandle)
+    $window = [System.Windows.Automation.AutomationElement]::FromHandle($windowHandle)
     $condition = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $Name)
     $button = $window.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $condition)
     if ($null -ne $button) {

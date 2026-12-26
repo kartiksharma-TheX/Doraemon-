@@ -27,7 +27,7 @@ Minimum fix
 - Replace only the New game coordinate click with Tools/invoke-pc-button.ps1. That helper runs in Windows PowerShell, finds the game window's descendant by NameProperty = New game, and calls InvokePattern.Invoke(). It retries briefly while the accessibility hierarchy is being laid out.
 - Leave the later Go on click, opening wait, tour launch, screenshots, and all story/autosave code unchanged. No layout resize was needed for this fix.
 
-Regression and offline results after the fix
+Initial offline results after the first fix
 - python3 Tools/pc_launcher_regression_test.py: 4 passed, 0 failed.
 - bash Tools/OfflineCheck/compile.sh: COMPILE OK; Stubs, Core, Game, Urp, Hdrp, Editor, and Tests each reported 0 errors.
 - bash Tools/OfflineCheck/run.sh: 114 passed, 0 failed.
@@ -36,5 +36,15 @@ Regression and offline results after the fix
 - python3 Tools/offline-policy.py: OFFLINE POLICY OK.
 - bash Tools/check-skills.sh: 180 skills, 0 cannot be loaded.
 
+Real CI attempt 1 (d43f0a3)
+- Automatic push run 51988940973 built both players successfully. The PC Windows job passed; its player log contained `NIGHTPOST LAUNCH CHECK New game button ready` and `NIGHTPOST READY after 12 s on Direct3D11, High`.
+- PC launch job 160751237531 failed with `The New game button could not be activated by name.` The full CI log showed the actual earlier error: Windows PowerShell 5.1 could not convert the decimal string `"393704"` to the helper's `[IntPtr]$WindowHandle` parameter (`ParameterArgumentTransformationError`). The helper body, including UIAutomationClient lookup, was never reached.
+- Ranked hypotheses after that evidence: (1) confirmed—cross-PowerShell parameter binding prevented the named UIA attempt; (2) node exposure/name matching remains untested because binding failed first; (3) an assembly-load failure is not supported by the log because the failure was argument transformation, not Add-Type.
+
+Minimum correction after CI
+- Change only `Tools/invoke-pc-button.ps1`: accept the handle as decimal text, explicitly construct `[IntPtr]::new([long]$WindowHandle)`, and pass that handle to `AutomationElement.FromHandle`. This preserves 64-bit handles and avoids the Windows PowerShell 5.1 binder conversion. No Unity, story, layout, autosave, Android, or Town Plan V2 code changed.
+- Added a source-contract regression for this cross-PowerShell handle conversion. Before the correction, 5 tests ran with 1 failure; after it, 5 passed.
+- Follow-up offline results: regression 5/5, `COMPILE OK`, 114/114 tests, name migration for 1734 files, fixed-string grep OK, offline policy OK, and 180 skills loaded. These remain offline stand-in/rule results, not Unity playback proof.
+
 Still required / not claimed
-These are offline stand-in and rule results, not Unity playback proof. The Windows PowerShell helper has not been executed in this Linux sandbox. A new CI run must build the actual Unity player and prove PC cs01 END plus tour completion. If named activation still fails, preserve the evidence and do not broaden into story or Town Plan V2 changes. Upload the resulting CI report and SHIFT_REPORT to Drive and verify their returned file IDs.
+A new automatic CI run must execute the corrected Windows PowerShell helper, prove named Windows UIA activation, and prove PC cs01 END plus tour completion. Do not claim the bug fixed until that real PC run passes. If named activation still fails, preserve the evidence and do not broaden into story or Town Plan V2 changes. Upload the resulting CI report and SHIFT_REPORT to Drive and verify their returned file IDs.
