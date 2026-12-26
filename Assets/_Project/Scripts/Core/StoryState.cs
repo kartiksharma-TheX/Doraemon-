@@ -30,10 +30,10 @@ namespace Nightpost.Core
         public int Part => Chapter <= 3 ? 1 : 2;
         public double Minute => Math.Min(StoryClock.EndMinute, StoryClock.MinuteAt(Part, SecondsIntoPart) + Hardcore.doorClockPenaltyMinutes);
         public SkyPhase Sky => StoryClock.PhaseAt(Minute);
-        public float DorayakiSpeedBonus => Hardcore.DorayakiSpeedBonus(Difficulty);
+        public float YumeMochiSpeedBonus => Hardcore.YumeMochiSpeedBonus(Difficulty);
 
         public void RegisterDeath() => Hardcore.RegisterDeath(HardcoreRules.For(Difficulty));
-        public bool EatDorayaki(string futureObject) => Hardcore.EatDorayaki(futureObject, HardcoreRules.For(Difficulty));
+        public bool EatYumeMochi(string futureObject) => Hardcore.EatYumeMochi(futureObject, HardcoreRules.For(Difficulty));
         public bool TryUseCallBox(int chapter) => Hardcore.TryUseCallBox(Difficulty, chapter, HardcoreRules.For(Difficulty));
 
         public void AdvanceTo(int chapter)

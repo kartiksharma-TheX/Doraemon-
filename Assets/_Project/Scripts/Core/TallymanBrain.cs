@@ -59,6 +59,13 @@ namespace Nightpost.Core
 
         public static float ChaseSpeed(int chapter) => 5.42f + 0.13f * Math.Min(6, chapter);
 
+        /// <summary>The locked escalation, shared by runtime movement and route planning.</summary>
+        public static float ChaseSpeed(int chapter, DifficultyTier tier, int yumeMochiEaten)
+        {
+            float baseSpeed = ChaseSpeed(1) * HardcoreRules.ChaseSpeedMultiplier(tier, chapter);
+            return baseSpeed * (1 + HardcoreRules.YumeMochiSpeedBonus(tier, yumeMochiEaten));
+        }
+
         public float Speed(int chapter)
         {
             switch (State)
@@ -69,6 +76,13 @@ namespace Nightpost.Core
                 case TallyState.Chase: return ChaseSpeed(chapter);
                 default: return 0;
             }
+        }
+
+        /// <summary>Drive 23 chase curve plus the permanent yume-mochi cost; the legacy Speed(chapter) remains for old callers.</summary>
+        public float Speed(int chapter, DifficultyTier tier, int yumeMochiEaten)
+        {
+            if (State != TallyState.Chase) return Speed(chapter);
+            return ChaseSpeed(chapter, tier, yumeMochiEaten);
         }
         bool slowed;
 
@@ -83,12 +97,21 @@ namespace Nightpost.Core
         void Go(TallyState s) { State = s; inState = 0; unseen = 0; watched = 0; if (s != TallyState.Listen) coming = false; }
 
         public TallyState Tick(float dt, in TallySenses n, int chapter, double secondsIntoPart)
+            => TickCore(dt, in n, chapter, secondsIntoPart, DifficultyTier.STORY, false);
+
+        /// <summary>Hardcore tick: pressure changes here, never the story or twist delivery.</summary>
+        public TallyState Tick(float dt, in TallySenses n, int chapter, double secondsIntoPart, DifficultyTier tier)
+            => TickCore(dt, in n, chapter, secondsIntoPart, tier, true);
+
+        TallyState TickCore(float dt, in TallySenses n, int chapter, double secondsIntoPart, DifficultyTier tier, bool hardcore)
         {
             NerveDrainPerSecond = 0;
             if (State == TallyState.Dormant || State == TallyState.Jumpscare) return State;
             inState += dt; sinceWarn += dt; sinceCatch += dt; sinceEscape += dt;
             pressure = Pressure(chapter, secondsIntoPart);
             slowed = n.LampOnHim;
+            float listenSeconds = hardcore ? HardcoreRules.ListenSeconds(tier, chapter) : 3.5f;
+            float huntSeconds = hardcore ? HardcoreRules.HuntWindowSeconds(tier, chapter, secondsIntoPart) : 40;
 
             if (n.Truce)
             {
@@ -130,11 +153,11 @@ namespace Nightpost.Core
                         if (n.Nerve <= 0) Catch(); else Go(TallyState.Hunt);
                     }
                     else if (Suspicion >= 0.9f && sees && mayTake) Go(TallyState.Chase);
-                    else if (inState > 3.5f) Go(Suspicion > 0.35f ? TallyState.Hunt : TallyState.Wander);
+                    else if (inState > listenSeconds) Go(Suspicion > 0.35f ? TallyState.Hunt : TallyState.Wander);
                     break;
                 case TallyState.Hunt:
                     if (Suspicion >= 0.9f && sees && mayTake) Listen();
-                    else if (inState > 40 || (inState > 14 && Suspicion < 0.3f)) { Suspicion = Math.Min(Suspicion, 0.3f); Go(TallyState.Wander); }
+                    else if (inState > huntSeconds || (inState > 14 && Suspicion < 0.3f)) { Suspicion = Math.Min(Suspicion, 0.3f); Go(TallyState.Wander); }
                     break;
                 case TallyState.Chase:
                     unseen = sees ? 0 : unseen + dt;
@@ -183,6 +206,13 @@ namespace Nightpost.Core
     public static class Gait
     {
         public const float Walk = 2.6f, Run = 5.6f, Burst = 7, Crouch = 1.4f, BurstSeconds = 2, RunTire = 11;
+        public const float MaxEscapeRouteMetres = 25;
+
+        /// <summary>A route is fair only inside the Drive 23 distance floor and with enough lead to hide unseen.</summary>
+        public static bool IsFairEscapeRoute(float metres, float lead)
+            => metres > 0 && metres <= MaxEscapeRouteMetres && lead > TallymanBrain.SeesHidingWithin
+               && !float.IsNaN(metres) && !float.IsInfinity(metres)
+               && !float.IsNaN(lead) && !float.IsInfinity(lead);
 
         /// <summary>The first two seconds of a chase give the player a burst of speed.</summary>
         public static float Speed(bool running, bool crouched, bool walking, float sinceChase, bool winded)

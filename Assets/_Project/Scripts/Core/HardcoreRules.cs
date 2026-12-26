@@ -16,10 +16,14 @@ namespace Nightpost.Core
         public float sanityDrainMultiplier = 1.4f;
         public int maxHealingItems = 2;
         public int callBoxUsesPerChapter = 1;
-        public float dorayakiSpeedStep = 0.05f;
-        public float dorayakiSpeedCap = 0.20f;
+        public float yumeMochiSpeedStep = 0.05f;
+        public float yumeMochiSpeedCap = 0.20f;
         public float chaseSpeedPerChapter = 0.08f;
+        public float listenBaseSeconds = 3.5f;
         public float listenSecondsPerChapter = 0.75f;
+        public float huntWindowSeconds = 40;
+        public float huntWindowMinimumSeconds = 12;
+        public float huntWindowMultiplier = 1;
         public float mapDriftDegrees = 15;
         public float mapDriftSeconds = 10;
         public float footstepEchoSeconds = 0.5f;
@@ -31,15 +35,24 @@ namespace Nightpost.Core
         public static DifficultyRules For(DifficultyTier tier)
         {
             var r = new DifficultyRules();
+            if (tier == DifficultyTier.HARD)
+            {
+                r.yumeMochiSpeedStep = 0.0375f;
+                r.yumeMochiSpeedCap = 0.15f;
+                r.chaseSpeedPerChapter = 0.06f;
+                r.listenSecondsPerChapter = 0.5f;
+                r.huntWindowMultiplier = 1.1f;
+            }
             if (tier == DifficultyTier.STORY)
             {
                 // Accessibility changes numbers only. The Door, twists, cutscenes and endings stay identical.
                 r.batterySpawnMultiplier = 1f;
                 r.sanityDrainMultiplier = 1f;
                 r.callBoxUsesPerChapter = 3;
-                r.dorayakiSpeedStep = 0.025f;
+                r.yumeMochiSpeedStep = 0.025f;
                 r.chaseSpeedPerChapter = 0.04f;
                 r.listenSecondsPerChapter = 0.25f;
+                r.huntWindowMultiplier = 1.25f;
             }
             return r;
         }
@@ -47,8 +60,23 @@ namespace Nightpost.Core
         public static float ChaseSpeedMultiplier(DifficultyTier tier, int chapter)
             => 1 + For(tier).chaseSpeedPerChapter * Math.Max(0, chapter - 1);
 
-        public static float DorayakiSpeedBonus(DifficultyTier tier, int eaten)
-            => Math.Min(For(tier).dorayakiSpeedCap, Math.Max(0, eaten) * For(tier).dorayakiSpeedStep);
+        public static float YumeMochiSpeedBonus(DifficultyTier tier, int eaten)
+            => Math.Min(For(tier).yumeMochiSpeedCap, Math.Max(0, eaten) * For(tier).yumeMochiSpeedStep);
+
+        public static float ListenSeconds(DifficultyTier tier, int chapter)
+        {
+            var r = For(tier);
+            return r.listenBaseSeconds + r.listenSecondsPerChapter * Math.Max(0, chapter - 1);
+        }
+
+        /// <summary>Hunt windows shorten with chapter and the approach of 03:33, but never below the fairness floor.</summary>
+        public static float HuntWindowSeconds(DifficultyTier tier, int chapter, double secondsIntoPart)
+        {
+            var r = For(tier);
+            float progress = Clamp01((float)(secondsIntoPart / StoryClock.PartSeconds));
+            float seconds = (r.huntWindowSeconds * (1 - 0.25f * progress) - Math.Max(0, chapter - 1) * 1.5f) * r.huntWindowMultiplier;
+            return Math.Max(r.huntWindowMinimumSeconds, seconds);
+        }
 
         public static bool CanUseCallBox(DifficultyTier tier, int chapter, IEnumerable<int> usedChapters)
         {
@@ -84,13 +112,14 @@ namespace Nightpost.Core
         public static bool FairEscapeRoute(float nearestEscapeMetres, float playerSpeed, float tallymanSpeed)
             => nearestEscapeMetres >= 0 && nearestEscapeMetres <= 25 && playerSpeed > 0 && tallymanSpeed >= 0
                && !float.IsNaN(nearestEscapeMetres) && !float.IsNaN(playerSpeed) && !float.IsNaN(tallymanSpeed);
+        static float Clamp01(float value) => value < 0 ? 0 : value > 1 ? 1 : value;
     }
 
     /// <summary>Persistent hardcore progress. It is deliberately separate from story flags so old saves can default safely.</summary>
     [Serializable]
     public sealed class HardcoreProgress
     {
-        public int deaths, dreadLevel, dorayakiEaten;
+        public int deaths, dreadLevel, yumeMochiEaten;
         public double doorClockPenaltyMinutes;
         public List<int> callBoxChapters = new List<int>();
         public List<string> deletedFutureObjects = new List<string>();
@@ -103,11 +132,11 @@ namespace Nightpost.Core
             doorClockPenaltyMinutes += rules.deathClockMinutes;
         }
 
-        public bool EatDorayaki(string futureObject, DifficultyRules rules)
+        public bool EatYumeMochi(string futureObject, DifficultyRules rules)
         {
             if (rules == null) throw new ArgumentNullException(nameof(rules));
             if (string.IsNullOrEmpty(futureObject) || deletedFutureObjects.Contains(futureObject)) return false;
-            dorayakiEaten++;
+            yumeMochiEaten++;
             deletedFutureObjects.Add(futureObject);
             return true;
         }
@@ -120,6 +149,6 @@ namespace Nightpost.Core
             return true;
         }
 
-        public float DorayakiSpeedBonus(DifficultyTier tier) => HardcoreRules.DorayakiSpeedBonus(tier, dorayakiEaten);
+        public float YumeMochiSpeedBonus(DifficultyTier tier) => HardcoreRules.YumeMochiSpeedBonus(tier, yumeMochiEaten);
     }
 }

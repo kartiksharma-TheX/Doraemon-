@@ -30,7 +30,7 @@ namespace Nightpost.Core
         /// <summary>The cutscenes that were skipped. A save written before 25 December does not have the list: then nothing was skipped.</summary>
         public List<string> skippedScenes = new List<string>();
         /// <summary>Drive 23 progress is saved locally with the story; older saves simply use the defaults.</summary>
-        public int difficulty = 0, deaths = 0, dreadLevel = 0, dorayakiEaten = 0;
+        public int difficulty = 0, deaths = 0, dreadLevel = 0, yumeMochiEaten = 0;
         public double doorClockPenaltyMinutes;
         public List<int> callBoxChapters = new List<int>();
         public List<string> deletedFutureObjects = new List<string>();
@@ -47,7 +47,7 @@ namespace Nightpost.Core
                 scaresPart1 = scares.SpentIn(1), scaresPart2 = scares.SpentIn(2),
                 lastScareAt = double.IsInfinity(scares.LastAt) ? 0 : scares.LastAt,
                 difficulty = (int)s.Difficulty, deaths = s.Hardcore.deaths, dreadLevel = s.Hardcore.dreadLevel,
-                dorayakiEaten = s.Hardcore.dorayakiEaten, doorClockPenaltyMinutes = s.Hardcore.doorClockPenaltyMinutes,
+                yumeMochiEaten = s.Hardcore.yumeMochiEaten, doorClockPenaltyMinutes = s.Hardcore.doorClockPenaltyMinutes,
                 callBoxChapters = new List<int>(s.Hardcore.callBoxChapters), deletedFutureObjects = new List<string>(s.Hardcore.deletedFutureObjects),
                 seenScenes = new List<string>(scenesSeen ?? Array.Empty<string>())
             };
@@ -79,7 +79,7 @@ namespace Nightpost.Core
             foreach (var id in listed) { s.Seen.Add(id); if (!s.SeenFor.ContainsKey(id)) s.SeenFor[id] = float.MaxValue; }
             s.Chapter = chapter; s.PlayedSeconds = playedSeconds; s.SecondsIntoPart = secondsIntoPart;
             s.Difficulty = (DifficultyTier)difficulty;
-            s.Hardcore.deaths = deaths; s.Hardcore.dreadLevel = dreadLevel; s.Hardcore.dorayakiEaten = dorayakiEaten;
+            s.Hardcore.deaths = deaths; s.Hardcore.dreadLevel = dreadLevel; s.Hardcore.yumeMochiEaten = yumeMochiEaten;
             s.Hardcore.doorClockPenaltyMinutes = doorClockPenaltyMinutes;
             s.Hardcore.callBoxChapters.Clear(); foreach (int chapter in callBoxChapters ?? new List<int>()) s.Hardcore.callBoxChapters.Add(chapter);
             s.Hardcore.deletedFutureObjects.Clear(); foreach (string future in deletedFutureObjects ?? new List<string>()) s.Hardcore.deletedFutureObjects.Add(future);

@@ -24,7 +24,7 @@ namespace Nightpost.Tests
         }
 
         [Test]
-        public void DeathClockDreadAndDorayakiCostsArePersistentAndCapped()
+        public void DeathClockDreadAndYumeMochiCostsArePersistentAndCapped()
         {
             var p = new HardcoreProgress();
             var rules = HardcoreRules.For(DifficultyTier.NOWHERE);
@@ -32,12 +32,12 @@ namespace Nightpost.Tests
             Assert.AreEqual(12, p.deaths);
             Assert.AreEqual(48, p.doorClockPenaltyMinutes);
             Assert.AreEqual(10, p.dreadLevel);
-            for (int i = 0; i < 8; i++) Assert.IsTrue(p.EatDorayaki("future_" + i, rules));
-            Assert.IsFalse(p.EatDorayaki("future_0", rules));
-            Assert.AreEqual(8, p.dorayakiEaten);
+            for (int i = 0; i < 8; i++) Assert.IsTrue(p.EatYumeMochi("future_" + i, rules));
+            Assert.IsFalse(p.EatYumeMochi("future_0", rules));
+            Assert.AreEqual(8, p.yumeMochiEaten);
             Assert.AreEqual(8, p.deletedFutureObjects.Count);
-            Assert.AreEqual(0.20f, p.DorayakiSpeedBonus(DifficultyTier.NOWHERE), 0.0001f);
-            Assert.AreEqual(0.20f, HardcoreRules.DorayakiSpeedBonus(DifficultyTier.STORY, 8), 0.0001f);
+            Assert.AreEqual(0.20f, p.YumeMochiSpeedBonus(DifficultyTier.NOWHERE), 0.0001f);
+            Assert.AreEqual(0.20f, HardcoreRules.YumeMochiSpeedBonus(DifficultyTier.STORY, 8), 0.0001f);
         }
 
         [Test]
