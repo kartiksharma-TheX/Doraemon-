@@ -112,6 +112,18 @@ namespace Nightpost.Game
             float from = Time.time, since = Time.time;
             void Say(string said) => Debug.Log("NIGHTPOST TALLYMAN " + Time.time.ToString("0.00") + " " + said);
             him.Tell = said => { Say(said); if (said.StartsWith("caught")) caught++; };
+            // HidingPlace needs the NavMesh for this arrival, not the previous district's mesh.
+            if (!game.World.NavReadyAt(player.transform.position))
+            {
+                Say("waiting for the route mesh");
+                float readyBy = Time.realtimeSinceStartup + 30;
+                while (!game.World.NavReadyAt(player.transform.position) && Time.realtimeSinceStartup < readyBy) yield return null;
+            }
+            if (!game.World.NavReadyAt(player.transform.position))
+            {
+                Say("route mesh was not ready");
+                yield break;
+            }
             game.Story.Met.Add("tallyman");
             game.Save(SaveSlot);
             while (Time.time < from + 900 && !(caught == 3 && him.Brain.State == TallyState.Reset))

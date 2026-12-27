@@ -614,6 +614,9 @@ namespace Nightpost.Game
             return true;
         }
 
+        /// <summary>True when the NavMesh built for this area has finished; route planners must not use the previous area's mesh.</summary>
+        public bool NavReadyAt(Vector3 p) => navJob != null && navJob.isDone && !navDirty && (p - navAt).sqrMagnitude <= 35 * 35;
+
         /// <summary>The camera has come down from somewhere else, such as a cutscene's stage: sort the lamps and the walking ground around it at once.</summary>
         public void Settle()
         {
