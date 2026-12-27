@@ -116,8 +116,7 @@ namespace Nightpost.Game
             if (!game.World.NavReadyAt(player.transform.position))
             {
                 Say("waiting for the route mesh");
-                float readyBy = Time.realtimeSinceStartup + 30;
-                while (!game.World.NavReadyAt(player.transform.position) && Time.realtimeSinceStartup < readyBy) yield return null;
+                yield return WaitForRoute();
             }
             if (!game.World.NavReadyAt(player.transform.position))
             {
@@ -142,26 +141,6 @@ namespace Nightpost.Game
                     game.Load(SaveSlot);
                     yield return null;
                     continue;
-                }
-                // Route planning in Hunt and Chase must use the NavMesh for the current district.
-                // During this tour-only wait, Cutscene freezes Tallyman while World.Follow rebuilds it.
-                if (!ran && (state == TallyState.Hunt || state == TallyState.Chase) && !game.World.NavReadyAt(player.transform.position))
-                {
-                    Say("waiting for the route mesh");
-                    bool restore = game.Mode == GameMode.Playing;
-                    if (restore) game.SetMode(GameMode.Cutscene);
-                    float readyBy = Time.realtimeSinceStartup + 30;
-                    while (!game.World.NavReadyAt(player.transform.position) && Time.realtimeSinceStartup < readyBy)
-                    {
-                        player.Drive = Vector2.zero;
-                        yield return null;
-                    }
-                    if (restore && game.Mode == GameMode.Cutscene) game.SetMode(GameMode.Playing);
-                    if (!game.World.NavReadyAt(player.transform.position))
-                    {
-                        Say("route mesh was not ready");
-                        yield break;
-                    }
                 }
                 var way = him.transform.position - player.transform.position; way.y = 0;
                 float yaw = Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg;
@@ -201,6 +180,14 @@ namespace Nightpost.Game
                         var to = him.transform.position + Quaternion.Euler(0, yaw + 180 + turn, 0) * Vector3.forward * 36;
                         if (!NavMesh.SamplePosition(to, out var hit, 8, NavMesh.AllAreas) || !Tallyman.CanWalk(hit.position, him.transform.position)) continue;
                         player.Place(hit.position, yaw); break;
+                    }
+                    // This teleport moves the player out of the old NavMesh area. Finish its rebuild
+                    // before the following Hunt plans a route, without pausing Hunt or Chase repeatedly.
+                    if (!game.World.NavReadyAt(player.transform.position))
+                    {
+                        Say("waiting for the route mesh");
+                        yield return WaitForRoute();
+                        if (!game.World.NavReadyAt(player.transform.position)) Say("route mesh was not ready");
                     }
                 }
                 bool far = !ran && state == TallyState.Hunt && way.magnitude < 16; // near enough to be noticed with a lamp, far enough to get away
@@ -243,6 +230,20 @@ namespace Nightpost.Game
             }
             player.Drive = null; him.Tell = null;
             Debug.Log("NIGHTPOST TALLYMAN END after " + (Time.time - from).ToString("0") + " s, caught " + caught + " times");
+        }
+
+        IEnumerator WaitForRoute()
+        {
+            var player = game.Player;
+            bool restore = game.Mode == GameMode.Playing;
+            if (restore) game.SetMode(GameMode.Cutscene); // tour only: freeze him while the ground finishes
+            float readyBy = Time.realtimeSinceStartup + 30;
+            while (!game.World.NavReadyAt(player.transform.position) && Time.realtimeSinceStartup < readyBy)
+            {
+                game.World.Follow(player.transform.position);
+                yield return null;
+            }
+            if (restore && game.Mode == GameMode.Cutscene) game.SetMode(GameMode.Playing);
         }
 
         static float Length(Vector3[] route) { float metres = 0; for (int i = 1; i < route.Length; i++) metres += World.Flat(route[i - 1], route[i]); return metres; }
