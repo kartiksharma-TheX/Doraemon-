@@ -78,20 +78,9 @@ namespace Nightpost.EditorTools
         {
             const string path = Settings + "/HDRP.asset";
             var asset = AssetDatabase.LoadAssetAtPath<HDRenderPipelineAsset>(path);
-            if (asset == null)
-            {
-                asset = ScriptableObject.CreateInstance<HDRenderPipelineAsset>();
-                AssetDatabase.CreateAsset(asset, path);
-            }
-            var settings = asset.currentPlatformRenderPipelineSettings;
-            if (!settings.supportSSR || !settings.supportSSAO || settings.supportSSRTransparent)
-            {
-                settings.supportSSR = true;
-                settings.supportSSRTransparent = false; // opaque wet road and glass are enough; transparent SSR costs more
-                settings.supportSSAO = true;
-                asset.currentPlatformRenderPipelineSettings = settings;
-                EditorUtility.SetDirty(asset);
-            }
+            if (asset != null) return asset;
+            asset = ScriptableObject.CreateInstance<HDRenderPipelineAsset>();
+            AssetDatabase.CreateAsset(asset, path);
             return asset;
         }
 
@@ -161,9 +150,7 @@ namespace Nightpost.EditorTools
             string folder = Art + (urp ? "/URP/" : "/HDRP/");
             set.paints = Palette.Names.Select(name => Keep(folder + name + ".mat", () => urp ? UrpPaint(name) : HdrpPaint(name)))
                 .Concat(Props.Where(name => Map(name, "colour") != null).Select(name => Keep(folder + name + ".mat", () => PropPaint(name, urp)))).ToArray();
-            foreach (var paint in set.paints) WetPaint(paint);
-            // Only the road is wet; the open ground keeps its rough, dark surface.
-            set.layers = new[] { Ground("brown_mud_leaves_01", 2.6f, new Vector4(0.42f, 0.5f, 0.75f, 1), 0.35f), Ground("cobblestone_floor_04", 2, new Vector4(0.44f, 0.41f, 0.5f, 1), 0.82f) }.Where(l => l != null).ToArray();
+            set.layers = new[] { Ground("brown_mud_leaves_01", 2.6f, new Vector4(0.42f, 0.5f, 0.75f, 1), 0.3f), Ground("cobblestone_floor_04", 2, new Vector4(0.44f, 0.41f, 0.5f, 1), 0.5f) }.Where(l => l != null).ToArray();
             set.land = Keep(folder + "Terrain.mat", () =>
             {
                 var m = new Material(Need(urp ? "Universal Render Pipeline/Terrain/Lit" : "HDRP/TerrainLit")) { enableInstancing = true };
@@ -232,18 +219,6 @@ namespace Nightpost.EditorTools
                 + ", holds " + string.Join(" + ", AssetDatabase.LoadAllAssetsAtPath(path).Select(a => a == null ? "nothing" : a.GetType().Name + " " + a.name));
         }
 
-        // Glass and water are deliberately reflective; the road's mask supplies the wet variation elsewhere.
-        static void WetPaint(Material m)
-        {
-            if (m == null) return;
-            string name = Path.GetFileNameWithoutExtension(AssetDatabase.GetAssetPath(m));
-            if (name.Length == 0) name = m.name;
-            if (name != "Glass" && name != "Water") return;
-            m.SetFloat("_Smoothness", name == "Glass" ? 0.96f : 0.98f);
-            m.SetFloat("_Metallic", name == "Glass" ? 0.15f : 0);
-            EditorUtility.SetDirty(m);
-        }
-
         /// <summary>Colour, bumps, and a mask of metal, shade and smoothness, which both Lit shaders read the same way.</summary>
         static void Photograph(Material m, string file, float metres, Color tint, bool urp)
         {
@@ -263,7 +238,7 @@ namespace Nightpost.EditorTools
 
         static Material PropPaint(string name, bool urp)
         {
-            var m = new Material(Need(urp ? "Universal Render Pipeline/Lit" : "HDRP/Lit")) { enableInstancing = true, name = name };
+            var m = new Material(Need(urp ? "Universal Render Pipeline/Lit" : "HDRP/Lit")) { enableInstancing = true };
             Photograph(m, name, 1, Color.white, urp);
             if (name == "street_lamp_01") Holes(m, urp, 0.5f); // its panes, so that the light inside shows
             if (!urp) HDMaterial.ValidateMaterial(m);
@@ -292,15 +267,7 @@ namespace Nightpost.EditorTools
             if (colour == null) return null;
             string path = Root + "/Art/Textures/" + file + ".terrainlayer";
             var layer = AssetDatabase.LoadAssetAtPath<TerrainLayer>(path);
-            if (layer != null)
-            {
-                // Keep the fetched textures and hand-tuned colour, but apply the current wet-road response.
-                var remap = layer.maskMapRemapMax;
-                remap.w = shine;
-                layer.maskMapRemapMax = remap;
-                EditorUtility.SetDirty(layer);
-                return layer;
-            }
+            if (layer != null) return layer;
             layer = new TerrainLayer { diffuseTexture = colour, normalMapTexture = Map(file, "normal"), maskMapTexture = Map(file, "mask"), tileSize = Vector2.one * metres, diffuseRemapMax = darken, maskMapRemapMax = new Vector4(1, 1, 1, shine) };
             AssetDatabase.CreateAsset(layer, path);
             return layer;
@@ -308,11 +275,10 @@ namespace Nightpost.EditorTools
 
         static Material Plain(string shader, string name)
         {
-            var m = new Material(Need(shader)) { enableInstancing = true, name = name };
+            var m = new Material(Need(shader)) { enableInstancing = true };
             m.SetColor("_BaseColor", Palette.Of(name));
             m.SetFloat("_Smoothness", Palette.Smooth(name));
             if (name == "Brass") m.SetFloat("_Metallic", 0.3f); // old brass; pure metal is black in a room with nothing to reflect
-            WetPaint(m);
             return m;
         }
 
