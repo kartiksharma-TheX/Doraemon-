@@ -13,11 +13,12 @@ namespace Nightpost.Hdrp
     public sealed class HdrpAtmosphere : NightSky
     {
         // Sky colours are in nits, on the same scale as the moonlight (lux), so exposure treats them together. They also light the town.
+        // Lighting-only step: a modest moonlight lift, with no new render pass or asset.
         static readonly NightLook[] Looks =
         {
-            new NightLook { Top = new Color(0.13f, 0.09f, 0.24f), Middle = new Color(0.56f, 0.28f, 0.38f), Bottom = new Color(0.54f, 0.29f, 0.33f), Glow = new Color(0.50f, 0.20f, 0.12f), Moon = new Color(1.0f, 0.78f, 0.80f), MoonPower = 2.4f, MoonNits = 1.7f, Fog = new Color(0.85f, 0.66f, 0.72f), FogMetres = 170, Stars = 0.25f },
-            new NightLook { Top = new Color(0.005f, 0.008f, 0.026f), Middle = new Color(0.013f, 0.021f, 0.056f), Bottom = new Color(0.012f, 0.018f, 0.040f), Glow = new Color(0.005f, 0.012f, 0.032f), Moon = new Color(0.66f, 0.76f, 1.0f), MoonPower = 1.8f, MoonNits = 0.5f, Fog = new Color(0.55f, 0.64f, 0.85f), FogMetres = 120, Stars = 0.45f },
-            new NightLook { Top = new Color(0.012f, 0.003f, 0.006f), Middle = new Color(0.052f, 0.007f, 0.006f), Bottom = new Color(0.036f, 0.006f, 0.006f), Glow = new Color(0.10f, 0.009f, 0.004f), Moon = new Color(1.0f, 0.42f, 0.34f), MoonPower = 1.5f, MoonNits = 0.6f, Fog = new Color(0.80f, 0.42f, 0.38f), FogMetres = 75, Stars = 0.06f }
+            new NightLook { Top = new Color(0.13f, 0.09f, 0.24f), Middle = new Color(0.56f, 0.28f, 0.38f), Bottom = new Color(0.54f, 0.29f, 0.33f), Glow = new Color(0.50f, 0.20f, 0.12f), Moon = new Color(1.0f, 0.78f, 0.80f), MoonPower = 2.6f, MoonNits = 1.7f, Fog = new Color(0.85f, 0.66f, 0.72f), FogMetres = 170, Stars = 0.25f },
+            new NightLook { Top = new Color(0.005f, 0.008f, 0.026f), Middle = new Color(0.013f, 0.021f, 0.056f), Bottom = new Color(0.012f, 0.018f, 0.040f), Glow = new Color(0.005f, 0.012f, 0.032f), Moon = new Color(0.66f, 0.76f, 1.0f), MoonPower = 2.0f, MoonNits = 0.5f, Fog = new Color(0.55f, 0.64f, 0.85f), FogMetres = 120, Stars = 0.45f },
+            new NightLook { Top = new Color(0.012f, 0.003f, 0.006f), Middle = new Color(0.052f, 0.007f, 0.006f), Bottom = new Color(0.036f, 0.006f, 0.006f), Glow = new Color(0.10f, 0.009f, 0.004f), Moon = new Color(1.0f, 0.42f, 0.34f), MoonPower = 1.7f, MoonNits = 0.6f, Fog = new Color(0.80f, 0.42f, 0.38f), FogMetres = 75, Stars = 0.06f }
         };
 
         static readonly int TopId = Shader.PropertyToID("_Top"), MiddleId = Shader.PropertyToID("_Middle"), BottomId = Shader.PropertyToID("_Bottom"),
