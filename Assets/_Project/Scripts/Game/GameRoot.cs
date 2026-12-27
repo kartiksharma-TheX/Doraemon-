@@ -44,6 +44,8 @@ namespace Nightpost.Game
         public bool Touring;
         /// <summary>Music and town sounds stop, for cutscenes that bring their own.</summary>
         public bool Silent;
+        /// <summary>The PC launch check starts a new game in code; normal play never uses this flag.</summary>
+        static bool LaunchCheckWanted => Array.IndexOf(Environment.GetCommandLineArgs(), "-launch-check") >= 0;
 
         readonly Queue<StoryEvent> toShow = new Queue<StoryEvent>();
         float truceUntil, nextPoll, nextTravel, slowTime, frameSum;
@@ -93,6 +95,11 @@ namespace Nightpost.Game
             SetMode(GameMode.Title);
             Debug.Log("NIGHTPOST READY after " + Time.realtimeSinceStartup.ToString("0") + " s on " + SystemInfo.graphicsDeviceType + ", " + PlanQuality().Tier); // Tools/launch-check.sh waits for this
             if (Tour.Wanted) gameObject.AddComponent<Tour>().Run(this);
+            else if (LaunchCheckWanted)
+            {
+                Debug.Log("NIGHTPOST LAUNCH CHECK New game started");
+                NewGame();
+            }
         }
 
         void Fresh()

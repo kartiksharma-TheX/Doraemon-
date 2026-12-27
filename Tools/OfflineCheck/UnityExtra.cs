@@ -136,31 +136,6 @@ namespace UnityEngine.UIElements
     public class UIDocument : Behaviour { public PanelSettings panelSettings; public VisualElement rootVisualElement = new VisualElement(); }
 }
 
-namespace UnityEngine.Accessibility
-{
-    public enum AccessibilityRole { None, Button }
-    public enum AccessibilityState { None, Disabled }
-    public class AccessibilityNode
-    {
-        public AccessibilityRole role;
-        public AccessibilityState state;
-        public Rect frame;
-        public Func<Rect> frameGetter;
-        public event Func<bool> invoked;
-    }
-    public class AccessibilityHierarchy
-    {
-        public AccessibilityNode AddNode(string label) => new AccessibilityNode();
-        public void Clear() { }
-    }
-    public static class AssistiveSupport
-    {
-        public enum ScreenReaderStatusOverride { OSDriven, ForceDisabled, ForceEnabled }
-        public static AccessibilityHierarchy activeHierarchy;
-        public static ScreenReaderStatusOverride screenReaderStatusOverride;
-    }
-}
-
 namespace UnityEngine.InputSystem
 {
     public static class InputActionRebindingExtensions

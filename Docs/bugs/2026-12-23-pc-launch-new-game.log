@@ -55,3 +55,9 @@ Real CI attempt 2 (402596b)
 
 Still required / not claimed
 A new automatic CI run must execute the diagnostic helper and provide the missing UIA detail, then prove named Windows UIA activation and PC cs01 END plus tour completion. Do not claim the bug fixed until that real PC run passes. If named activation still fails, preserve the evidence and do not broaden into story or Town Plan V2 changes. Upload the resulting CI report and SHIFT_REPORT to Drive and verify their returned file IDs.
+
+Option A — direct code start (owner approved)
+- Replace the named-UIA approach entirely. `GameRoot` detects `-launch-check` and calls `NewGame()` after the title is ready; the normal title button and all story, cutscene, mechanics, autosave, and Android launcher code remain unchanged.
+- Remove `Tools/invoke-pc-button.ps1`, its launcher invocation, the GameUi accessibility nodes, the accessibility package module, and their offline stubs. The PC launcher now waits for the opening's own completion log instead of clicking New game.
+- Red before the Option A fix: 5 regression tests ran with 4 failures (`.arena/option-a-red.log`). Green after the fix: 5/5 passed; compile OK; 114 offline tests passed; name migration, fixed-string grep, offline policy, and 180 skills checks passed (`.arena/option-a-offline.log`).
+- Real PC and Android launch CI is still required. Do not claim PC cs01 END, tour completion, or a resolved bug until those jobs pass.

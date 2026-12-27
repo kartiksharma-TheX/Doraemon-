@@ -46,9 +46,7 @@ function Click($x, $y) {
   [Win]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); Start-Sleep 5; [Win]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero)
 }
 function Turn($by) { foreach ($i in 1..20) { [Win]::mouse_event(1, [uint32]$by, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 300 } }
-# The title is UI Toolkit: activate its named accessibility button, not a pixel that moves when the title wraps.
-& powershell.exe -NoProfile -NonInteractive -File (Join-Path $PSScriptRoot 'invoke-pc-button.ps1') $game.MainWindowHandle 'New game'
-if ($LASTEXITCODE -ne 0) { Finish 1 'The New game button could not be activated by name.' }
+# GameRoot starts New game directly for -launch-check; wait for the opening's own completion log.
 # The opening plays through by itself. It ends with a line in the log, so nothing below depends on how fast this machine is.
 $cut = $null
 foreach ($i in 1..300) {
