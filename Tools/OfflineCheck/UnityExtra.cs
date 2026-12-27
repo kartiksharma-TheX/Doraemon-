@@ -66,6 +66,8 @@ namespace UnityEngine
 namespace UnityEngine.Rendering
 {
     public static class ScalableBufferManager { public static void ResizeBuffers(float widthScale, float heightScale) { } }
+    public enum ReflectionProbeRefreshMode { EveryFrame, OnAwake, ViaScripting }
+    public enum ReflectionProbeTimeSlicingMode { AllFacesAtOnce, IndividualFaces, NoTimeSlicing }
 }
 
 namespace UnityEngine.UIElements

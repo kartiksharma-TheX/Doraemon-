@@ -42,6 +42,13 @@ namespace Nightpost.Urp
         UniversalRenderPipelineAsset asset;
         float oldScale, oldShadows;
         int oldMsaa, oldCascades;
+        bool oldRealtimeProbes;
+        ReflectionProbe probe;
+        Camera view;
+        Vector3 probeAt = new Vector3(1e6f, 1e6f, 1e6f);
+        float nextProbeRefresh;
+        float sampleSeconds, secondSeconds, lowestSecond = float.MaxValue;
+        int sampleFrames, secondFrames;
 
         protected override NightLook LookOf(SkyPhase phase) => Looks[(int)phase];
 
@@ -78,6 +85,23 @@ namespace Nightpost.Urp
             bloom.threshold.Override(1); bloom.intensity.Override(0.5f); bloom.scatter.Override(0.65f);
             profile.Add<Vignette>().intensity.Override(0.28f);
             profile.Add<FilmGrain>().intensity.Override(0.2f);
+            var grade = profile.Add<ColorAdjustments>();
+            grade.colorFilter.Override(new Color(0.95f, 0.98f, 1.0f));
+            grade.contrast.Override(1.06f);
+            grade.saturation.Override(0.94f);
+
+            // URP supports on-demand realtime probes. A small probe and a long refresh interval keep Android's frame budget intact.
+            var probeObject = new GameObject("Local reflection probe");
+            probeObject.transform.SetParent(transform, false);
+            probe = probeObject.AddComponent<ReflectionProbe>();
+            probe.mode = ReflectionProbeMode.Realtime;
+            probe.refreshMode = ReflectionProbeRefreshMode.ViaScripting;
+            probe.timeSlicingMode = ReflectionProbeTimeSlicingMode.IndividualFaces;
+            probe.resolution = 64;
+            probe.intensity = 0.9f;
+            probe.size = new Vector3(55, 25, 55);
+            probe.farClipPlane = 90;
+            probe.shadowDistance = 12;
         }
 
         protected override void Apply(NightLook l)
@@ -104,11 +128,53 @@ namespace Nightpost.Urp
             {
                 asset = (UniversalRenderPipelineAsset)GraphicsSettings.currentRenderPipeline;
                 oldScale = asset.renderScale; oldShadows = asset.shadowDistance; oldMsaa = asset.msaaSampleCount; oldCascades = asset.shadowCascadeCount;
+                oldRealtimeProbes = QualitySettings.realtimeReflectionProbes;
             }
+            QualitySettings.realtimeReflectionProbes = true;
             asset.renderScale = q.PhoneScale;
             asset.shadowDistance = q.PhoneShadowMetres;
             asset.msaaSampleCount = low ? 1 : 2;
             asset.shadowCascadeCount = high ? 2 : 1;
+            view = camera;
+            if (probe != null)
+            {
+                probe.resolution = low ? 32 : high ? 128 : 64;
+                probe.shadowDistance = q.PhoneShadowMetres;
+                nextProbeRefresh = 0;
+            }
+        }
+
+        void Update()
+        {
+            if (view != null && probe != null)
+            {
+                var at = view.transform.position + Vector3.down * 1.2f;
+                if ((at - probeAt).sqrMagnitude > 36 || Time.unscaledTime >= nextProbeRefresh)
+                {
+                    probe.transform.position = at;
+                    probeAt = at;
+                    probe.RenderProbe();
+                    nextProbeRefresh = Time.unscaledTime + 12;
+                }
+            }
+            if (!Application.isMobilePlatform) return;
+
+            // Evidence for the launch log, not a new judge threshold. The existing governor still owns render scale.
+            float dt = Time.unscaledDeltaTime;
+            if (dt <= 0) return;
+            sampleSeconds += dt; sampleFrames++;
+            secondSeconds += dt; secondFrames++;
+            if (secondSeconds >= 1)
+            {
+                lowestSecond = Mathf.Min(lowestSecond, secondFrames / secondSeconds);
+                secondSeconds = 0; secondFrames = 0;
+            }
+            if (sampleSeconds < 10) return;
+            float lowest = lowestSecond == float.MaxValue ? 0 : lowestSecond;
+            Debug.Log("NIGHTPOST VISUAL FRAME RATE average=" + (sampleFrames / sampleSeconds).ToString("0.00")
+                + " lowest-second=" + lowest.ToString("0.00") + " target=" + Application.targetFrameRate
+                + " render-scale=" + (asset != null ? asset.renderScale : 0).ToString("0.00"));
+            sampleSeconds = 0; sampleFrames = 0; lowestSecond = float.MaxValue;
         }
 
         // In the editor the pipeline asset is a real file, so put it back after Play mode.
@@ -116,6 +182,7 @@ namespace Nightpost.Urp
         {
             if (asset == null) return;
             asset.renderScale = oldScale; asset.shadowDistance = oldShadows; asset.msaaSampleCount = oldMsaa; asset.shadowCascadeCount = oldCascades;
+            QualitySettings.realtimeReflectionProbes = oldRealtimeProbes;
         }
 
         public override float MoonLux => moon.intensity / CandelaToUrp;

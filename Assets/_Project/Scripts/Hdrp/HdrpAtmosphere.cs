@@ -35,6 +35,13 @@ namespace Nightpost.Hdrp
         Light moon;
         Material sky;
         Fog fog;
+        ScreenSpaceReflection reflections;
+        ScreenSpaceAmbientOcclusion occlusion;
+        ReflectionProbe probe;
+        HDAdditionalReflectionData probeData;
+        Camera view;
+        Vector3 probeAt = new Vector3(1e6f, 1e6f, 1e6f);
+        float nextProbeRefresh;
 
         protected override NightLook LookOf(SkyPhase phase) => Looks[(int)phase];
 
@@ -89,6 +96,48 @@ namespace Nightpost.Hdrp
             vignette.intensity.Override(0.26f);
             var grain = profile.Add<FilmGrain>();
             grain.intensity.Override(0.2f);
+
+            // Screen-space reflections and contact shadows make the wet road and glass read at street level.
+            // Ray tracing stays off: this is the PC counterpart of the bounded URP probe, not a second expensive effect.
+            reflections = profile.Add<ScreenSpaceReflection>();
+            reflections.enabled.Override(true);
+            reflections.enabledTransparent.Override(false);
+            reflections.reflectSky.Override(true);
+            reflections.sampleCount.Override(4);
+            reflections.depthBufferThickness.Override(0.5f);
+            reflections.fullResolution = false;
+            reflections.minSmoothness = 0.35f;
+            reflections.rayLength = 80;
+            reflections.rayMaxIterations = 32;
+            occlusion = profile.Add<ScreenSpaceAmbientOcclusion>();
+            occlusion.intensity.Override(0.4f);
+            occlusion.radius.Override(1.4f);
+            occlusion.directLightingStrength.Override(0.35f);
+            occlusion.rayTracing.Override(false);
+            occlusion.temporalAccumulation.Override(false);
+            var grade = profile.Add<ColorAdjustments>();
+            grade.colorFilter.Override(new Color(0.94f, 0.97f, 1.0f));
+            grade.contrast.Override(1.08f);
+            grade.saturation.Override(0.94f);
+
+            // One local probe follows the player at a walking distance. It is refreshed on demand, never every frame.
+            var probeObject = new GameObject("Local reflection probe");
+            probeObject.transform.SetParent(transform, false);
+            probe = probeObject.AddComponent<ReflectionProbe>();
+            probe.mode = ReflectionProbeMode.Realtime;
+            probe.refreshMode = ReflectionProbeRefreshMode.ViaScripting;
+            probe.resolution = 128;
+            probe.intensity = 1;
+            probe.boxProjection = true;
+            probe.size = new Vector3(70, 35, 70);
+            probe.farClipPlane = 140;
+            probe.shadowDistance = 60;
+            probeData = probeObject.AddComponent<HDAdditionalReflectionData>();
+            probeData.mode = ProbeSettings.Mode.Realtime;
+            probeData.realtimeMode = ProbeSettings.RealtimeMode.OnDemand;
+            probeData.timeSlicing = true;
+            probeData.multiplier = 1;
+            probeData.fadeDistance = 12;
         }
 
         protected override void Apply(NightLook l)
@@ -111,6 +160,30 @@ namespace Nightpost.Hdrp
             if (!camera.TryGetComponent(out HDAdditionalCameraData data)) data = camera.gameObject.AddComponent<HDAdditionalCameraData>();
             data.antialiasing = q.Tier >= QualityTier.High ? HDAdditionalCameraData.AntialiasingMode.TemporalAntialiasing : HDAdditionalCameraData.AntialiasingMode.FastApproximateAntialiasing;
             fog.enableVolumetricFog.Override(q.Tier >= QualityTier.High);
+            view = camera;
+            if (reflections != null)
+            {
+                reflections.sampleCount.Override(q.Tier >= QualityTier.High ? 8 : 4);
+                reflections.fullResolution = q.Tier >= QualityTier.High;
+            }
+            if (occlusion != null) occlusion.intensity.Override(q.Tier >= QualityTier.High ? 0.5f : 0.35f);
+            if (probe != null)
+            {
+                probe.resolution = q.Tier >= QualityTier.High ? 256 : 128;
+                nextProbeRefresh = 0; // quality changes also change the captured image
+            }
+        }
+
+        void Update()
+        {
+            if (view == null || probe == null || probeData == null) return;
+            var at = view.transform.position + Vector3.down * 1.2f;
+            if ((at - probeAt).sqrMagnitude <= 36 && Time.unscaledTime < nextProbeRefresh) return;
+            probe.transform.position = at;
+            probeAt = at;
+            probeData.PrepareCulling();
+            probeData.RequestRenderNextUpdate();
+            nextProbeRefresh = Time.unscaledTime + 12;
         }
 
         public override float MoonLux => moon.intensity * 1.8f; // lamps in a scene are set by this; indoors on PC they have to do more of the work

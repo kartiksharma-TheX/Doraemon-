@@ -79,7 +79,19 @@ namespace UnityEngine
     public class Camera : Behaviour { public static Camera main; public static Camera current; public float fieldOfView, nearClipPlane, farClipPlane, aspect, depth, focalLength, orthographicSize; public Color backgroundColor; public CameraClearFlags clearFlags; public bool orthographic, allowHDR, allowMSAA, useOcclusionCulling, usePhysicalProperties, allowDynamicResolution; public RenderTexture targetTexture; public Matrix4x4 projectionMatrix, worldToCameraMatrix; public int cullingMask, targetDisplay; public static Camera[] allCameras => new Camera[0]; public static int GetAllCameras(Camera[] c) => 0; public Ray ScreenPointToRay(Vector3 p) => new Ray(); public Ray ViewportPointToRay(Vector3 p) => new Ray(); public Vector3 WorldToScreenPoint(Vector3 p) => p; public Vector3 ScreenToWorldPoint(Vector3 p) => p; public Vector3 WorldToViewportPoint(Vector3 p) => p; public float pixelWidth, pixelHeight; public void ResetAspect() { } public void ResetProjectionMatrix() { } public void Render() { } public Vector3 velocity_unused; }
     public class Light : Behaviour { public Rendering.HighDefinition.LightUnit lightUnit; public LightType type; public Color color; public float intensity, range, spotAngle, innerSpotAngle, bounceIntensity, shadowStrength, shadowBias, shadowNormalBias, shadowNearPlane, cookieSize; public LightShadows shadows; public Texture cookie; }
     public enum ReflectionProbeMode { Baked, Realtime, Custom }
-    public class ReflectionProbe : Behaviour { public float intensity; public Cubemap customBakedTexture; public RenderTexture bakedTexture; public int resolution; public bool boxProjection; public ReflectionProbeMode mode; public void RenderProbe() { } }
+    public class ReflectionProbe : Behaviour
+    {
+        public float intensity, farClipPlane, nearClipPlane, shadowDistance;
+        public Cubemap customBakedTexture; public RenderTexture bakedTexture;
+        public int resolution, importance, cullingMask;
+        public bool boxProjection, hdr;
+        public Vector3 size, center;
+        public CameraClearFlags clearFlags; public Color backgroundColor;
+        public ReflectionProbeMode mode;
+        public Rendering.ReflectionProbeRefreshMode refreshMode;
+        public Rendering.ReflectionProbeTimeSlicingMode timeSlicingMode;
+        public int RenderProbe() => 0; public int RenderProbe(RenderTexture target) => 0;
+    }
     public class Material : Object { public Material(Shader s) { } public Material(Material m) { } public Color color; public Shader shader; public string[] shaderKeywords; public int renderQueue; public bool enableInstancing, doubleSidedGI; public MaterialGlobalIlluminationFlags globalIlluminationFlags; public bool HasProperty(string n) => false; public bool HasFloat(string n) => false; public bool HasColor(string n) => false; public bool IsKeywordEnabled(string n) => false; public Texture mainTexture; public void SetFloat(string n, float v) { } public void SetFloat(int id, float v) { } public void SetInteger(string n, int v) { } public void SetInt(string n, int v) { } public void SetColor(string n, Color c) { } public void SetColor(int id, Color c) { } public Color GetColor(string n) => new Color(); public float GetFloat(string n) => 0; public void SetVector(string n, Vector4 v) { } public void SetVector(int id, Vector4 v) { } public void SetTexture(string n, Texture t) { } public void SetTexture(int id, Texture t) { } public void SetTextureScale(string n, Vector2 scale) { } public void SetOverrideTag(string tag, string value) { } public Texture GetTexture(string n) => null; public void EnableKeyword(string k) { } public void DisableKeyword(string k) { } public void CopyPropertiesFromMaterial(Material m) { } }
     public class MaterialPropertyBlock { public void SetFloat(int id, float v) { } public void SetFloat(string n, float v) { } public void SetColor(int id, Color c) { } public void SetColor(string n, Color c) { } public void SetVector(int id, Vector4 v) { } public void SetVector(string n, Vector4 v) { } public void SetTexture(int id, Texture t) { } public void SetTexture(string n, Texture t) { } public void Clear() { } }
     public static class ShaderProperty { public static int ID(string n) => 0; }
@@ -170,10 +182,30 @@ namespace UnityEngine.Rendering.HighDefinition
     public enum ExposureMode { Fixed, Automatic, AutomaticHistogram } public enum TonemappingMode { None, Neutral, ACES, Custom } public enum FilmGrainLookup { Thin1, Thin2, Medium1, Medium2, Medium3, Medium4, Medium5, Medium6, Large01, Large02 } public enum DepthOfFieldMode { Off, UsePhysicalCamera, Manual } public enum SkyType { None, Gradient, HDRI, ProceduralSky, PhysicallyBased, Custom } public enum AntialiasingMode { None, FastApproximateAntialiasing, TemporalAntialiasing, SubpixelMorphologicalAntiAliasing } public enum AntialiasingQuality { Low, Medium, High }
     public class VolumeParameter<T> { public T value; public bool overrideState; public void Override(T v) { } public VolumeParameter() { } public VolumeParameter(T v, bool o = false) { } }
     public class FloatParameter : VolumeParameter<float> { public FloatParameter() { } public FloatParameter(float v, bool o = false) { } } public class MinFloatParameter : FloatParameter { public MinFloatParameter() { } public MinFloatParameter(float v, float m, bool o = false) { } } public class ClampedFloatParameter : FloatParameter { public ClampedFloatParameter() { } public ClampedFloatParameter(float v, float lo, float hi, bool o = false) { } } public class BoolParameter : VolumeParameter<bool> { public BoolParameter() { } public BoolParameter(bool v, bool o = false) { } } public class IntParameter : VolumeParameter<int> { public IntParameter() { } public IntParameter(int v, bool o = false) { } } public class ClampedIntParameter : IntParameter { public ClampedIntParameter() { } public ClampedIntParameter(int v, int lo, int hi, bool o = false) { } } public class ColorParameter : VolumeParameter<Color> { public ColorParameter() { } public ColorParameter(Color v, bool o = false) { } } public class Vector2Parameter : VolumeParameter<Vector2> { public Vector2Parameter() { } public Vector2Parameter(Vector2 v, bool o = false) { } } public class Vector3Parameter : VolumeParameter<Vector3> { public Vector3Parameter() { } public Vector3Parameter(Vector3 v, bool o = false) { } }
-    public class HDRenderPipelineAsset : RenderPipelineAsset { } public class HDRenderPipelineGlobalSettings : RenderPipelineAsset { }
+    public class HDRenderPipelineAsset : RenderPipelineAsset { public RenderPipelineSettings currentPlatformRenderPipelineSettings { get; set; } }
+    public struct RenderPipelineSettings { public bool supportSSR, supportSSRTransparent, supportSSAO; }
+    public class HDRenderPipelineGlobalSettings : RenderPipelineAsset { }
     public class HDAdditionalLightData : Component { public float intensity, range, spotAngle, innerSpotAngle, volumetricDimmer; public LightType type; public bool affectsVolumetric, interactsWithSky, affectsAllLayers; public int shadowResolutionTierUnused; }
     public class HDAdditionalCameraData : Behaviour { public enum AntialiasingMode { None, FastApproximateAntialiasing, TemporalAntialiasing, SubpixelMorphologicalAntiAliasing } public bool stopNaNs, dithering, allowDynamicResolution, customRenderingSettings; public AntialiasingMode antialiasing; public AntialiasingQuality antialiasingQuality; }
-    public class HDAdditionalReflectionData : Component { } public class HDReflectionProbe : Behaviour { public float intensity; public bool boxProjection; public void RequestRenderNextUpdate() { } }
+    public struct ProbeSettings { public enum Mode { Baked, Custom, Realtime } public enum RealtimeMode { EveryFrame, OnDemand, OnEnable } }
+    public class HDAdditionalReflectionData : Component
+    {
+        public ProbeSettings.Mode mode; public ProbeSettings.RealtimeMode realtimeMode;
+        public bool timeSlicing; public float multiplier, fadeDistance;
+        public void RequestRenderNextUpdate() { } public void PrepareCulling() { }
+    }
+    public class HDReflectionProbe : Behaviour { public float intensity; public bool boxProjection; public void RequestRenderNextUpdate() { } }
+    public class ScreenSpaceAmbientOcclusion : VolumeComponent
+    {
+        public ClampedFloatParameter intensity = new ClampedFloatParameter(), radius = new ClampedFloatParameter(), directLightingStrength = new ClampedFloatParameter();
+        public BoolParameter rayTracing = new BoolParameter(), temporalAccumulation = new BoolParameter();
+    }
+    public class ScreenSpaceReflection : VolumeComponent
+    {
+        public BoolParameter enabled = new BoolParameter(), enabledTransparent = new BoolParameter(), reflectSky = new BoolParameter();
+        public ClampedIntParameter sampleCount = new ClampedIntParameter(); public ClampedFloatParameter depthBufferThickness = new ClampedFloatParameter();
+        public bool fullResolution; public float minSmoothness, rayLength; public int rayMaxIterations;
+    }
     public class HDShadowSettings : VolumeComponent { public FloatParameter maxShadowDistance = new FloatParameter(); public ClampedIntParameter csmShadowCascadeCount = new ClampedIntParameter(); public Vector3Parameter csmSplitsUnused = new Vector3Parameter(); }
     public class ExposureModeParameter : VolumeParameter<ExposureMode> { public ExposureModeParameter() { } } public class Exposure : VolumeComponent { public ExposureModeParameter mode = new ExposureModeParameter(); public FloatParameter fixedExposure = new FloatParameter(), compensation = new FloatParameter(), limitMin = new FloatParameter(), limitMax = new FloatParameter(); }
     public class Bloom : VolumeComponent { public FloatParameter intensity = new FloatParameter(), scatter = new FloatParameter(), clamp = new FloatParameter(); public BoolParameter highQualityFiltering = new BoolParameter(); }

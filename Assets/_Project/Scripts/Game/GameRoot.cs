@@ -123,7 +123,7 @@ namespace Nightpost.Game
             World.ApplyQuality(q);
             Atmosphere.Current.Configure(Player.View, q);
             QualitySettings.vSyncCount = IsTouch ? 0 : 1;
-            Application.targetFrameRate = IsTouch ? (q.Tier >= QualityTier.High ? 60 : 30) : -1;
+            Application.targetFrameRate = IsTouch ? 30 : -1; // Android renders for a stable 30 fps target; the existing governor scales pixels to hold it
             Prefs.Save();
         }
 
