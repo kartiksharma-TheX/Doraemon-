@@ -78,6 +78,12 @@ namespace Nightpost.Urp
             bloom.threshold.Override(1); bloom.intensity.Override(0.5f); bloom.scatter.Override(0.65f);
             profile.Add<Vignette>().intensity.Override(0.28f);
             profile.Add<FilmGrain>().intensity.Override(0.2f);
+
+            // Match the PC grade without adding probes, reflections or a new frame-rate target.
+            var grade = profile.Add<ColorAdjustments>();
+            grade.colorFilter.Override(new Color(0.98f, 0.99f, 1.0f));
+            grade.contrast.Override(1.04f);
+            grade.saturation.Override(0.96f);
         }
 
         protected override void Apply(NightLook l)
