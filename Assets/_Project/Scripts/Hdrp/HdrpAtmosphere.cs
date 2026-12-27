@@ -89,12 +89,6 @@ namespace Nightpost.Hdrp
             vignette.intensity.Override(0.26f);
             var grain = profile.Add<FilmGrain>();
             grain.intensity.Override(0.2f);
-
-            // Keep the grade restrained: the sky, lights and frame budget stay untouched in this step.
-            var grade = profile.Add<ColorAdjustments>();
-            grade.colorFilter.Override(new Color(0.97f, 0.99f, 1.0f));
-            grade.contrast.Override(1.04f);
-            grade.saturation.Override(0.96f);
         }
 
         protected override void Apply(NightLook l)
