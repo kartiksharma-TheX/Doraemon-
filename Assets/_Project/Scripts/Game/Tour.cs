@@ -143,6 +143,26 @@ namespace Nightpost.Game
                     yield return null;
                     continue;
                 }
+                // Route planning in Hunt and Chase must use the NavMesh for the current district.
+                // During this tour-only wait, Cutscene freezes Tallyman while World.Follow rebuilds it.
+                if (!ran && (state == TallyState.Hunt || state == TallyState.Chase) && !game.World.NavReadyAt(player.transform.position))
+                {
+                    Say("waiting for the route mesh");
+                    bool restore = game.Mode == GameMode.Playing;
+                    if (restore) game.SetMode(GameMode.Cutscene);
+                    float readyBy = Time.realtimeSinceStartup + 30;
+                    while (!game.World.NavReadyAt(player.transform.position) && Time.realtimeSinceStartup < readyBy)
+                    {
+                        player.Drive = Vector2.zero;
+                        yield return null;
+                    }
+                    if (restore && game.Mode == GameMode.Cutscene) game.SetMode(GameMode.Playing);
+                    if (!game.World.NavReadyAt(player.transform.position))
+                    {
+                        Say("route mesh was not ready");
+                        yield break;
+                    }
+                }
                 var way = him.transform.position - player.transform.position; way.y = 0;
                 float yaw = Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg;
                 if (state == TallyState.Chase && !ran)
