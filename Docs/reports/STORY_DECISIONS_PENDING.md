@@ -1,6 +1,6 @@
 # Story decisions pending owner approval
 
-Updated: 2026-12-28 UTC  
+Updated: 2026-12-23 UTC  
 Scope: one consolidated register for the story decisions that are still pending.  
 Precedence: Drive 24, then Drive 21, Drive 18, Drive 17, and Drive 23 where they do not conflict.
 
