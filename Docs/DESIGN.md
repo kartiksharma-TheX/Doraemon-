@@ -1,30 +1,31 @@
 # Design
 
-## Story — locked horror concept
+## Story — Drive 24 canon
 
-The game is a first-person horror experience in two parts, following the Drive 18 locked script. A timid, kind hero enters **Nowhere** through the Wish Door at 22:47. The companion follows one second late; the Door seals behind them. The familiar town is a dead copy: out-of-season cherry blossoms, wrong lights, empty streets, fog walls and a bell that should not ring.
+**NOWHERE — The Wish Door** is an original, free, offline, single-player first-person horror game in two parts. Ren enters **Nowhere**, a dead copy of **Hanamori**, through the **Wish Door** at 22:47. Tobi follows one second late; the Door seals behind them. The copy has out-of-season blossoms, wrong lights, empty streets, fog walls, and a chime that should not ring.
 
-The antagonist is **Tallyman**: a black bell, white pupil-less eyes and the companion's reversed, slowed voice. He mimics, whispers and appears when the player looks away. The hero must survive, recover the Door and reach the ending determined by the locked script. The call-box network connects places already discovered; it is not a letter-delivery system.
+The Tallyman is a black-chime shadow of Tobi with white pupil-less eyes. He mimics, whispers, counts wishes, and wants Ren's future; Tobi remains a victim and never chooses evil. Ren must find four **Yume-mochi**, survive, and decide what the Door keeps. The call-box network connects discovered places; it is not a letter-delivery system.
 
-The timeline is story-locked: 22:12 the boy cries alone, 22:47 the hero types `NOWHERE`, 22:48 the step through the Door, 22:50–03:33 gameplay in two parts, and 03:33 the ending decision. Part 1 ends at 00:30 with the Door locking, a checkpoint and a Continue in Part 2 screen; Part 2 begins with a recap card. There is no second Door at 03:33.
+The timeline is story-locked: 22:12 Ren cries alone after a failed test; 22:47 he types `NOWHERE`; 22:48 he steps through; gameplay runs from 22:50 to 03:33. Part 1 ends at 00:30 with the Door locking, a checkpoint, and a Continue in Part 2 screen; Part 2 begins with a recap card. CS-04 is authored at 00:45, CS-07 at 02:15, and the ending decision at 03:33. There is no second Door at 03:33.
 
-The base script is Bible v1.0 as locked by Drive 18. Drive 21 adds twists, lore layers and optional expansion episodes; Drive 23 adds difficulty and fear systems without changing story delivery.
+Drive 24 is the current story, name, copyright, and fan-safety lock. Drive 21 and Drive 18 supply compatible twists, lore, and cutscene detail; Drive 23 supplies difficulty and fear systems without changing story delivery. Ren is never mocked, Mio is never ridiculed, and the twists target the Tallyman's goal and Ren's trauma rather than a character's loyalty.
 
 ## People and places
 
-Names and designs remain original data-table entries. No character names, likenesses, character art/dialogue or logos from an existing franchise are used. The internal `Nightpost` namespace is retained only for code/save compatibility.
+Names and designs remain original data-table entries. No existing-franchise names, likenesses, character art, dialogue, logos, interiors, props, or theme are used. The internal `Nightpost` namespace and old keys are retained only for code/save compatibility; they do not define the public premise.
 
 | Role | Place / system |
 |---|---|
-| Hero | The player; enters Nowhere through the Door |
-| Companion | Follows the boy; the bell and corruption arc are story-locked |
-| Tallyman | The Shadow antagonist; hunts through sound, sight and patience |
-| Radio voice | A filtered 22nd-century signal; voice only |
-| Echoes and Memory | Laughter, school echoes and fragments of real happiness |
+| Ren | The player; enters Nowhere through the Wish Door |
+| Tobi | Follows one second late; his chime and corruption arc are story-locked |
+| The Tallyman | The Shadow antagonist; hunts through sound, sight, and patience |
+| Kairo | A filtered radio voice only |
+| Mio | Memory fragments and proof that happiness was real |
+| Dogo and Ritsu | School and street echoes of pain, never jokes |
 | Townspeople | Six data-table-driven roles with schedules and interactions |
 | Call boxes | Fast travel between discovered locations, subject to difficulty rules |
 
-The town is a 1400 × 1400 m plan with 17 mandatory landmark groups from Drive 17: vacant lot, canal/footbridge, shrine/torii, school, hero home, friend home, grocer, piano house, top-student house, shopping street, rail crossing, park, street network, back alleys, outskirts, town edge and call-box network. Town Plan V2 must follow the classic Hanamori town corner-to-corner. The exact plan remains **owner review pending**; greyboxing is authorized and is not a compliance certificate.
+The playable town remains the thirteen-district `Town.asset` with stable internal IDs, coordinates, roads, and geometry inputs. Drive 17 landmark/layout detail remains subject to Drive 24 precedence. Town Plan V2 is a separate **owner-review draft**; owner approval is required before further greybox work, and the existing blockout is not visual approval.
 
 ## Dread rules
 
@@ -37,7 +38,7 @@ The town is a 1400 × 1400 m plan with 17 mandatory landmark groups from Drive 1
 
 ## World and town plan
 
-The world is a 1400 × 1400 m data-driven town with districts, roads, a canal, bridges and call boxes. Town Plan V2 uses an 8 × 8 sector grid (64 sectors) so every sector has identifiable content and receives a CI screenshot for review. The current greybox is a starting blockout, not proof of corner-to-corner alignment or hyper-realism.
+The world is a 1400 × 1400 m data-driven town with districts, roads, a canal, bridges and call boxes. Town Plan V2 uses an 8 × 8 sector grid (64 sectors) so every sector has identifiable content and receives a CI screenshot for review. The current greybox is a separate starting blockout, not proof of corner-to-corner alignment or hyper-realism; it is not authorized by this story migration.
 
 ## Difficulty and distribution
 

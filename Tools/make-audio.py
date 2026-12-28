@@ -118,7 +118,7 @@ spoken = {}
 
 
 def say(text, voice="en-gb", pitch=22, speed=118):
-    """A voice from eSpeak NG. It stands in until there is an actor, so it is only ever heard down a telephone."""
+    """A filtered development voice for radio and call-box scenes, pending a natural actor."""
     import ctypes, espeakng_loader
     if not spoken:  # start it once only: started again, it speaks three times too fast
         lib = ctypes.CDLL(espeakng_loader.get_library_path()); got = []

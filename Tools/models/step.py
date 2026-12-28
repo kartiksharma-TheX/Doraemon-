@@ -1,6 +1,6 @@
 """CS-01 The Step: the locked handheld-Door / wrong-order-house scene.
 Run with Blender's Python: python Tools/models/step.py [--panels]
-The old funicular-car set is no longer used by this scene.
+The scene uses the canonical handheld-Door and impossible-house set.
 """
 import math, pathlib, random, sys
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
