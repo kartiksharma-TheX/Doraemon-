@@ -1,53 +1,45 @@
-Title: NOWHERE — CS-00 — Prologue
-Credit: Drive 24 cutscene source notes
+Title: NIGHTPOST - CS-00, The Night Before
+Credit: cutscene script
 
-INT. REN'S ROOM - 22:12
+INT. THE CARRIER'S ROOM - 22:12
 
-[[goal: Ren enters Nowhere through the Wish Door; Tobi follows one second late.]]
+[[goal: The carrier wants one night in which nobody needs anything from them. The line wants them to stay at home.]]
 [[skip: once watched]]
 [[control: none]]
 
-SHOT 1
-Rain, a broken pencil, and Ren alone in the bedroom.
-[[hold: 5s]]
+Black. Rain on glass. A pencil writes, hurried. It snaps.
 
-NARRATION
-He was not brave. He was not strong. He was only tired of being a burden. [[line: cs00.narration]]
+[[hold: 4s]]
 
-SHOT 2
-Ren at the broken window; the room is quiet.
+NIGHTPOST (V.O.)
+Nobody asked for the last round. Nobody would have noticed it stop. [[line: cs00.dark.001]]
+
+A rented room, blue with moonlight. The bed has not been slept in. The carrier stands at the window, back to us, cap on. The head turns towards the wall telephone.
+
 [[hold: 6s]]
 
-REN HAYASHI
-Ren Hayashi whispers about the broken window he never told anyone about. [[line: cs00.window]]
+Four letters on the table, square in the moonlight. Beside them, a pencil in two pieces.
 
-SHOT 3
-The unfinished wish and the broken pencil remain.
-[[hold: 6s]]
-
-REN HAYASHI
-If I just… disappeared for one night. [[line: cs00.wish]]
-
-SHOT 4
-The Wish Door remembers every wish.
 [[hold: 5s]]
 
-NARRATION
-The Wish Door remembers: every wish is here, frozen at its worst moment. [[line: cs00.warning]]
+The telephone's receiver hangs off its hook, swinging. Nobody has touched it.
 
-SHOT 5
-Ren whispers the broken-window detail and wishes to disappear.
+THE CARRIER
+(a whisper)
+One night. They'd not miss me. [[line: cs00.room.001]]
+
+The four letters drop into a satchel. The flap closes. A buckle.
+
 [[hold: 5s]]
 
-SHOT 6
-The Wish Door opens.
-[[hold: 7s]]
+The receiver, close. It stops swinging by itself. The bell above it does not ring.
 
-SHOT 7
-The Door opens; then silence.
-[[hold: 6s]]
+VOICE ON THE LINE
+(sinking as it goes)
+Do not carry post to a town that is not on the map. [[line: cs00.room.002]]
 
-NARRATION
-The Wish Door opens. Then silence. [[line: cs00.door]]
+Black. A door opens. Then nothing, not even the rain.
 
-[[control: none]]
+[[hold: 5s]]
+
+[[control: full]]

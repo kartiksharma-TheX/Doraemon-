@@ -1,7 +1,7 @@
 # Decisions
 
 ## Owner-confirmed concept and IP boundary
-Drive 24 is the current story, name, copyright, and fan-safety lock. The game is an original offline horror story: Ren enters a dead copy of Hanamori through the Wish Door, Tobi follows one second late, and the Tallyman counts wishes. The cast and display names are Ren, Tobi, The Tallyman, Mio, Dogo, Ritsu, Kairo, Yume-mochi, and Wish Door. No existing-franchise names, likenesses, art, dialogue, logos, interiors, props, or theme are used. Internal code and save identifiers are compatibility only and do not define the public premise. Drive 21 and Drive 18 supply compatible detail; Drive 23 supplies difficulty and fear systems without changing story delivery.
+The owner confirmed the locked Drive 18 horror story under Drive 17's IP compromise. Hanamori's classic town layout, landmarks, streets, house types and architecture are mandatory corner-to-corner references. Direct existing-franchise character names, likenesses, character art/dialogue and logos are not used: characters and display names remain original data-table entries. Nightpost/letter-carrier/Hollowmere is not the core premise; the earlier Nightpost alignment in `a666504` was incorrect and is superseded. The core is the Wish Door to Nowhere, the dead-copy town, Tallyman, the call-box network and the four cursed items. Drive 21 and Drive 23 extend that locked story without replacing it. The owner may issue a later direct-existing-franchise override; until then this decision is authoritative.
 
 ## Engine
 Unity 6000.3.31f1 with HDRP and URP 17.3.0. Unity 6.7 LTS came out on 9 December 2026, only two weeks ago, so 6.3 LTS is the safer base for now.
@@ -56,11 +56,11 @@ One data file per scene (`Resources/Cutscenes/cs00.json`, `cs01.json`) holds the
 
 The opening is two scenes, CS-00 at home and CS-01 stepping through the Door. Each is mandatory on first viewing: only pause is available, and skipping is allowed only after a completed viewing.
 
-- CS-00 and CS-01 follow the Drive 24 prologue and handheld-Door step. Their JSON is the playback source; Fountain and CSV files are source notes, not a second script.
-- The Door sequence and world-loading order must follow the locked script. Legacy scene generators and assets remain only as compatibility material pending scene-specific replacement review.
-- In CS-01 shot 6 the head belongs to the player. The Tallyman is really there behind them; the next shot shows him to everyone.
+- CS-00/CS-01 must be audited against Drive 18/Bible v1.0. The old funicular/tunnel version is a known deviation, not an approved script.
+- In the rebuilt CS-01 the Door sequence and world-loading order must follow the locked script; the old car/tunnel staging must not remain as canonical content.
+- In shot 6 the head belongs to the player. The Tallyman is really there behind them, so those who look see him; the next shot shows him to everyone.
 - The Tallyman in the scene is the same model that hunts. He only stands and tilts his head, and the scene does not count as a scare.
-- Radio and call-box voices remain development placeholders until natural actors are approved. Scene-specific visual review and route work remain paused until the required 3/3 escape result exists.
+- The voice on the line is eSpeak NG heard down a telephone. It stands in for an actor.
 
 ## Sound and music
 Origins are in `Docs/SOUND.md`. Music is four layers that follow the danger. PC is mixed to -24 LUFS and phones to -18.

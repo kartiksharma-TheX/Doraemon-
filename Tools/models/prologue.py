@@ -1,4 +1,4 @@
-"""CS-00 Prologue: the locked 22:12 bedroom and Wish Door scene.
+"""CS-00 Prologue: the locked 22:12 bedroom scene, not the old letter-carrier room.
 Run with Blender's Python: python Tools/models/prologue.py [--panels]
 The model is deliberately original: a human hero, a human companion and a domestic
 Wish Door. No existing-franchise character design, name, likeness or logo is used.
@@ -23,8 +23,8 @@ COLOURS.update({
 reset()
 W, D, H = 5.0, 4.0, 2.6
 
-# A domestic room with a real door opening and a rain window. The scene contains
-# only the bedroom, the handheld Door, and the original cast.
+# A domestic room with a real door opening and a rain window. The old telephone,
+# letters and satchel are intentionally absent.
 box("Floor", (0, -.08, 0), (W, .16, D), "Boards")
 box("Ceiling", (0, H + .08, 0), (W + .2, .16, D + .2), "Plaster")
 box("WallL", (-W/2-.1, H/2, 0), (.2, H, D), "Wallpaper")

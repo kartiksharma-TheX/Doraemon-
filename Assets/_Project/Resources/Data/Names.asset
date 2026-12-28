@@ -123,13 +123,13 @@ MonoBehaviour:
   - key: travel_unknown
     text: "You have not found this place yet."
   - key: travel_hunted
-    text: "Not while {shadow} is after you."
+    text: "Not while the {shadow} is after you."
   - key: travel_no_box
     text: "You need to be standing at a listening point."
   - key: travel_wait
     text: "The radio is still clearing the static."
   - key: caught
-    text: "{shadow} counted you. Begin again from the last {wishDoor}."
+    text: "Counted. Begin again from the last lamp."
   - key: woken
     text: "One stroke of chalk. You wake at the last lamp."
   - key: river
@@ -141,13 +141,13 @@ MonoBehaviour:
   - key: howto_1
     text: "Find four {yumeMochi} and decide what the Door keeps before 03:33."
   - key: howto_2
-    text: "Lamps and your flashlight drain faster when you look at {shadow}."
+    text: "Lamps and your flashlight drain faster when you look at the {shadow}."
   - key: howto_3
     text: "When you hear a false chime, move slowly. {companion}'s chime is the only true sound."
   - key: howto_4
     text: "To hide, put out your lamp and crouch beside a low wall."
   - key: howto_5
-    text: "Watching {shadow} drives him off, but it wears your nerve down."
+    text: "Watching the {shadow} drives him off, but it wears your nerve down."
   - key: howto_6
     text: "Listening points can bring you back to a place you have already found."
   - key: howto_7
@@ -159,11 +159,11 @@ MonoBehaviour:
   - key: ending_counted_title
     text: "C — Nowhere Keeps Him"
   - key: ending_delivered
-    text: "{hero} destroys the last {yumeMochi}. White light and real morning return. {companion}'s chime rings clear once. \"You came back.\" / \"Of course I came back. I never left.\" Years later, the chime rings once by itself on a shelf."
+    text: "{hero} destroys the last {yumeMochi}. White light and real morning return. {companion}'s chime rings clear once. Years later, the chime rings once by itself on a shelf."
   - key: ending_miscounted
-    text: "{hero} gives the {yumeMochi} away. {shadow} vanishes into petals; {companion} wakes with a cracked chime. \"…Who are you?\" / \"You'll remember. Give it time. I'll wait.\" The chime sometimes ticks like a clock."
+    text: "{hero} gives the {yumeMochi} away. The {shadow} vanishes into petals; {companion} wakes with a cracked chime. \"You'll remember. Give it time. I'll wait.\""
   - key: ending_counted
-    text: "{hero} eats the last {yumeMochi}. His eyes go white; he becomes the new {shadow}. The {wishDoor} opens for the next child. A new child's footsteps; {hero}'s gentle voice: \"Don't worry. It's quiet here.\""
+    text: "{hero} eats the last {yumeMochi}. His eyes go white; he becomes the new {shadow}. The Door opens for the next child. \"Don't worry. It's quiet here.\""
   - key: cs00.narration
     text: "He was not brave. He was not strong. He was only tired of being a burden."
   - key: cs00.window
@@ -171,15 +171,15 @@ MonoBehaviour:
   - key: cs00.wish
     text: "If I just… disappeared for one night."
   - key: cs00.warning
-    text: "The {wishDoor} remembers: every wish is here, frozen at its worst moment."
+    text: "The Door remembers every wish."
   - key: cs00.door
     text: "The {wishDoor} opens. Then silence."
   - key: cs01.narration
-    text: "22:47. {hero} types NOWHERE into the {wishDoor}."
+    text: "22:47. {hero} holds the {wishDoor}."
   - key: cs01.type
-    text: "NOWHERE"
+    text: "NOWHERE."
   - key: cs01.step
-    text: "22:48. {hero} steps through. {companion} follows one second late. The {wishDoor} seals."
+    text: "He steps through. {companion} follows one second late."
   - key: cs01.companion
     text: "I know this street."
   - key: cs01.bell
@@ -189,19 +189,19 @@ MonoBehaviour:
   - key: cs01.objective
     text: "RUN TO THE {wishDoor}"
   - key: cs03b.narration
-    text: "The happy room was never safe. {shadow} has been here all along."
+    text: "The room is safe. The room is not happy."
   - key: cs03b.cup
     text: "There were two cups when you came back."
   - key: cs03b.wardrobe
     text: "The wardrobe is open a little wider now."
   - key: cs03b.shadow
-    text: "Happiness left this room when the wish was typed. {shadow} stayed and listens."
+    text: "True happiness left this room when the wish was typed."
   - key: cs03b.door
-    text: "The {wishDoor} holds. The room remembers what happiness left behind."
+    text: "The Door holds. Something outside is still knocking."
   - key: cs05b.narration
     text: "Part 2. The radio answers before you speak."
   - key: cs05b.window
-    text: "The radio repeats the broken-window detail {hero} never told anyone."
+    text: "{hero} broke the window. No one was told."
   - key: cs05b.voice
     text: "\"How did you know?\""
   - key: cs05b.companion
@@ -225,7 +225,7 @@ MonoBehaviour:
   - key: ending_released_title
     text: "D — The Word He Never Typed"
   - key: ending_released
-    text: "NG+ only: {hero} chooses TOGETHER. The {wishDoor} cannot process it. Nowhere is released, not destroyed; the other children's words go home. Dawn. The chime rings clear twice."
+    text: "{hero} chooses TOGETHER. The Door cannot process it. Nowhere is released, not destroyed; the other children's words go home. Dawn. The chime rings clear twice."
   - key: ending_a_title
     text: "A — The Door Closes True"
   - key: ending_a
@@ -233,19 +233,19 @@ MonoBehaviour:
   - key: ending_b_title
     text: "B — The Robot Stays"
   - key: ending_b
-    text: "{hero} gives the {yumeMochi} away. {shadow} vanishes into petals; {companion} wakes with a cracked chime. \"…Who are you?\" / \"You'll remember. Give it time. I'll wait.\" The chime sometimes ticks like a clock."
+    text: "{hero} gives the {yumeMochi} away. The {shadow} vanishes into petals; {companion} wakes with a cracked chime. \"…Who are you?\" / \"You'll remember. Give it time. I'll wait.\" The chime sometimes ticks like a clock."
   - key: ending_c_title
     text: "C — Nowhere Keeps Him"
   - key: ending_c
-    text: "{hero} eats the last {yumeMochi}. His eyes go white; he becomes the new {shadow}. The {wishDoor} opens for the next child. A new child's footsteps; {hero}'s gentle voice: \"Don't worry. It's quiet here.\""
+    text: "{hero} eats the last {yumeMochi}. His eyes go white; he becomes the new {shadow}. The Door opens for the next child. A new child's footsteps; {hero}'s gentle voice: \"Don't worry. It's quiet here.\""
   - key: ending_d_title
     text: "D — The Word He Never Typed"
   - key: ending_d
-    text: "NG+ only: {hero} chooses TOGETHER. The {wishDoor} cannot process it. Nowhere is released, not destroyed; the other children's words go home. Dawn. The chime rings clear twice."
+    text: "NG+ only: {hero} chooses TOGETHER. The Door cannot process it. Nowhere is released, not destroyed; the other children's words go home. Dawn. The chime rings clear twice."
   - key: cs01.chime
-    text: "{companion}'s chime is the only true sound; everything else can imitate it."
+    text: "{companion}'s chime cracks. A black line crosses his face."
   - key: cs01.tallyman
-    text: "{shadow} stands in the doorway."
+    text: "The {shadow} stands in the doorway."
   - key: cs01.backwards
     text: "A backwards chime sounds in the hallway."
   - key: cs02.narration
@@ -253,13 +253,13 @@ MonoBehaviour:
   - key: cs02.crows
     text: "The crows face {hero}. The wingbeat is silent."
   - key: cs02.wrongvoice
-    text: "{companion}'s voice from behind the tree is wrong: \"Turn around slowly.\""
+    text: "A voice from behind the tree says: \"Turn around slowly.\""
   - key: cs02.tallyman
-    text: "{shadow} is three metres away, holding a {yumeMochi}."
+    text: "The {shadow} is three metres away, holding a {yumeMochi}."
   - key: cs02.stealth
     text: "Count the petals. Do not look at him."
   - key: cs03.narration
-    text: "At the vending-machine shrine, the first {yumeMochi} glows gold above the wilted flowers."
+    text: "At the vending-machine shrine, the first {yumeMochi} glows gold."
   - key: cs03.memory
     text: "\"Every memory you eat, he gets a little more of me.\""
   - key: cs03.flashlight
@@ -285,15 +285,15 @@ MonoBehaviour:
   - key: cs04.pages
     text: "\"If she sees you writing, she marks you forever. Find the four pages.\""
   - key: cs05.narration
-    text: "The library basement. {kairo}'s frightened voice comes through the radio."
+    text: "The library basement. The radio is frightened."
   - key: cs05.kairo
-    text: "\"The {wishDoor} built a copy of the future home and locked {companion} inside.\""
+    text: "\"The Door built a copy of the future home and locked {companion} inside.\""
   - key: cs05.choice
     text: "\"He's losing because you gave him a reason to stay. Tell him to let go.\""
   - key: cs05.dead
     text: "The radio dies."
   - key: cs05.tallyman
-    text: "{shadow} stands in the doorway, holding the radio. \"I hear you. I hear you very well.\""
+    text: "\"I hear you. I hear you very well.\""
   - key: cs06.narration
     text: "The replica home is perfect, bright, and everything works."
   - key: cs06.trap
@@ -305,7 +305,7 @@ MonoBehaviour:
   - key: cs06.destroy
     text: "Destroy the three corrupted gadgets."
   - key: cs07.narration
-    text: "02:15. The {wishDoor} gate opens onto an infinite orchard."
+    text: "02:15. The Door gate opens onto an infinite orchard."
   - key: cs07.orchard
     text: "There is no floor. Petals fall upward."
   - key: cs07.mirror
@@ -319,19 +319,19 @@ MonoBehaviour:
   - key: cs07.ren
     text: "\"I don't want a place where I'm not a burden. I want a place where I'm not alone.\""
   - key: cs07.choice
-    text: "Three ordinary choices: destroy, give, or eat. On NG+, TOGETHER is a fourth choice. Choose without timer pressure."
+    text: "Choose without timer pressure. The Door will wait for your decision."
   - key: cs08.narration
-    text: "03:33. The {wishDoor} closes at 03:33. After that, Nowhere keeps you. Three knocks come from outside."
+    text: "03:33. The Door decides what it keeps."
   - key: cs08.knock
     text: "Three knocks come from outside. Something has been knocking since 22:47."
   - key: cs08.a
-    text: "{hero} destroys the last {yumeMochi}. White light and real morning return. {companion}'s chime rings clear once. \"You came back.\" / \"Of course I came back. I never left.\" Years later, the chime rings once by itself on a shelf."
+    text: "{hero} destroys the last {yumeMochi}. The true morning returns."
   - key: cs08.b
-    text: "{hero} gives the {yumeMochi} away. {shadow} vanishes into petals; {companion} wakes with a cracked chime. \"…Who are you?\" / \"You'll remember. Give it time. I'll wait.\" The chime sometimes ticks like a clock."
+    text: "{hero} gives the {yumeMochi} away. {companion} stays."
   - key: cs08.c
-    text: "{hero} eats the last {yumeMochi}. His eyes go white; he becomes the new {shadow}. The {wishDoor} opens for the next child. A new child's footsteps; {hero}'s gentle voice: \"Don't worry. It's quiet here.\""
+    text: "{hero} eats the last {yumeMochi}. Nowhere keeps him."
   - key: cs08.d
-    text: "NG+ only: {hero} chooses TOGETHER. The {wishDoor} cannot process it. Nowhere is released, not destroyed; the other children's words go home. Dawn. The chime rings clear twice."
+    text: "TOGETHER. Nowhere is released."
   - key: ngplus.note
     text: "You came back. They all come back. The Door remembers your earlier night."
   - key: ngplus.reflection
@@ -347,8 +347,8 @@ MonoBehaviour:
   - key: call_box_limit
     text: "This listening point has already been used in this chapter."
   - key: death_clock
-    text: "The {wishDoor} closes at 03:33. After that, Nowhere keeps you."
+    text: "The Door clock moves forward."
   - key: part_one_end_detail
     text: "The Door is locked. Your checkpoint is saved. Part 2 continues toward 03:33."
   - key: part_two_recap
-    text: "The {wishDoor} is locked behind you. Find the school at 00:45, answer {kairo}, and reach the Core at 02:15."
+    text: "The Door is locked behind you. Find the school at 00:45, answer Kairo, and reach the Core at 02:15."

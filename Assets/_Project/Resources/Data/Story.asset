@@ -20,7 +20,7 @@ MonoBehaviour:
     x: 0
     z: 0
     objective: "Run to the {wishDoor}"
-    card: "At 22:47, {hero} types NOWHERE into the {wishDoor}. At 22:48, {hero} steps through; {companion} follows one second late and the {wishDoor} seals. Nowhere is a copy of {town} made from every wish to escape."
+    card: "At 22:47, {hero} types NOWHERE into the {wishDoor}. {companion} follows one second late. The Door seals; the {shadow} is waiting in the doorway."
     play: ""
     unease: ""
     isPromise: 0
@@ -41,13 +41,13 @@ MonoBehaviour:
     autosaveAfter: 1
     firesAnywhere: 1
   - id: M02
-    title: "First Sighting"
+    title: "The First Street"
     side: 0
     district: D01
     x: -16
     z: 30
     objective: "Follow the blossom street"
-    card: "The first blossom street is empty. Crows face {hero} with a silent wingbeat. A wrong voice behind a tree says, \"Turn around slowly.\" {shadow} is three metres away, holding a {yumeMochi}."
+    card: "Nowhere is a copy of {town}, frozen at the worst moment of a wish. Crows face you; a wrong voice says, \"Turn around slowly.\""
     play: ""
     unease: ""
     isPromise: 0
@@ -72,7 +72,7 @@ MonoBehaviour:
     x: 0
     z: 0
     objective: "Visit the vending-machine shrine"
-    card: "{odile} is a voice in the static. At the vending-machine shrine, the first {yumeMochi} glows gold. Every memory you eat feeds {shadow} your past."
+    card: "{odile} is a voice in the static, not a person. At the shrine, the first {yumeMochi} glows. Every memory you eat feeds the {shadow}."
     play: ""
     unease: ""
     isPromise: 0
@@ -96,7 +96,7 @@ MonoBehaviour:
     x: 0
     z: 0
     objective: "Return to the happy room"
-    card: "The happy room is mechanically safe, but {shadow} has been there all along. Happiness left when the wish was typed."
+    card: "The room is mechanically safe, but the {shadow} has been there all along. True happiness left when the wish was typed."
     play: ""
     unease: ""
     isPromise: 0
@@ -118,7 +118,7 @@ MonoBehaviour:
     x: 14
     z: 14
     objective: "Continue in Part 2"
-    card: "At 00:30 the {wishDoor} locks and saves. Continue in Part 2. The night continues toward 03:33."
+    card: "At 00:30 the Door locks and saves. Continue in Part 2. The night continues toward 03:33."
     play: ""
     unease: ""
     isPromise: 0
@@ -148,7 +148,7 @@ MonoBehaviour:
     x: 0
     z: 0
     objective: "Reach the school gate at 00:45"
-    card: "The blackboard writes TONIGHT, {hero} WILL PASS. {dogo} and {ritsu} are echoes of pain, not jokes. The teacher's echo says, \"Come to the front.\" Find the four pages."
+    card: "The blackboard writes TONIGHT, {hero} WILL PASS. {dogo} and {ritsu} are echoes of pain, not people. Find the four pages."
     play: ""
     unease: ""
     isPromise: 0
@@ -169,13 +169,13 @@ MonoBehaviour:
     givesChapter: 0
     scene: cs04
   - id: M06
-    title: "The Radio"
+    title: "The Radio in the Basement"
     side: 0
     district: D08
     x: 0
     z: 0
-    objective: "Answer {kairo} in the library basement"
-    card: "{kairo} says the {wishDoor} built a copy of the future home and locked {companion} inside. \"He's losing because you gave him a reason to stay. Tell him to let go.\""
+    objective: "Answer {radio} in the library basement"
+    card: "{radio} says the Door locked {companion} inside a copy of the future home. Tell him to let go."
     play: ""
     unease: ""
     isPromise: 0
@@ -201,7 +201,7 @@ MonoBehaviour:
     x: -24
     z: 24
     objective: "Destroy the three corrupted gadgets"
-    card: "The replica home is perfect, bright, and everything works. That is the trap. {shadow} wears a replica flight gadget and flies silently overhead. Destroy the three corrupted gadgets."
+    card: "The replica home is perfect, bright, and everything works. That is the trap. The {shadow} flies silently overhead."
     play: ""
     unease: ""
     isPromise: 0
@@ -228,7 +228,7 @@ MonoBehaviour:
     x: 0
     z: 0
     objective: "Remember what happened at home"
-    card: "The happy room was never safe. {shadow} waited outside because happiness left the room the night the wish was typed. This is tragedy, not betrayal."
+    card: "The {shadow} waited outside because happiness left the room the night the wish was typed. This is tragedy, not betrayal."
     play: ""
     unease: ""
     isPromise: 0
@@ -252,7 +252,7 @@ MonoBehaviour:
     x: 0
     z: 0
     objective: "Hear the detail no one was told"
-    card: "{kairo} knows about the broken window from CS-00. \"How did you know?\" The question remains unanswered."
+    card: "{radio} knows about the broken window from CS-00. \"How did you know?\" The question remains unanswered."
     play: ""
     unease: ""
     isPromise: 0
@@ -275,8 +275,8 @@ MonoBehaviour:
     district: D10
     x: 0
     z: 0
-    objective: "Reach the {wishDoor} gate at 02:15"
-    card: "At 02:15, the infinite orchard has no floor and petals fall upward. The last {yumeMochi} is held out. Choose without timer pressure."
+    objective: "Reach the Door gate at 02:15"
+    card: "The orchard has no floor. Petals fall upward. The last {yumeMochi} is held out; choose without timer pressure."
     play: ""
     unease: ""
     isPromise: 0
@@ -302,8 +302,8 @@ MonoBehaviour:
     district: D11
     x: 0
     z: 0
-    objective: "Decide what the {wishDoor} keeps"
-    card: "{companion} asks {hero} to come home with him, not to run away. {shadow} wants {hero}'s future. {companion} never chooses evil."
+    objective: "Decide what the Door keeps"
+    card: "{companion} asks you to come home with him, not to run away. The {shadow} wants {hero}'s future. {companion} never chooses evil."
     play: ""
     unease: ""
     isPromise: 0
@@ -320,13 +320,13 @@ MonoBehaviour:
     - letter_4
     givesChapter: 6
   - id: M13
-    title: "03:33 — The {wishDoor} Closes"
+    title: "03:33 — The Door Closes"
     side: 0
     district: D12
     x: 0
     z: 0
     objective: "Choose an ending"
-    card: "At 03:33, three knocks come from outside. Destroy the last {yumeMochi}, give it away, or eat it. On NG+, the word TOGETHER is another choice."
+    card: "Three knocks come from outside. Destroy the last {yumeMochi}, give it away, or eat it. On NG+, the word TOGETHER is another choice."
     play: ""
     unease: ""
     isPromise: 0

@@ -66,12 +66,12 @@ A-064,Tallyman run,animation,blender,integrated,vertical-slice,,original,origina
 A-065,Tallyman search,animation,blender,integrated,vertical-slice,,original,original,,,,,Looks and counts
 A-066,Tallyman claim,animation,blender,integrated,vertical-slice,,original,original,,,,,Takes the player
 A-067,Player hands and lamp,skeletal-mesh,blender,brief,vertical-slice,triangles=6000,original,original,,,,,First person; carbide lamp of M02
-A-068,Ren,skeletal-mesh,blender,brief,alpha,triangles=12000;texture=2048,original,original,,,,,Named character. Look for a CC0 body first
-A-069,Tobi,skeletal-mesh,blender,brief,alpha,triangles=12000;texture=2048,original,original,,,,,Named character. Look for a CC0 body first
-A-070,Mio,skeletal-mesh,blender,brief,alpha,triangles=12000;texture=2048,original,original,,,,,Named character. Look for a CC0 body first
-A-071,Dogo,skeletal-mesh,blender,brief,alpha,triangles=12000;texture=2048,original,original,,,,,Named character. Look for a CC0 body first
-A-072,Ritsu,skeletal-mesh,blender,brief,alpha,triangles=12000;texture=2048,original,original,,,,,Named character. Look for a CC0 body first
-A-073,Kairo,skeletal-mesh,blender,brief,alpha,triangles=12000;texture=2048,original,original,,,,,Named character. Look for a CC0 body first
+A-068,Odile,skeletal-mesh,blender,brief,alpha,triangles=12000;texture=2048,original,original,,,,,Named character. Look for a CC0 body first
+A-069,Corin,skeletal-mesh,blender,brief,alpha,triangles=12000;texture=2048,original,original,,,,,Named character. Look for a CC0 body first
+A-070,Wenna,skeletal-mesh,blender,brief,alpha,triangles=12000;texture=2048,original,original,,,,,Named character. Look for a CC0 body first
+A-071,Tobit,skeletal-mesh,blender,brief,alpha,triangles=12000;texture=2048,original,original,,,,,Named character. Look for a CC0 body first
+A-072,Sister Hale,skeletal-mesh,blender,brief,alpha,triangles=12000;texture=2048,original,original,,,,,Named character. Look for a CC0 body first
+A-073,Bas,skeletal-mesh,blender,brief,alpha,triangles=12000;texture=2048,original,original,,,,,Named character. Look for a CC0 body first
 A-074,Call box,mesh,blender,blockout,vertical-slice,triangles=1500,original,original,,,,,A plain box now
 A-075,Posting Square dressing,level,blender,brief,vertical-slice,,original,original,,,,,"D00: paving, kerbs, railings, signs, notice board"
 A-076,Hero district dressing D08,level,blender,brief,vertical-slice,,original,original,,,,,The second Milestone 2 district
@@ -79,7 +79,7 @@ A-077,Fireflies,vfx,unity,brief,vertical-slice,,original,original,,,,,
 A-078,Crows in flight,vfx,unity,brief,vertical-slice,,original,original,,,,,
 A-079,Mist on the river,vfx,unity,brief,vertical-slice,,original,original,,,,,
 A-080,Lamp flame,vfx,unity,brief,vertical-slice,,original,original,,,,,
-A-081,CS-01,cinematic,unity,integrated,vertical-slice,,original,original,,,,,"The Step, 90 s. Resources/Cutscenes/cs01.json"
+A-081,CS-01,cinematic,unity,integrated,vertical-slice,,original,original,,,,,"The last car down, 86 s. Resources/Cutscenes/cs01.json"
 A-082,CS-02,cinematic,unity,blockout,alpha,,original,original,,,,,A story card stands in
 A-083,CS-03,cinematic,unity,blockout,alpha,,original,original,,,,,A story card stands in
 A-084,CS-04,cinematic,unity,blockout,beta,,original,original,,,,,A story card stands in
