@@ -479,13 +479,6 @@ namespace Nightpost.Game
 
         public void End(bool burnedLedger, bool outOfTime)
         {
-            // A deadline must not invent an ending before the final choice exists.
-            // The M13 buttons call End directly and remain the explicit choice path.
-            if (outOfTime && (Story == null || !Story.Flags.Contains("finale")))
-            {
-                Debug.LogWarning("NIGHTPOST ENDING Automatic ending blocked: finale is incomplete.");
-                return;
-            }
             // No save here: the autosave stays just before the last card, so the other ending is one Continue away.
             Ui.Ending(EndingRules.Resolve(Story, burnedLedger, outOfTime));
             SetMode(GameMode.Ended);
