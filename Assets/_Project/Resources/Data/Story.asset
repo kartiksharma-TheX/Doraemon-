@@ -14,13 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   events:
   - id: M01
-    title: "The Last Car Down"
+    title: "The Step"
     side: 0
     district: D01
     x: 0
     z: 0
-    objective: "Find the lamp in the winding house"
-    card: "The funicular lets you off and climbs away empty. There are four letters in your satchel, all postmarked tonight. The town they are for has been under the reservoir since 1961."
+    objective: "Run to the {wishDoor}"
+    card: "At 22:47, {hero} types NOWHERE into the {wishDoor}. {companion} follows one second late. The Door seals; the {shadow} is waiting in the doorway."
     play: ""
     unease: ""
     isPromise: 0
@@ -41,13 +41,13 @@ MonoBehaviour:
     autosaveAfter: 1
     firesAnywhere: 1
   - id: M02
-    title: "Carbide Lamp"
+    title: "The First Street"
     side: 0
     district: D01
     x: -16
     z: 30
-    objective: "Follow the wires down to {D02}"
-    card: "A carbide lamp hangs on the brakeman's hook, already warm. Someone has scratched a line into the wall beside it. Then another. Then four more, crossed through."
+    objective: "Follow the blossom street"
+    card: "Nowhere is a copy of {town}, frozen at the worst moment of a wish. Crows face you; a wrong voice says, \"Turn around slowly.\""
     play: ""
     unease: ""
     isPromise: 0
@@ -61,16 +61,18 @@ MonoBehaviour:
     givesMet: []
     givesItems:
     - lamp
-    givesFlags: []
+    givesFlags:
+    - street_seen
     givesChapter: 0
+    scene: cs02
   - id: M03
-    title: "A Telephone in the Street"
+    title: "The First {yumeMochi}"
     side: 0
     district: D02
     x: 0
     z: 0
-    objective: "Answer it. Then find {D00}"
-    card: "The telephone rings until you lift it. \"Exchange,\" says a tired voice. \"{odile}. You are the first post in a long time. If you hear chalk, love, stand still and put out your light.\""
+    objective: "Visit the vending-machine shrine"
+    card: "{odile} is a voice in the static, not a person. At the shrine, the first {yumeMochi} glows. Every memory you eat feeds the {shadow}."
     play: ""
     unease: ""
     isPromise: 0
@@ -86,14 +88,15 @@ MonoBehaviour:
     givesFlags:
     - line_open
     givesChapter: 0
+    scene: cs03
   - id: M04
-    title: "He Is Counting"
+    title: "The Happy Room"
     side: 0
     district: D00
     x: 0
     z: 0
-    objective: "Do not let him finish the count"
-    card: "He stands under the sorting clock with his back to you, very tall, marking a slate. He is counting windows. When he reaches yours he stops, wipes the slate clean, and starts again."
+    objective: "Return to the happy room"
+    card: "The room is mechanically safe, but the {shadow} has been there all along. True happiness left when the wish was typed."
     play: ""
     unease: ""
     isPromise: 0
@@ -108,107 +111,124 @@ MonoBehaviour:
     givesItems: []
     givesFlags: []
     givesChapter: 2
-  - id: M05
-    title: "First Letter: The Pruner"
+  - id: M08
+    title: "Part 1 Ends at 00:30"
     side: 0
-    district: D03
-    x: 0
-    z: 0
-    objective: "Deliver the letter to the {D03}"
-    card: "{corin} reads his letter up in the branches. \"It is from my sister. She says she got out.\" He folds it small. \"The trees flowered that night too. In October. We should have known.\""
+    district: D01
+    x: 14
+    z: 14
+    objective: "Continue in Part 2"
+    card: "At 00:30 the Door locks and saves. Continue in Part 2. The night continues toward 03:33."
     play: ""
     unease: ""
     isPromise: 0
     needsChapter: 2
     needsMet:
-    - tallyman
-    needsItems: []
-    needsFlags: []
-    needsSky: 
-    givesMet:
-    - corin
-    givesItems: []
-    givesFlags:
-    - letter_1
-    givesChapter: 0
-  - id: M06
-    title: "Three Lamps for the Ferry"
-    side: 0
-    district: D08
-    x: 0
-    z: 0
-    objective: "Light the ferry lamps"
-    card: "{wenna} will not cross without three lamps lit. \"One for whoever goes, one for whoever stays, one so he can see we are not hiding.\" She gives you the rest of her oil."
-    play: ""
-    unease: ""
-    isPromise: 0
-    needsChapter: 2
-    needsMet: []
+    - "odile"
+    - "tallyman"
     needsItems: []
     needsFlags:
-    - letter_1
-    needsSky: 
-    givesMet:
-    - wenna
-    givesItems:
-    - lamp_oil
-    givesFlags: []
-    givesChapter: 3
-  - id: M07
-    title: "Second Letter: The Miller's Son"
-    side: 0
-    district: D04
-    x: -24
-    z: 24
-    objective: "Deliver the letter to the {D04}"
-    card: "{tobit} does not open the letter. \"Father shut the sluice because the ledger told him to. Everyone accounted for, it said. He signed it.\" Behind him, the wheel begins to turn the wrong way."
-    play: ""
-    unease: ""
-    isPromise: 0
-    needsChapter: 3
-    needsMet: []
-    needsItems:
-    - lamp_oil
-    needsFlags: []
-    needsSky: 
-    givesMet:
-    - tobit
-    givesItems: []
-    givesFlags:
-    - letter_2
-    givesChapter: 0
-  - id: M08
-    title: "The Halt Is Gone"
-    side: 0
-    district: D01
-    x: 14
-    z: 14
-    objective: "Go back to the funicular"
-    card: "The halt is gone. The rails run up into the hill and stop, as neatly as a sentence. In the winding house a telephone is ringing. End of Part One."
-    play: ""
-    unease: ""
-    isPromise: 0
-    needsChapter: 3
-    needsMet: []
-    needsItems: []
-    needsFlags:
-    - letter_1
-    - letter_2
-    needsSky: 
+    - "street_seen"
+    - "line_open"
+    needsSky:
+    minMinute: 1470
+    scene: "cs00b"
+    # The PART-1-END trigger owns the single checkpoint save at this cutscene's end.
+    autosaveAfter: 0
     givesMet: []
     givesItems: []
     givesFlags:
     - part_one_done
     givesChapter: 4
     firesAnywhere: 1
+  - id: M05
+    title: "The School at 00:45"
+    side: 0
+    district: D03
+    x: 0
+    z: 0
+    objective: "Reach the school gate at 00:45"
+    card: "The blackboard writes TONIGHT, {hero} WILL PASS. {dogo} and {ritsu} are echoes of pain, not people. Find the four pages."
+    play: ""
+    unease: ""
+    isPromise: 0
+    needsChapter: 4
+    needsMet:
+    - "tallyman"
+    needsItems: []
+    needsFlags:
+    - "part_one_done"
+    needsSky: 
+    minMinute: 1485
+    givesMet:
+    - corin
+    givesItems: []
+    givesFlags:
+    - letter_1
+    - school_done
+    givesChapter: 0
+    scene: cs04
+  - id: M06
+    title: "The Radio in the Basement"
+    side: 0
+    district: D08
+    x: 0
+    z: 0
+    objective: "Answer {radio} in the library basement"
+    card: "{radio} says the Door locked {companion} inside a copy of the future home. Tell him to let go."
+    play: ""
+    unease: ""
+    isPromise: 0
+    needsChapter: 4
+    needsMet: []
+    needsItems: []
+    needsFlags:
+    - "school_done"
+    needsSky: 
+    minMinute: 1515
+    givesMet:
+    - wenna
+    givesItems:
+    - lamp_oil
+    givesFlags:
+    - radio_done
+    givesChapter: 3
+    scene: cs05
+  - id: M07
+    title: "The Gadgets That Lie"
+    side: 0
+    district: D04
+    x: -24
+    z: 24
+    objective: "Destroy the three corrupted gadgets"
+    card: "The replica home is perfect, bright, and everything works. That is the trap. The {shadow} flies silently overhead."
+    play: ""
+    unease: ""
+    isPromise: 0
+    needsChapter: 4
+    needsMet: []
+    needsItems:
+    - lamp_oil
+    needsFlags:
+    - "radio_done"
+    needsSky: 
+    minMinute: 1545
+    givesMet:
+    - tobit
+    givesItems: []
+    givesFlags:
+    - letter_2
+    - gadgets_done
+    givesChapter: 0
+    scene: cs06
   - id: M09
-    title: "What the Chapel Hears"
+    title: "The Happy Room Was Never Safe"
     side: 0
     district: D09
     x: 0
     z: 0
-    objective: "Ask who built the count"
-    card: "{sister_hale} puts the tuning fork to the wall and lets you listen. Under the stone, hundreds of people are quietly saying numbers. \"They built him to be sure nobody was left behind,\" she says. \"He is still not sure.\""
+    objective: "Remember what happened at home"
+    card: "The {shadow} waited outside because happiness left the room the night the wish was typed. This is tragedy, not betrayal."
     play: ""
     unease: ""
     isPromise: 0
@@ -217,6 +237,7 @@ MonoBehaviour:
     needsItems: []
     needsFlags:
     - part_one_done
+    - gadgets_done
     needsSky: 
     givesMet:
     - sister_hale
@@ -225,21 +246,22 @@ MonoBehaviour:
     givesFlags: []
     givesChapter: 0
   - id: M10
-    title: "Third Letter: The Attendant"
+    title: "The Radio Knows"
     side: 0
     district: D07
     x: 0
     z: 0
-    objective: "Deliver the letter to {D07}"
-    card: "{bas} reads his letter through the steam, twice, laughing the second time. \"All these years I thought I left the tap on.\" He goes on wiping the same tile."
+    objective: "Hear the detail no one was told"
+    card: "{radio} knows about the broken window from CS-00. \"How did you know?\" The question remains unanswered."
     play: ""
     unease: ""
     isPromise: 0
     needsChapter: 4
     needsMet: []
     needsItems:
-    - tuning_fork
-    needsFlags: []
+    - "tuning_fork"
+    needsFlags:
+    - "gadgets_done"
     needsSky: 
     givesMet:
     - bas
@@ -248,13 +270,13 @@ MonoBehaviour:
     - letter_3
     givesChapter: 5
   - id: M11
-    title: "{odile}'s Chair"
+    title: "The Core at 02:15"
     side: 0
     district: D10
     x: 0
     z: 0
-    objective: "Climb to the Exchange and find her"
-    card: "{odile}'s chair is empty and the headset is warm. Every line on the board is lit. Her voice comes out of all of them. \"I stayed to ring round, love. I rang everyone. One house never answered.\""
+    objective: "Reach the Door gate at 02:15"
+    card: "The orchard has no floor. Petals fall upward. The last {yumeMochi} is held out; choose without timer pressure."
     play: ""
     unease: ""
     isPromise: 0
@@ -263,22 +285,25 @@ MonoBehaviour:
     - odile
     needsItems: []
     needsFlags:
-    - letter_3
+    - "letter_3"
+    - "gadgets_done"
     needsSky: 
+    minMinute: 1575
     givesMet: []
     givesItems:
     - exchange_key
     givesFlags:
     - odile_truth
     givesChapter: 0
+    scene: cs07
   - id: M12
-    title: "Fourth Letter: No Address"
+    title: "Three Wishes"
     side: 0
     district: D11
     x: 0
     z: 0
-    objective: "Read the name on the last envelope"
-    card: "The last envelope has no address, only a name, and the name is yours. The child who lived in that house was carried out asleep on the last car up. Nobody told the ledger."
+    objective: "Decide what the Door keeps"
+    card: "{companion} asks you to come home with him, not to run away. The {shadow} wants {hero}'s future. {companion} never chooses evil."
     play: ""
     unease: ""
     isPromise: 0
@@ -286,7 +311,8 @@ MonoBehaviour:
     needsMet: []
     needsItems:
     - exchange_key
-    needsFlags: []
+    needsFlags:
+    - core_choice_made
     needsSky: 
     givesMet: []
     givesItems: []
@@ -294,13 +320,13 @@ MonoBehaviour:
     - letter_4
     givesChapter: 6
   - id: M13
-    title: "The Water Comes Back"
+    title: "03:33 — The Door Closes"
     side: 0
     district: D12
     x: 0
     z: 0
-    objective: "Reach the {D12} before 03:30"
-    card: "The gate is weeping. The {tallyman} sets his slate down in front of you, one stroke short, and holds out the chalk. The ledger lies open beside him."
+    objective: "Choose an ending"
+    card: "Three knocks come from outside. Destroy the last {yumeMochi}, give it away, or eat it. On NG+, the word TOGETHER is another choice."
     play: ""
     unease: ""
     isPromise: 0
@@ -312,22 +338,25 @@ MonoBehaviour:
     - letter_2
     - letter_3
     - letter_4
+    - core_choice_made
     needsSky: RedWater
+    minMinute: 1653
     givesMet: []
     givesItems: []
     givesFlags:
     - finale
     givesChapter: 0
+    firesAnywhere: 1
   - id: S01
-    title: "Paper Regatta"
+    title: "A Paper Boat"
     side: 1
     district: D04
     x: 30
     z: -30
     objective: ""
     card: ""
-    play: "Fold a boat from a blank telegram and race it down the millrace against six others, steering with the sluice handles."
-    unease: "Seven boats set off. Eight cross the line, and the eighth is dry."
+    play: "Fold a paper boat and race it along the canal."
+    unease: "Eight boats cross the line. The eighth is dry."
     isPromise: 1
     needsChapter: 2
     needsMet: []
@@ -347,8 +376,8 @@ MonoBehaviour:
     z: 22
     objective: ""
     card: ""
-    play: "Throw parcels into the right pigeonholes as the belt speeds up. {odile} keeps score and heckles."
-    unease: "The last parcel is addressed to you, in the handwriting you had when you were six."
+    play: "Sort blank notes into the right slots."
+    unease: "The last note is addressed to you in your own handwriting."
     isPromise: 0
     needsChapter: 2
     needsMet:
@@ -368,8 +397,8 @@ MonoBehaviour:
     z: -40
     objective: ""
     card: ""
-    play: "{corin} shakes the branches. Catch falling cherries in your hat; the gold ones count double."
-    unease: "{corin} thanks you and climbs down. The branch goes on shaking."
+    play: "Catch falling blossom beneath the old tree."
+    unease: "The branch keeps shaking after you let go."
     isPromise: 1
     needsChapter: 2
     needsMet:
@@ -382,15 +411,15 @@ MonoBehaviour:
     givesFlags: []
     givesChapter: 0
   - id: S04
-    title: "Eel Tickling"
+    title: "Canal Listening"
     side: 1
     district: D08
     x: -10
     z: 30
     objective: ""
     card: ""
-    play: "{wenna} teaches you to catch eels by hand: stay low, move slowly, grab on the third ripple."
-    unease: "Every eel turns to point upstream, towards the dam, and holds still."
+    play: "Listen for the canal beneath the reeds."
+    unease: "Every ripple points upstream and holds still."
     isPromise: 1
     needsChapter: 3
     needsMet:
@@ -403,15 +432,15 @@ MonoBehaviour:
     givesFlags: []
     givesChapter: 0
   - id: S05
-    title: "Window Band"
+    title: "Window Chime"
     side: 1
     district: D02
     x: 20
     z: 14
     objective: ""
     card: ""
-    play: "Tap on seven lit windows to play a tune. Get it right and the whole row joins in."
-    unease: "The row plays the tune back with one extra note, from a house with no windows."
+    play: "Tap seven lit windows in a quiet pattern."
+    unease: "The row plays one extra note from a house with no windows."
     isPromise: 0
     needsChapter: 2
     needsMet: []
@@ -424,15 +453,15 @@ MonoBehaviour:
     givesFlags: []
     givesChapter: 0
   - id: S06
-    title: "Biggest Marrow"
+    title: "The Empty Scale"
     side: 1
     district: D05
     x: 0
     z: 34
     objective: ""
     card: ""
-    play: "Haul absurd vegetables on to the scales and stack them to beat the standing record."
-    unease: "Step on the scale yourself. It gives your weight, then slowly begins to count down."
+    play: "Step on the scale and read your weight."
+    unease: "The scale counts down instead of up."
     isPromise: 0
     needsChapter: 3
     needsMet: []
@@ -444,15 +473,15 @@ MonoBehaviour:
     givesFlags: []
     givesChapter: 0
   - id: S07
-    title: "Funicular Bell Code"
+    title: "The Last Crossing"
     side: 1
     district: D01
     x: 30
     z: 10
     objective: ""
     card: ""
-    play: "Learn the brakeman's bell signals and send a toy car up and down the slope without spilling its tea."
-    unease: "The top station rings back. Nobody has lived up there since the flood."
+    play: "Cross the rails without ringing a false chime."
+    unease: "The top station rings back. Nobody lives there."
     isPromise: 0
     needsChapter: 2
     needsMet: []
@@ -465,15 +494,15 @@ MonoBehaviour:
     givesFlags: []
     givesChapter: 0
   - id: S08
-    title: "Bandstand Waltz"
+    title: "The Bandstand"
     side: 1
     district: D03
     x: 34
     z: 40
     objective: ""
     card: ""
-    play: "Wind the gramophone and learn four dance steps from the painted footprints on the boards."
-    unease: "When the record ends there are two sets of wet footprints. You were alone."
+    play: "Listen to the empty bandstand."
+    unease: "Two sets of wet footprints remain. You were alone."
     isPromise: 1
     needsChapter: 3
     needsMet: []
@@ -486,15 +515,15 @@ MonoBehaviour:
     givesFlags: []
     givesChapter: 0
   - id: S09
-    title: "Rope Swing"
+    title: "The Rope Walk"
     side: 1
     district: D06
     x: 0
     z: 0
     objective: ""
     card: ""
-    play: "Ride the rope walk's trolley from end to end, ducking and grabbing brass tags for speed."
-    unease: "The trolley rolls back on its own, slowed by the weight of a passenger."
+    play: "Cross the rope walk and keep your balance."
+    unease: "The trolley rolls back with the weight of a passenger."
     isPromise: 0
     needsChapter: 4
     needsMet: []
@@ -506,15 +535,15 @@ MonoBehaviour:
     givesFlags: []
     givesChapter: 0
   - id: S10
-    title: "Soap Boat Derby"
+    title: "The Steam Bath"
     side: 1
     district: D07
     x: -30
     z: 24
     objective: ""
     card: ""
-    play: "Pilot a soap dish across the great bath through steam, jets and rubber ducks."
-    unease: "The steam clears. The tide mark on the wall is far above your head, and still wet."
+    play: "Walk through the bathhouse steam."
+    unease: "The tide mark is far above your head and still wet."
     isPromise: 1
     needsChapter: 5
     needsMet:
@@ -527,15 +556,15 @@ MonoBehaviour:
     givesFlags: []
     givesChapter: 0
   - id: S11
-    title: "Echo Quarry"
+    title: "The Quarry Echo"
     side: 1
     district: D11
     x: -40
     z: -30
     objective: ""
     card: ""
-    play: "Shout into the quarry and time the echoes to knock tin cans off the ledges."
-    unease: "The final echo arrives before you shout."
+    play: "Answer the quarry with a quiet voice."
+    unease: "The final echo arrives before you speak."
     isPromise: 0
     needsChapter: 5
     needsMet: []
@@ -554,8 +583,8 @@ MonoBehaviour:
     z: -20
     objective: ""
     card: ""
-    play: "Run the switchboard for a minute: plug callers together and listen to them bicker."
-    unease: "One line has been open since 1961. On it, someone is breathing in time with you."
+    play: "Listen to the radio between stations."
+    unease: "One line has been open since 22:47. Someone breathes with you."
     isPromise: 1
     needsChapter: 5
     needsMet:
@@ -575,8 +604,8 @@ MonoBehaviour:
     z: -30
     objective: ""
     card: ""
-    play: "Lead a cloud of pale moths from lamp to lamp to light the chapel path."
-    unease: "They settle on the wall in the shape of a doorway. It has a handle."
+    play: "Lead the pale moths to the chapel path."
+    unease: "They settle in the shape of a doorway."
     isPromise: 1
     needsChapter: 4
     needsMet:
@@ -596,7 +625,7 @@ MonoBehaviour:
     z: -30
     objective: ""
     card: ""
-    play: "Put on a puppet show against the glasshouse with your lamp and whatever is on the bench."
+    play: "Make a small shadow puppet show."
     unease: "The audience claps. There is one shadow more than there are puppets."
     isPromise: 0
     needsChapter: 4
@@ -609,15 +638,15 @@ MonoBehaviour:
     givesFlags: []
     givesChapter: 0
   - id: S15
-    title: "Kite off the Gantry"
+    title: "The Kite"
     side: 1
     district: D06
     x: -40
     z: -24
     objective: ""
     card: ""
-    play: "Fly a tarred-paper kite off the loading gantry and thread it through the wire hoops."
-    unease: "The string goes slack, but the kite stays up. Something is holding it."
+    play: "Fly a paper kite above the gantry."
+    unease: "The string goes slack, but the kite stays up. Something holds it."
     isPromise: 0
     needsChapter: 4
     needsMet: []
@@ -637,8 +666,8 @@ MonoBehaviour:
     z: -10
     objective: ""
     card: ""
-    play: "Write a short letter and post it. It is read aloud in the ending."
-    unease: "The box is already full. The top envelope is yours, and it has been opened."
+    play: "Write a wish and leave it at the Door."
+    unease: "The box is already full. The top envelope has been opened."
     isPromise: 1
     needsChapter: 4
     needsMet: []
@@ -650,61 +679,282 @@ MonoBehaviour:
     givesItems: []
     givesFlags: []
     givesChapter: 0
+  # Optional Drive 21 beats. These are separate from the locked main/side events:
+  # walking to one and pressing Interact records its flag and, when present, plays its scene.
+  hints:
+  - id: X01
+    district: D04
+    x: 45
+    z: 35
+    title: "Eight carved desk words"
+    text: "Eight different words are carved into the desk. One is still legible: ALONE."
+    chapter: 2
+    flag: twist_T1_hint_1
+  - id: X02
+    district: D09
+    x: -35
+    z: -35
+    title: "Initials on the stones"
+    text: "The stones carry initials from earlier children, not one family."
+    chapter: 2
+    flag: twist_T1_hint_2
+  - id: X03
+    district: D03
+    x: -45
+    z: 35
+    title: "The shopkeeper's line"
+    text: "The shopkeeper says, \"You look like the last one,\" before you give your name."
+    chapter: 2
+    flag: twist_T1_hint_3
+  - id: X04
+    district: D01
+    x: -35
+    z: -25
+    title: "Older cracks in the chime"
+    text: "Inside Tobi's new crack is an older crack. It was here before tonight."
+    chapter: 1
+    flag: twist_T2_hint_1
+  - id: X05
+    district: D02
+    x: -35
+    z: 35
+    title: "A street he should not know"
+    text: "Tobi names a street he has never shown you, then flinches before the shrine chime."
+    chapter: 2
+    flag: twist_T2_hint_2
+  - id: X06
+    district: D09
+    x: 45
+    z: 35
+    title: "The shrine flinch"
+    text: "Tobi knows this chime too well. The crack is old; some of his memory is remembering."
+    chapter: 3
+    flag: twist_T2_hint_3
+  - id: X07
+    district: D10
+    x: -40
+    z: 35
+    title: "A future birthday in the glass"
+    text: "For one frame the glass holds a birthday candle. It shows a future Ren has not lived."
+    chapter: 3
+    flag: twist_T3_hint_1
+  - id: X08
+    district: D11
+    x: 40
+    z: 35
+    title: "A memory with a future cost"
+    text: "Tobi says, \"Every memory you eat, he gets a little more of me.\" The Tallyman moves more like Ren."
+    chapter: 4
+    flag: twist_T3_hint_2
+  - id: X09
+    district: D12
+    x: -50
+    z: 20
+    title: "Three knocks"
+    text: "Three faint knocks come from outside the Door. The countdown is holding something back."
+    chapter: 3
+    flag: twist_T4_hint_1
+  - id: X10
+    district: D08
+    x: 45
+    z: -35
+    title: "Three knocks at 03:33"
+    text: "Three knocks come after a silence. TONIGHT, Ren WILL PASS means pass through, not pass a test."
+    chapter: 4
+    flag: twist_T4_hint_2
+  - id: X11
+    district: D01
+    x: 40
+    z: -30
+    title: "The save chime has a cracked partial"
+    text: "Under the save chime is a second, cracked note. The happy room is listening."
+    chapter: 1
+    flag: twist_T5_hint_1
+  - id: X12
+    district: D01
+    x: -40
+    z: 30
+    title: "A second cup"
+    text: "A second cup is on the table. The furniture has moved a centimetre since your last visit."
+    chapter: 1
+    flag: twist_T5_hint_2
+  - id: X13
+    district: D09
+    x: -45
+    z: 30
+    title: "A syllable in the static"
+    text: "The radio static occasionally forms a syllable. It knows more than Ren told anyone."
+    chapter: 3
+    flag: twist_T6_hint_1
+  - id: X14
+    district: D02
+    x: 40
+    z: -35
+    title: "The broken window"
+    text: "The caller mentions the window Ren broke in CS-00, a detail he never told anyone."
+    chapter: 3
+    flag: twist_T6_hint_2
+  - id: X15
+    district: "D00"
+    x: 0
+    z: 0
+    title: "Return home after the second memory"
+    text: "The room is mechanically safe, but the happy place was never truly safe."
+    chapter: 2
+    needsYumeMochi: 2
+    needsFlags:
+    - twist_T5_hint_1
+    - twist_T5_hint_2
+    flag: twist_T5_reveal
+    scene: cs03b
+    entryTrigger: 1
+  - id: X16
+    district: "D08"
+    x: 0
+    z: 0
+    title: "Answer the radio in Part 2"
+    text: "The voice knew the broken window. This call is not only a call."
+    chapter: 4
+    needsFlags:
+    - "school_done"
+    - "twist_T6_hint_1"
+    - "twist_T6_hint_2"
+    flag: twist_T6_reveal
+    scene: cs05b
+    activationFlag: "radio_activated"
+  - id: X17
+    district: D10
+    x: 40
+    z: -35
+    title: "A note in your handwriting"
+    text: "You came back. They all come back. The Door remembers your earlier night."
+    chapter: 1
+    flag: twist_T7_hint_1
+    ngPlusOnly: 1
+  - id: X18
+    district: D11
+    x: 40
+    z: -35
+    title: "A reflection one step late"
+    text: "Your reflection lags behind you. The orchard on the title screen is worse than before."
+    chapter: 1
+    flag: twist_T7_hint_2
+    ngPlusOnly: 1
+  - id: X19
+    district: D10
+    x: -40
+    z: -35
+    title: "The fifth Yume-mochi"
+    text: "A fifth Yume-mochi is waiting on the table. It was not here on the first night."
+    chapter: 1
+    flag: twist_T7_hint_3
+    ngPlusOnly: 1
+  - id: X20
+    district: D03
+    x: -60
+    z: -50
+    title: "The first Yume-mochi"
+    text: "A Yume-mochi sits on the terrace. Eating it deletes a future, not merely feeds the Shadow."
+    chapter: 1
+    flag: yumeMochi_1_eaten
+    futureObject: future-first
+  - id: X21
+    district: D05
+    x: 50
+    z: -45
+    title: "The second Yume-mochi"
+    text: "The market stall has no vendor. The second memory is still warm."
+    chapter: 2
+    flag: yumeMochi_2_eaten
+    futureObject: future-second
+  - id: X22
+    district: D07
+    x: 45
+    z: 40
+    title: "The third Yume-mochi"
+    text: "The bathhouse mirror shows a birthday that has not happened yet."
+    chapter: 3
+    flag: yumeMochi_3_eaten
+    futureObject: future-third
+  - id: X23
+    district: D12
+    x: 45
+    z: -20
+    title: "The fourth Yume-mochi"
+    text: "At the Dam Gate, the last ordinary memory waits to be eaten."
+    chapter: 4
+    flag: yumeMochi_4_eaten
+    futureObject: future-fourth
+  - id: X24
+    district: D10
+    x: 0
+    z: -45
+    title: "The fifth Yume-mochi on NG+"
+    text: "On this return, a fifth future is waiting. The Door remembers that you came back."
+    chapter: 1
+    flag: yumeMochi_5_eaten
+    futureObject: future-fifth
+    ngPlusOnly: 1
   chapters:
   - id: CH01
     title: "The Door Opens"
     part: 1
     startMinute: 1367
-    endMinute: 1470
+    endMinute: 1410
     events:
     - M01
     - M02
-    - M03
-    - M04
     oppressionZones:
     - home_street_last_40m
+
   - id: CH02
-    title: "The First Memory"
+    title: "The First Yume-mochi"
     part: 1
     startMinute: 1410
     endMinute: 1470
     events:
-    - M05
-    - M06
+    - M03
+    - M04
+    - M08
     oppressionZones: []
+
   - id: CH03
-    title: "The School"
+    title: "The School at 00:45"
     part: 2
-    startMinute: 1470
+    startMinute: 1485
     endMinute: 1515
     events:
-    - M07
-    - M08
+    - M05
     oppressionZones:
     - school_corridor_to_basement
+
   - id: CH04
-    title: "The Radio"
+    title: "The Radio and the Replica Home"
     part: 2
     startMinute: 1515
     endMinute: 1560
     events:
-    - M09
-    - M10
+    - M06
+    - M07
     oppressionZones:
     - canal_after_0200
+
   - id: CH05
-    title: "The Core"
+    title: "The Core and Endings"
     part: 2
     startMinute: 1560
-    endMinute: 1593
+    endMinute: 1653
     events:
+    - M09
+    - M10
     - M11
     - M12
     - M13
     oppressionZones: []
+
   twists:
   - id: T1
-    title: "Not the First Word"
+    title: "Ren Is Not the First Child"
     chapter: 2
     foreshadowFlags:
     - twist_T1_hint_1
@@ -713,7 +963,7 @@ MonoBehaviour:
     mechanic: ""
     ngPlusOnly: 0
   - id: T2
-    title: "The Companion Has Been Here Before"
+    title: "Tobi Has Been to Nowhere Before"
     chapter: 4
     foreshadowFlags:
     - twist_T2_hint_1
@@ -728,11 +978,11 @@ MonoBehaviour:
     - twist_T3_hint_1
     - twist_T3_hint_2
     cutscene: cs07
-    mechanic: "dorayaki_future_cost"
+    mechanic: "yumeMochi_future_cost"
     ngPlusOnly: 0
   - id: T4
-    title: "0333 Is a Knock from Outside"
-    chapter: 3
+    title: "03:33 Is a Knock from Outside"
+    chapter: 5
     foreshadowFlags:
     - twist_T4_hint_1
     - twist_T4_hint_2
@@ -749,7 +999,7 @@ MonoBehaviour:
     mechanic: "furniture_drift"
     ngPlusOnly: 0
   - id: T6
-    title: "The Voice Knew Too Much"
+    title: "Kairo Knows the Window Memory"
     chapter: 4
     foreshadowFlags:
     - twist_T6_hint_1
@@ -758,13 +1008,13 @@ MonoBehaviour:
     mechanic: ""
     ngPlusOnly: 0
   - id: T7
-    title: "The Door Remembers You"
+    title: "The Door Remembers the Player"
     chapter: 6
     foreshadowFlags:
     - twist_T7_hint_1
     - twist_T7_hint_2
-    cutscene: cs00
-    mechanic: "ng_plus_fifth_dorayaki"
+    cutscene: cs08
+    mechanic: "ng_plus_fifth_yumeMochi"
     ngPlusOnly: 1
   episodes:
   - id: EP-00
@@ -785,16 +1035,194 @@ MonoBehaviour:
     word: NOTHING
     townMutations:
     - buildings_without_interiors
+  cutsceneTriggers:
+  - id: CS-00
+    scene: "cs00"
+    eventId: ""
+    title: "Prologue"
+    district: D01
+    minute: 1332
+    part: 1
+    seconds: 40
+    automatic: 0
+    autosaveAfter: 0
+    requiresFlags: []
+    choices: []
+    ending: ""
+  - id: CS-01
+    scene: "cs01"
+    eventId: M01
+    title: "The Step"
+    district: D01
+    minute: 1367
+    part: 1
+    seconds: 90
+    automatic: 0
+    autosaveAfter: 1
+    requiresFlags: []
+    choices: []
+    ending: ""
+  - id: CS-02
+    scene: "cs02"
+    eventId: M02
+    title: "First Sighting"
+    district: "D01"
+    minute: 1370
+    part: 1
+    seconds: 60
+    automatic: 1
+    autosaveAfter: 1
+    requiresFlags:
+    - opening_done
+    choices: []
+    ending: ""
+  - id: CS-03
+    scene: "cs03"
+    eventId: M03
+    title: "The First Yume-mochi"
+    district: "D02"
+    minute: 1380
+    part: 1
+    seconds: 75
+    automatic: 1
+    autosaveAfter: 1
+    requiresFlags:
+    - street_seen
+    choices: []
+    ending: ""
+  - id: CS-03B
+    scene: "cs03b"
+    eventId: ""
+    title: "The Happy Room"
+    district: "D00"
+    minute: -1
+    part: 1
+    seconds: 60
+    automatic: 0
+    autosaveAfter: 1
+    requiresFlags:
+    - twist_T5_hint_1
+    - twist_T5_hint_2
+    choices: []
+    ending: ""
+    hintId: "X15"
+  - id: PART-1-END
+    scene: "cs00b"
+    eventId: M08
+    title: "Part 1 ends"
+    district: D01
+    minute: 1470
+    part: 1
+    seconds: 8.0
+    automatic: 1
+    autosaveAfter: 1
+    requiresFlags: []
+    choices: []
+    ending: ""
+  - id: CS-04
+    scene: "cs04"
+    eventId: M05
+    title: "The School"
+    district: "D03"
+    minute: 1485
+    part: 2
+    seconds: 80
+    automatic: 1
+    autosaveAfter: 1
+    requiresFlags:
+    - part_one_done
+    choices: []
+    ending: ""
+  - id: CS-05
+    scene: "cs05"
+    eventId: M06
+    title: "The Radio"
+    district: "D08"
+    minute: 1515
+    part: 2
+    seconds: 90
+    automatic: 1
+    autosaveAfter: 1
+    requiresFlags:
+    - school_done
+    choices: []
+    ending: ""
+  - id: CS-05B
+    scene: "cs05b"
+    eventId: ""
+    title: "The Radio Knows"
+    district: "D08"
+    minute: -1
+    part: 2
+    seconds: 45
+    automatic: 0
+    autosaveAfter: 1
+    requiresFlags:
+    - "school_done"
+    - "twist_T6_hint_1"
+    - "twist_T6_hint_2"
+    choices: []
+    ending: ""
+    hintId: "X16"
+  - id: CS-06
+    scene: "cs06"
+    eventId: M07
+    title: "The Gadgets That Lie"
+    district: "D04"
+    minute: 1545
+    part: 2
+    seconds: 70
+    automatic: 1
+    autosaveAfter: 1
+    requiresFlags:
+    - radio_done
+    choices: []
+    ending: ""
+  - id: CS-07
+    scene: "cs07"
+    eventId: M11
+    title: "The Core"
+    district: D10
+    minute: 1575
+    part: 2
+    seconds: 120
+    automatic: 1
+    autosaveAfter: 1
+    requiresFlags:
+    - gadgets_done
+    choices:
+    - DESTROY
+    - GIVE
+    - EAT
+    - TOGETHER
+    ending: ""
+  - id: CS-08
+    scene: "cs08"
+    eventId: ""
+    title: "Endings"
+    district: D12
+    minute: 1653
+    part: 2
+    seconds: 60
+    automatic: 0
+    autosaveAfter: 1
+    requiresFlags:
+    - finale
+    choices:
+    - A
+    - B
+    - C
+    - D
+    ending: ""
   openingScenes:
   - cs00
   - cs01
   scaresPart1:
   - lamp_dies
   - window_face
-  - under_ferry
-  - mill_wheel
-  - telephone_breath
-  - funicular_fall
+  - wrong_chime
+  - first_sighting
+  - flashlight_dies
   scaresPart2:
   - tower_drop
   - steam_hands
@@ -802,3 +1230,4 @@ MonoBehaviour:
   - exchange_chair
   - quarry_echo
   - dam_ledger
+  - three_knocks

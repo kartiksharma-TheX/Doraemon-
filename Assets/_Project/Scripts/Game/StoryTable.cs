@@ -11,6 +11,8 @@ namespace Nightpost.Game
         public ChapterRow[] chapters = System.Array.Empty<ChapterRow>();
         public TwistRow[] twists = System.Array.Empty<TwistRow>();
         public EpisodeRow[] episodes = System.Array.Empty<EpisodeRow>();
+        public ExpansionHintRow[] hints = System.Array.Empty<ExpansionHintRow>();
+        public CutsceneTriggerRow[] cutsceneTriggers = System.Array.Empty<CutsceneTriggerRow>();
         public string[] scaresPart1, scaresPart2;
         /// <summary>The scenes a new game opens with, in order.</summary>
         public string[] openingScenes;

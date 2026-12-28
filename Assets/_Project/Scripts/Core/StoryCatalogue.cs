@@ -56,11 +56,8 @@ namespace Nightpost.Core
         }
 
         /// <summary>
-        /// Makes a story told of the scenes watched to the end on this machine, as a new game is told of them. A save does not list them, and neither does a save made in the town:
-        /// the town begins with the first beat. So in a story whose opening scenes are over, the first beat has happened, whether a save lists it or not, and all that it gives is held.
-        /// A story told of nothing has watched none of them, so there the first beat is still to come, whatever is in hand. It happens without being announced:
-        /// it is no news. The caller that then loads a save says so, with firstBeatHasHappened in GateBoard.Restore: nothing of it is kept here.
-        /// Says whether it made the first beat happen.
+        /// Says whether the town's first beat has already happened from the opening scene state. Save restore supplies either current-run scene history or the
+        /// explicit legacy DeviceSeen migration. Rewards already in hand are evidence of that handoff, not a reason to grant them twice or show a new card.
         /// </summary>
         public static bool TownBeginsWithTheFirstBeat(StoryState s)
         {
@@ -69,8 +66,10 @@ namespace Nightpost.Core
             foreach (var e in OpeningEvents)
             {
                 if (e.Gate.ScenesOver.Length == 0 || !e.FiresAnywhere || !GateBoard.ScenesAreOver(e.Gate, s) || !e.Gate.IsOpen(s)) continue;
-                if (e.AlreadyGiven(s)) continue; // in hand already, and not by this: it was not given twice
-                e.Grant(s);
+                // Rewards already in hand are evidence that the town's first
+                // beat happened; do not grant them twice, but do not report the
+                // handoff as a new card either.
+                if (!e.AlreadyGiven(s)) e.Grant(s);
                 madeItHappen = true;
             }
             return madeItHappen;
@@ -114,7 +113,10 @@ namespace Nightpost.Core
             scares2 = data.ScaresPart2;
             // The events the opening is: everything that waits for one of its scenes, or must have one watched, and anything carried on from one. The first of them opens the story.
             var tied = new List<StoryEvent>();
-            foreach (var e in main) if (WaitsFor(data, e.Gate) || !string.IsNullOrEmpty(e.Scene)) tied.Add(e);
+            // Only events that wait for the opening belong to OpeningEvents. Other
+            // scene-bearing events are linked through CutsceneTriggerRow.eventId;
+            // treating all of them as opening events would weaken the opening law.
+            foreach (var e in main) if (WaitsFor(data, e.Gate)) tied.Add(e);
             var order = new Dictionary<string, int>();
             for (int i = 0; i < data.Events.Length; i++) order[data.Events[i].id] = i;
             tied.Sort((a, b) => order[a.Id].CompareTo(order[b.Id])); // in the order of the story table
@@ -172,6 +174,7 @@ namespace Nightpost.Core
                 {
                     MinChapter = r.needsChapter, Met = r.needsMet, Items = r.needsItems, Flags = r.needsFlags,
                     Sky = string.IsNullOrEmpty(r.needsSky) ? (SkyPhase?)null : (SkyPhase)Enum.Parse(typeof(SkyPhase), r.needsSky),
+                    MinMinute = r.minMinute,
                     Watched = r.needsSeen, ScenesOver = r.needsSeenOver
                 },
                 GivesMet = r.givesMet, GivesItems = r.givesItems, GivesChapter = r.givesChapter
@@ -179,7 +182,7 @@ namespace Nightpost.Core
         }
     }
 
-    public enum Ending { Delivered, Miscounted, Counted }
+    public enum Ending { Delivered, Miscounted, Counted, Released }
 
     public static class EndingRules
     {
@@ -189,9 +192,11 @@ namespace Nightpost.Core
         /// Delivered: four or more promises kept. Miscounted: the ledger is burned instead.
         /// Counted: anything else, or running out of time.
         /// </summary>
-        public static Ending Resolve(StoryState s, bool burnedLedger, bool outOfTime)
+        public static Ending Resolve(StoryState s, bool burnedLedger, bool outOfTime, bool together = false)
         {
             if (outOfTime || !s.Flags.Contains("finale")) return Ending.Counted;
+            // Ending D is a separate, NG+-only choice: TOGETHER is not an escape word.
+            if (together && s.Flags.Contains("ng_plus")) return Ending.Released;
             if (burnedLedger) return Ending.Miscounted;
             int kept = 0;
             foreach (var f in s.Flags) if (f.StartsWith("promise_", System.StringComparison.Ordinal)) kept++;

@@ -622,7 +622,6 @@
         -100,
         2.5,
         0,
-        -5,
         -5
       ]
     },
@@ -960,6 +959,27 @@
       "at": 85.0,
       "until": 89.0,
       "style": "title"
+    },
+    {
+      "line": "cs01.backwards",
+      "speaker": "narration",
+      "at": 55.0,
+      "until": 60.0,
+      "style": "line"
+    },
+    {
+      "line": "cs01.tallyman",
+      "speaker": "shadow",
+      "at": 65.0,
+      "until": 72.0,
+      "style": "line"
+    },
+    {
+      "line": "cs01.chime",
+      "speaker": "companion",
+      "at": 73.0,
+      "until": 78.0,
+      "style": "line"
     }
   ],
   "whiteTimes": [
@@ -993,5 +1013,7 @@
     0,
     1,
     1
-  ]
+  ],
+  "title": "CS-01 — The Step",
+  "trigger": "Part 1 start; 22:47"
 }

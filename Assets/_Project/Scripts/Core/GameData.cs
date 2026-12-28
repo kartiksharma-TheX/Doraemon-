@@ -42,6 +42,8 @@ namespace Nightpost.Core
         public int needsChapter;
         public string[] needsMet = Array.Empty<string>(), needsItems = Array.Empty<string>(), needsFlags = Array.Empty<string>();
         public string needsSky = "";
+        /// <summary>Earliest Door-clock minute at which this event may fire. Negative means no additional time gate.</summary>
+        public float minMinute = -1;
         public string[] givesMet = Array.Empty<string>(), givesItems = Array.Empty<string>(), givesFlags = Array.Empty<string>();
         public int givesChapter;
         /// <summary>The cutscene the event belongs to, or "" for none. When that scene is over, watched or skipped, this event has fired, wherever the player is.</summary>
@@ -54,6 +56,25 @@ namespace Nightpost.Core
         public string[] needsSeenOver = Array.Empty<string>();
         /// <summary>True when it fires wherever the player is, once its conditions hold, without their going to its place.</summary>
         public bool firesAnywhere;
+    }
+
+    /// <summary>A locked cutscene trigger. Fixed rows use story-clock minutes after midnight; expansion rows use -1.</summary>
+    [Serializable]
+    public sealed class CutsceneTriggerRow
+    {
+        public string id = "", scene = "", title = "", district = "";
+        /// <summary>The main event completed by this scene, or empty for a pure presentation/boundary row.</summary>
+        public string eventId = "";
+        /// <summary>Optional expansion interaction that owns a presentation scene (CS-03B/CS-05B).</summary>
+        public string hintId = "";
+        public float minute = -1;
+        public int part;
+        public float seconds;
+        public bool automatic;
+        /// <summary>Whether this scene writes the autosave when its playback ends.</summary>
+        public bool autosaveAfter;
+        public string[] requiresFlags = Array.Empty<string>(), choices = Array.Empty<string>();
+        public string ending = "";
     }
 
     /// <summary>
@@ -69,8 +90,12 @@ namespace Nightpost.Core
         public ChapterRow[] Chapters = Array.Empty<ChapterRow>();
         public TwistRow[] Twists = Array.Empty<TwistRow>();
         public EpisodeRow[] Episodes = Array.Empty<EpisodeRow>();
+        /// <summary>Optional interactable foreshadowing/reveal beats; separate from locked events.</summary>
+        public ExpansionHintRow[] Hints = Array.Empty<ExpansionHintRow>();
+        /// <summary>Drive 24's locked cutscene schedule, kept separate from the legacy event gates.</summary>
+        public CutsceneTriggerRow[] CutsceneTriggers = Array.Empty<CutsceneTriggerRow>();
         public string[] ScaresPart1, ScaresPart2;
-        /// <summary>The scenes a new game opens with. Empty leaves out whichever is missing, so a scene not yet written cannot stop the game from starting.</summary>
+        /// <summary>The scenes a new game opens with, in order. A missing or invalid scene aborts the opening instead of being marked complete.</summary>
         public string[] OpeningScenes = Array.Empty<string>();
         public TextRow[] Names, Lines;
         /// <summary>A line by its key, or null when the tables have none. For text that is part of a sentence which may name an objective or a hint.</summary>

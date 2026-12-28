@@ -43,6 +43,17 @@ namespace Nightpost.Core
                 ofScene[r.scene] = e;
                 if (r.autosaveAfter) saves.Add(r.scene);
             }
+            // Drive 24 rows are the explicit scene-to-event link. Optional
+            // expansion scenes deliberately have no eventId and therefore do
+            // not fire a main beat.
+            foreach (var row in data.CutsceneTriggers ?? Array.Empty<CutsceneTriggerRow>())
+            {
+                if (row == null || string.IsNullOrEmpty(row.scene)) continue;
+                if (row.autosaveAfter) saves.Add(row.scene);
+                if (string.IsNullOrEmpty(row.eventId)) continue;
+                var e = StoryCatalogue.Main == null ? null : Array.Find(StoryCatalogue.Main, m => m.Id == row.eventId);
+                if (e != null) ofScene[row.scene] = e;
+            }
         }
     }
 }

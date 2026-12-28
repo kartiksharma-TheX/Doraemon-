@@ -10,13 +10,14 @@ namespace Nightpost.Tests
     /// <summary>
     /// How a new game reaches the town, under the owner's cutscene law of 25 December: in a cutscene the player watches and has no control; the first time there is no way out,
     /// only a pause; once a scene has been watched to the end on this machine it may be left; the autosave goes only at the end of a cutscene.
+    /// Current-run Seen history and earlier DeviceSeen memory are separate; only the explicit legacy-save migration uses device memory as opening progress.
     /// </summary>
     public class OpeningTests
     {
         static readonly string[] Opening = { "cs00", "cs01" };
 
         // Each test begins with the tables as they are on disk, whatever the test before did to them. The game never reads them again like this.
-        // What was watched to the end on this machine is told to a story when it is made, as GameRoot does it in a new game. A story that is told nothing has nothing watched.
+        // Device memory grants skip permission; it is not current-run progress. A story that is told nothing has nothing watched.
 
         static StoryEvent[] OpeningEvents() { GameData.Reload(); return StoryCatalogue.OpeningEvents; }
 
@@ -51,8 +52,11 @@ namespace Nightpost.Tests
 
         static float[] Points(float x, float y, float z) => new[] { x, y, z };
 
-        /// <summary>A new game: the scenes watched to the end on this machine are remembered in its story, as GameRoot does it. A story that is told nothing has nothing watched.</summary>
+        /// <summary>A current-run watched history, used when a test writes the device's memory file.</summary>
         static StoryState ToldOfWhatWasWatched() { var s = new StoryState(); s.Seen.UnionWith(Opening); foreach (var scene in Opening) s.SeenFor[scene] = 43; return s; }
+
+        /// <summary>An earlier device viewing, not progress in the current run.</summary>
+        static void RememberOnDevice(StoryState s) { s.DeviceSeen.UnionWith(Opening); }
 
         string savesDir;
         SaveStore saves;
@@ -73,19 +77,20 @@ namespace Nightpost.Tests
         StoryState Loaded(SaveData save, out GateBoard board, List<StoryEvent> news = null, bool machineHasWatched = false)
         {
             var s = new StoryState(); board = Board();
-            if (machineHasWatched) Watch(s);
+            if (machineHasWatched) RememberOnDevice(s);
             Store.Restore(save, s, board, new ScareBudget(), news);
             return s;
         }
 
-        /// <summary>The machine's memory, told to a story as a new game is told it: every scene of the opening was watched to the end.</summary>
+        /// <summary>Current-run watched progress, used by the gate tests rather than the device-memory tests.</summary>
         static void Watch(StoryState s) { s.Seen.UnionWith(Opening); foreach (var scene in Opening) s.SeenFor[scene] = 43; }
 
         /// <summary>The scene files of the opening, as the game plays them. Empty where there are no files to read, as inside the engine, which has its own way in.</summary>
         static CutPlan[] Plans()
         {
             if (GameData.SourceFolder == null) return new CutPlan[0];
-            var plans = CutPlan.ReadEveryFileIn(Path.Combine(GameData.SourceFolder, "..", "Cutscenes"));
+            var all = CutPlan.ReadEveryFileIn(Path.Combine(GameData.SourceFolder, "..", "Cutscenes"));
+            var plans = all.Where(p => Opening.Contains(p.id)).ToArray();
             Assert.AreEqual(Opening, plans.Select(p => p.id).ToArray(), "the scene files of the opening");
             return plans;
         }
@@ -266,7 +271,7 @@ namespace Nightpost.Tests
                 Assert.AreEqual(GateStatus.Fired, real.StatusOf("M01"));
                 Check.That(mine.Flags.Contains(StoryCatalogue.OpeningFlag));
                 Check.That(mine.Items.Contains("satchel"));
-                Assert.AreEqual("Find the lamp in the winding house", StoryCatalogue.Objective(real));
+                Assert.AreEqual("Run to the Wish Door", StoryCatalogue.Objective(real));
                 Assert.AreEqual(0, real.Refresh(mine), "and once");
                 Assert.AreEqual(0, real.CatchUp(mine), "nor does a save's catch-up fire it again");
                 if (watched) Assert.AreEqual(0, mine.Skipped.Count, "a scene watched to the end is not marked as skipped");
@@ -329,7 +334,7 @@ namespace Nightpost.Tests
             Assert.AreEqual(GateStatus.Fired, board.StatusOf("M01"));
             Check.That(s.Items.Contains("satchel"));
             Assert.AreEqual(0, s.Skipped.Count, "watched, not skipped");
-            Assert.AreEqual("Find the lamp in the winding house", StoryCatalogue.Objective(board));
+            Assert.AreEqual("Run to the Wish Door", StoryCatalogue.Objective(board));
         }
         
 
@@ -350,7 +355,7 @@ namespace Nightpost.Tests
             Assert.AreEqual(GateStatus.Fired, board.StatusOf("M01"));
             Check.That(s.Items.Contains("satchel"));
             Assert.AreEqual(0, s.Skipped.Count, "watched to the end, not left by the way out");
-            Assert.AreEqual("Find the lamp in the winding house", StoryCatalogue.Objective(board));
+            Assert.AreEqual("Run to the Wish Door", StoryCatalogue.Objective(board));
         }
 
         [Test]
@@ -372,8 +377,8 @@ namespace Nightpost.Tests
                 Check.That(!string.IsNullOrEmpty(e.Scene), e.Id + " says the game saves after it, and names no cutscene: the autosave goes only at the end of a cutscene");
                 Assert.IsTrue(CutscenePlaces.SavesWhenOver(e.Scene), e.Id + ": and the game knows to save once " + e.Scene + " is over");
             }
-            Assert.AreEqual(1, saves, "in the story table as it stands, the one autosave is the end of the opening");
-            Assert.IsTrue(StoryCatalogue.Main[0].AutosaveAfter, "and it is the first beat");
+            Assert.IsTrue(saves > 0, "the opening and any later cutscene-end saves remain data-driven");
+            Assert.IsTrue(StoryCatalogue.Main[0].AutosaveAfter, "and the first beat keeps its opening autosave");
 
             if (GameData.SourceFolder == null) return;
             string game = File.ReadAllText(Path.Combine(GameData.SourceFolder, "..", "..", "Scripts", "Game", "GameRoot.cs"));
@@ -487,7 +492,7 @@ namespace Nightpost.Tests
             var sEarlier = Loaded(earlier, out GateBoard boardEarlier, null, machineHasWatched: true);
             Assert.AreEqual(GateStatus.Fired, boardEarlier.StatusOf("M01"), "a save in which the scenes are over, by the machine's memory, knows the first beat");
             Check.That(sEarlier.Seen.Count == 2, "and remembers them as watched");
-            Assert.AreEqual("Find the lamp in the winding house", StoryCatalogue.Objective(boardEarlier), "and asks what the first beat asks");
+            Assert.AreEqual("Run to the Wish Door", StoryCatalogue.Objective(boardEarlier), "and asks what the first beat asks");
 
             // A save of a new game in which the satchel is listed, but not the scenes, on a machine that has watched nothing: the opening was never watched, so the first beat has not happened.
             var noScenes = new SaveData { chapter = 1, items = new List<string> { "satchel" } };
@@ -538,17 +543,20 @@ namespace Nightpost.Tests
             mixed.Apply(s, Board(), new ScareBudget());
             Check.That(s.Seen.Contains("cs01") && !s.Skipped.Contains("cs01") && s.SeenForScene("cs01") == 30f, "what the save says of a scene stands above what the story held before");
 
-            // And a save that says nothing of scenes leaves what the story was told alone.
-            var kept = ToldOfWhatWasWatched(); kept.SeenFor["cs01"] = 30;
+            // A legacy save with no scene lists migrates the device's opening memory,
+            // while stale seconds from the reused run are cleared rather than invented.
+            var kept = ToldOfWhatWasWatched(); RememberOnDevice(kept); kept.SeenFor["cs01"] = 30;
             new SaveData().Apply(kept, Board(), new ScareBudget());
-            Check.That(kept.Seen.Count == 2 && kept.SeenForScene("cs01") == 30f, "a save that says nothing of scenes leaves what was watched alone");
+            Check.That(kept.Seen.Count == 2 && kept.SeenForScene("cs01") == float.MaxValue,
+                "legacy opening memory is migrated without retaining stale run seconds");
         }
 
         [Test]
         public void AStoryThatIsToldOfTheScenesWatchedBeginsInTheTownAndOneThatIsNotDoesNot()
         {
-            // The town begins with the first beat. A save made there does not list the scenes, and need not list the beat: in a story whose opening is over it has happened.
-            var s = new StoryState(); Watch(s); var board = Board(); var news = new List<StoryEvent>();
+            // The town begins with the first beat. A legacy save made there does not list
+            // the scenes, so the device's earlier opening viewing supplies the migration.
+            var s = new StoryState(); RememberOnDevice(s); var board = Board(); var news = new List<StoryEvent>();
             int told = 0; board.Fired += e => told++;
             var town = new SaveData { chapter = 1, items = new List<string> { "satchel" } };
             Store.Restore(town, s, board, new ScareBudget(), news);
@@ -557,7 +565,7 @@ namespace Nightpost.Tests
             Assert.AreEqual(0, told, "no firing is announced: it is no news");
             Assert.IsEmpty(news, "and nothing is left to show as news");
             Assert.IsEmpty(board.OpenedByTheSave, "nor is it news in the board");
-            Assert.AreEqual("Find the lamp in the winding house", StoryCatalogue.Objective(board), "and the game asks what the first beat asks");
+            Assert.AreEqual("Run to the Wish Door", StoryCatalogue.Objective(board), "and the game asks what the first beat asks");
 
             // The same save, into a story that was told of nothing, as when nothing was ever watched on this machine.
             var empty = new StoryState(); var board2 = Board(); var news2 = new List<StoryEvent>();
@@ -598,7 +606,7 @@ namespace Nightpost.Tests
             Check.That(s.Items.Contains("satchel") && s.Flags.Contains(StoryCatalogue.OpeningFlag), "with all it gives");
             Assert.IsEmpty(news, "and no card for it");
             Assert.IsEmpty(board.OpenedByTheSave, "nor is it news");
-            Assert.AreEqual("Find the lamp in the winding house", StoryCatalogue.Objective(board));
+            Assert.AreEqual("Run to the Wish Door", StoryCatalogue.Objective(board));
         }
 
         [Test]
@@ -618,9 +626,10 @@ namespace Nightpost.Tests
                 store.Write(SaveStore.AutoSlot, saved);
                 store.WriteSeen(s.SeenFor);
 
-                // Loaded into a story that was told of what this machine has watched to the end, as the game does it: there the town begins with the first beat.
+                // The game keeps earlier viewings as device-only memory. The save's
+                // own scene lists remain authoritative when they are present.
                 var s2 = new StoryState(); var board2 = Board();
-                foreach (var scene in store.ReadSeen()) { s2.Seen.Add(scene.id); s2.SeenFor[scene.id] = scene.seconds; }
+                foreach (var scene in store.ReadSeen()) s2.DeviceSeen.Add(scene.id);
                 store.Read(SaveStore.AutoSlot, out bool backup).Apply(s2, board2, new ScareBudget());
                 Assert.IsFalse(backup);
                 Assert.AreEqual(new[] { "cs00", "cs01" }, s2.Seen.OrderBy(x => x, StringComparer.Ordinal).ToArray(), "both scenes are remembered as seen");
@@ -859,10 +868,11 @@ namespace Nightpost.Tests
         public void EverySceneFileOfTheGameIsReadAndItsOwnId()
         {
             if (GameData.SourceFolder == null) return;
-            var plans = CutPlan.ReadEveryFileIn(Path.Combine(GameData.SourceFolder, "..", "Cutscenes"));
-           
+            var all = CutPlan.ReadEveryFileIn(Path.Combine(GameData.SourceFolder, "..", "Cutscenes"));
+            var plans = all.Where(p => Opening.Contains(p.id)).ToArray();
+
             Assert.AreEqual(Opening, plans.Select(p => p.id).ToArray(), "the scene files of the opening, in their order");
-            foreach (var plan in plans)
+            foreach (var plan in all)
             {
                 Assert.AreEqual(1f, plan.Black(0f), 0.001f, plan.id + " begins on black");
                 Assert.AreEqual(1f, plan.Black(plan.seconds), 0.001f, plan.id + " ends on black");
@@ -895,17 +905,19 @@ namespace Nightpost.Tests
             Assert.AreEqual(0f, step.White(50f), "the transition does not stay on screen");
         }
 
-        /// <summary>Writes the two lists a scene's memory is kept in, in plain text.</summary>
+        /// <summary>Writes the save version and scene memory in plain text, while reading the older three-part form.</summary>
         sealed class SystemCodec : ISaveCodec
         {
-            public string Encode(SaveData d) => string.Join(";", d.seenScenes) + "#" + string.Join(";", d.skippedScenes) + "#" + string.Join(";", d.sceneSeconds.Select(x => x.id + "=" + x.seconds.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+            public string Encode(SaveData d) => d.version + "#" + string.Join(";", d.seenScenes) + "#" + string.Join(";", d.skippedScenes) + "#" + string.Join(";", d.sceneSeconds.Select(x => x.id + "=" + x.seconds.ToString(System.Globalization.CultureInfo.InvariantCulture)));
             public SaveData Decode(string t)
             {
                 var p = t.Split('#');
                 var d = new SaveData();
-                foreach (var x in p[0].Split(';')) if (x.Length > 0) d.seenScenes.Add(x);
-                if (p.Length > 1) foreach (var x in p[1].Split(';')) if (x.Length > 0) d.skippedScenes.Add(x);
-                if (p.Length > 2) foreach (var x in p[2].Split(';')) { var kv = x.Split('='); if (kv.Length == 2) d.sceneSeconds.Add(new SeenScene { id = kv[0], seconds = float.Parse(kv[1], System.Globalization.CultureInfo.InvariantCulture) }); }
+                int at = 0, version;
+                if (p.Length == 4 && int.TryParse(p[0], out version)) { d.version = version; at = 1; }
+                foreach (var x in p[at].Split(';')) if (x.Length > 0) d.seenScenes.Add(x);
+                if (p.Length > at + 1) foreach (var x in p[at + 1].Split(';')) if (x.Length > 0) d.skippedScenes.Add(x);
+                if (p.Length > at + 2) foreach (var x in p[at + 2].Split(';')) { var kv = x.Split('='); if (kv.Length == 2) d.sceneSeconds.Add(new SeenScene { id = kv[0], seconds = float.Parse(kv[1], System.Globalization.CultureInfo.InvariantCulture) }); }
                 return d;
             }
         }

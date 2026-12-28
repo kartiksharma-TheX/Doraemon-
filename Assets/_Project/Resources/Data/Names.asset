@@ -20,19 +20,19 @@ MonoBehaviour:
   - key: tallyman
     text: "The Tallyman"
   - key: odile
-    text: "Odile"
+    text: "Kairo"
   - key: corin
-    text: "Corin"
+    text: "Mio"
   - key: wenna
-    text: "Wenna"
+    text: "Mio"
   - key: tobit
     text: "Tobi"
   - key: sister_hale
-    text: "Sister Hale"
+    text: "Mio"
   - key: bas
-    text: "Bas"
+    text: "Dogo"
   - key: hero
-    text: "Ren"
+    text: "Ren Hayashi"
   - key: companion
     text: "Tobi"
   - key: shadow
@@ -41,19 +41,41 @@ MonoBehaviour:
     text: "Narration"
   - key: objective
     text: "Objective"
+  - key: radio
+    text: "Kairo"
+  - key: memory
+    text: "Mio"
+  - key: echo
+    text: "Echoes"
+  - key: ren
+    text: "Ren Hayashi"
+  - key: tobi
+    text: "Tobi"
+  - key: mio
+    text: "Mio"
+  - key: dogo
+    text: "Dogo"
+  - key: ritsu
+    text: "Ritsu"
+  - key: kairo
+    text: "Kairo"
+  - key: wishDoor
+    text: "Wish Door"
+  - key: yumeMochi
+    text: "Yume-mochi"
   lines:
   - key: tagline
-    text: "The last delivery to {town}"
+    text: "A wish, a door, and the night that remembers"
   - key: waking
     text: "{town} is waking"
   - key: loading_tip
-    text: "He counts what he can see. Crouch by a low wall with your lamp out."
+    text: "{companion}'s chime is the only true sound. Keep it close."
   - key: first_objective
-    text: "Look around the funicular halt"
+    text: "Find the {wishDoor} and survive until 03:33"
   - key: not_yet_main
-    text: "Nothing here will answer to you yet."
+    text: "The Door has not opened this way yet."
   - key: not_yet_side
-    text: "Someone should be here. Not yet."
+    text: "An echo is waiting here. Not yet."
   - key: cut_seen_skip
     text: "Watched before, so it can be skipped"
   - key: cut_skip_key
@@ -69,104 +91,264 @@ MonoBehaviour:
   - key: start_again_ask
     text: "Start again? What happened since the last autosave is lost."
   - key: start_over
-    text: "Start again from the first morning"
+    text: "Start again from the first night"
   - key: cs00.dark.001
-    text: "Nobody asked for the last round. Nobody would have noticed it stop."
+    text: "Rain enters through the broken window."
   - key: cs00.room.001
-    text: "One night. They'd not miss me."
+    text: "A pencil breaks. Then another."
   - key: cs00.room.002
-    text: "Do not carry post to a town that is not on the map."
+    text: "The room is quiet in the way a held breath is quiet."
   - key: cs01.dark.001
-    text: "The last car goes down at 22:47. It has not had a driver since 1961."
+    text: "22:47. The night begins to remember."
   - key: cs01.car.002
-    text: "You said that out loud. It heard you."
+    text: "The Door seals behind you."
   - key: cs01.car.003
-    text: "It built you a town. It built it out of how you meant it."
+    text: "Nowhere is a copy of {town}, made from every wish to escape."
   - key: cs01.car.004
-    text: "There's no wind in here."
+    text: "Nothing here is alive, but everything moves."
   - key: cs01.car.005
-    text: "There is now. Don't look at the back window."
+    text: "Light is borrowed. Do not look at the {shadow}."
   - key: cs01.car.006
-    text: "Get off. Find a lamp. Go, now."
+    text: "Run to the {wishDoor}."
   - key: arriving
-    text: "The last car is coming down"
+    text: "The Door is opening"
   - key: travelling
     text: "Putting you through"
   - key: use_call_box
-    text: "Ring the Exchange"
+    text: "Listen for the true chime"
   - key: map_help
-    text: "At a call box, choose a place you have already found and the Exchange will put you through. The next delivery is in orange."
+    text: "The town remembers wishes. Follow the objective, not the echoes."
   - key: travel_line_dead
-    text: "The line is dead. Answer the telephone in {D02} first."
+    text: "The radio is silent here."
   - key: travel_unknown
-    text: "You have not found the call box there yet."
+    text: "You have not found this place yet."
   - key: travel_hunted
-    text: "Not while he is after you."
+    text: "Not while the {shadow} is after you."
   - key: travel_no_box
-    text: "You need to be standing at a call box."
+    text: "You need to be standing at a listening point."
   - key: travel_wait
-    text: "The Exchange is still clearing the line."
+    text: "The radio is still clearing the static."
   - key: caught
     text: "Counted. Begin again from the last lamp."
   - key: woken
-    text: "One stroke of chalk. You wake at the call box."
+    text: "One stroke of chalk. You wake at the last lamp."
   - key: river
-    text: "The river lets you go. This time."
+    text: "The canal lets you go. This time."
   - key: choice_deliver
-    text: "Read the names aloud"
+    text: "Destroy the last {yumeMochi}"
   - key: choice_burn
-    text: "Burn the ledger"
+    text: "Give the {yumeMochi} away"
   - key: howto_1
-    text: "You carry the night post. Four letters, one town, and until 03:30 to deliver them."
+    text: "Find four {yumeMochi} and decide what the Door keeps before 03:33."
   - key: howto_2
-    text: "Street lamps steady your nerve and mend you. Your own lamp helps you see, and helps him see you."
+    text: "Lamps and your flashlight drain faster when you look at the {shadow}."
   - key: howto_3
-    text: "When you hear chalk on slate, he has noticed something. You have a moment before he moves."
+    text: "When you hear a false chime, move slowly. {companion}'s chime is the only true sound."
   - key: howto_4
-    text: "To hide, put out your lamp and crouch beside a low wall. He gives up after a few seconds without sight of you."
+    text: "To hide, put out your lamp and crouch beside a low wall."
   - key: howto_5
-    text: "Watching him drives him off, but it wears your nerve down."
+    text: "Watching the {shadow} drives him off, but it wears your nerve down."
   - key: howto_6
-    text: "Call boxes connect you to any other call box you have found."
+    text: "Listening points can bring you back to a place you have already found."
   - key: howto_7
-    text: "People will ask small favours. Some are promises, and promises count at the end."
+    text: "Notes and objects carry memories. Some are foreshadowing; some are only questions."
   - key: ending_delivered_title
-    text: "Delivered"
+    text: "A — The Door Closes True"
   - key: ending_miscounted_title
-    text: "Miscounted"
+    text: "B — The Robot Stays"
   - key: ending_counted_title
-    text: "Counted"
+    text: "C — Nowhere Keeps Him"
   - key: ending_delivered
-    text: "You read every name, and after each one somebody answers. You say your own last. He makes the final stroke, looks at it for a long time, and takes off his hat. In the morning the reservoir is flat and bright, and four letters come back to your office, signed for."
+    text: "{hero} destroys the last {yumeMochi}. White light and real morning return. {companion}'s chime rings clear once. Years later, the chime rings once by itself on a shelf."
   - key: ending_miscounted
-    text: "The ledger burns quickly. He watches the pages go, and then looks at his empty hands. You get out. Some nights since, on quiet streets, you have heard chalk, and it always begins again from one."
+    text: "{hero} gives the {yumeMochi} away. The {shadow} vanishes into petals; {companion} wakes with a cracked chime. \"You'll remember. Give it time. I'll wait.\""
   - key: ending_counted
-    text: "The water comes back at half past three, exactly on time. He counts you in with the rest. In the spring, a new carrier steps off the last car with a letter in her satchel. It is addressed to you."
+    text: "{hero} eats the last {yumeMochi}. His eyes go white; he becomes the new {shadow}. The Door opens for the next child. \"Don't worry. It's quiet here.\""
   - key: cs00.narration
     text: "He was not brave. He was not strong. He was only tired of being a burden."
   - key: cs00.window
-    text: "I was alone in my room. I broke the window. I never told anyone that."
+    text: "{hero} whispers about the broken window he never told anyone about."
   - key: cs00.wish
     text: "If I just… disappeared for one night."
   - key: cs00.warning
-    text: "Don't go to a place you can't name."
+    text: "The Door remembers every wish."
   - key: cs00.door
-    text: "The Door opens. Then silence."
+    text: "The {wishDoor} opens. Then silence."
   - key: cs01.narration
-    text: "22:47. The Door is in his hand."
+    text: "22:47. {hero} holds the {wishDoor}."
   - key: cs01.type
     text: "NOWHERE."
   - key: cs01.step
-    text: "He steps through."
+    text: "He steps through. {companion} follows one second late."
   - key: cs01.companion
     text: "I know this street."
   - key: cs01.bell
-    text: "The bell is cold."
+    text: "{companion}'s chime cracks. A black line crosses his face."
   - key: cs01.run
     text: "NOW! Run!"
   - key: cs01.objective
-    text: "RUN TO THE WISH DOOR"
+    text: "RUN TO THE {wishDoor}"
+  - key: cs03b.narration
+    text: "The room is safe. The room is not happy."
+  - key: cs03b.cup
+    text: "There were two cups when you came back."
+  - key: cs03b.wardrobe
+    text: "The wardrobe is open a little wider now."
+  - key: cs03b.shadow
+    text: "True happiness left this room when the wish was typed."
+  - key: cs03b.door
+    text: "The Door holds. Something outside is still knocking."
+  - key: cs05b.narration
+    text: "Part 2. The radio answers before you speak."
+  - key: cs05b.window
+    text: "{hero} broke the window. No one was told."
+  - key: cs05b.voice
+    text: "\"How did you know?\""
+  - key: cs05b.companion
+    text: "\"Do not answer it. It is learning your voice.\""
+  - key: cs05b.shadow
+    text: "\"I was here before you typed NOWHERE.\""
+  - key: cs05b.door
+    text: "The Door remembers the word you did not type."
+  - key: no_healing
+    text: "No healing item is carried."
+  - key: healing_used
+    text: "You use one healing item."
+  - key: battery_empty
+    text: "The lamp battery is empty. Find a lit lamp to recharge it."
+  - key: hardcore_hint
+    text: "A scratch on the wall marks the turn you keep missing."
+  - key: choice_eat
+    text: "Eat the last {yumeMochi}"
+  - key: choice_together
+    text: "TOGETHER"
+  - key: ending_released_title
+    text: "D — The Word He Never Typed"
+  - key: ending_released
+    text: "{hero} chooses TOGETHER. The Door cannot process it. Nowhere is released, not destroyed; the other children's words go home. Dawn. The chime rings clear twice."
+  - key: ending_a_title
+    text: "A — The Door Closes True"
+  - key: ending_a
+    text: "{hero} destroys the last {yumeMochi}. White light and real morning return. {companion}'s chime rings clear once. \"You came back.\" / \"Of course I came back. I never left.\" Years later, the chime rings once by itself on a shelf."
+  - key: ending_b_title
+    text: "B — The Robot Stays"
+  - key: ending_b
+    text: "{hero} gives the {yumeMochi} away. The {shadow} vanishes into petals; {companion} wakes with a cracked chime. \"…Who are you?\" / \"You'll remember. Give it time. I'll wait.\" The chime sometimes ticks like a clock."
+  - key: ending_c_title
+    text: "C — Nowhere Keeps Him"
+  - key: ending_c
+    text: "{hero} eats the last {yumeMochi}. His eyes go white; he becomes the new {shadow}. The Door opens for the next child. A new child's footsteps; {hero}'s gentle voice: \"Don't worry. It's quiet here.\""
+  - key: ending_d_title
+    text: "D — The Word He Never Typed"
+  - key: ending_d
+    text: "NG+ only: {hero} chooses TOGETHER. The Door cannot process it. Nowhere is released, not destroyed; the other children's words go home. Dawn. The chime rings clear twice."
+  - key: cs01.chime
+    text: "{companion}'s chime cracks. A black line crosses his face."
+  - key: cs01.tallyman
+    text: "The {shadow} stands in the doorway."
+  - key: cs01.backwards
+    text: "A backwards chime sounds in the hallway."
+  - key: cs02.narration
+    text: "The first street is empty except for blossom, crows, and a voice from behind a tree."
+  - key: cs02.crows
+    text: "The crows face {hero}. The wingbeat is silent."
+  - key: cs02.wrongvoice
+    text: "A voice from behind the tree says: \"Turn around slowly.\""
+  - key: cs02.tallyman
+    text: "The {shadow} is three metres away, holding a {yumeMochi}."
+  - key: cs02.stealth
+    text: "Count the petals. Do not look at him."
+  - key: cs03.narration
+    text: "At the vending-machine shrine, the first {yumeMochi} glows gold."
+  - key: cs03.memory
+    text: "\"Every memory you eat, he gets a little more of me.\""
+  - key: cs03.flashlight
+    text: "The far chime sounds. The flashlight dies for two seconds."
+  - key: cs03.eat
+    text: "{hero} eats the {yumeMochi}."
+  - key: cs03.reflection
+    text: "For one frame, {companion}'s eyes are white."
+  - key: cs03.hand
+    text: "\"Give me your hand. I still remember yours.\""
+  - key: cs04.narration
+    text: "00:45. The school gate opens."
+  - key: cs04.blackboard
+    text: "TONIGHT, {hero} WILL PASS."
+  - key: cs04.laughter
+    text: "{dogo} and {ritsu} echo laughter that is not a joke."
+  - key: cs04.desks
+    text: "The desks hover one centimetre above the floor."
+  - key: cs04.teacher
+    text: "The teacher's echo says: \"Come to the front.\""
+  - key: cs04.hand
+    text: "{hero}'s own hand writes the wrong answer."
+  - key: cs04.pages
+    text: "\"If she sees you writing, she marks you forever. Find the four pages.\""
+  - key: cs05.narration
+    text: "The library basement. The radio is frightened."
+  - key: cs05.kairo
+    text: "\"The Door built a copy of the future home and locked {companion} inside.\""
+  - key: cs05.choice
+    text: "\"He's losing because you gave him a reason to stay. Tell him to let go.\""
+  - key: cs05.dead
+    text: "The radio dies."
+  - key: cs05.tallyman
+    text: "\"I hear you. I hear you very well.\""
+  - key: cs06.narration
+    text: "The replica home is perfect, bright, and everything works."
+  - key: cs06.trap
+    text: "That is the trap."
+  - key: cs06.flight
+    text: "{shadow} wears a replica flight gadget and flies silently overhead."
+  - key: cs06.choice
+    text: "\"Then fly with me.\""
+  - key: cs06.destroy
+    text: "Destroy the three corrupted gadgets."
+  - key: cs07.narration
+    text: "02:15. The Door gate opens onto an infinite orchard."
+  - key: cs07.orchard
+    text: "There is no floor. Petals fall upward."
+  - key: cs07.mirror
+    text: "The {wishDoor} is a mirror of {hero}'s life."
+  - key: cs07.last
+    text: "The last {yumeMochi} is held out."
+  - key: cs07.tallyman
+    text: "\"Eat. Become still. Become the wish.\""
+  - key: cs07.tobi
+    text: "\"I want to go home, and I want you to come with me — not run away from me.\""
+  - key: cs07.ren
+    text: "\"I don't want a place where I'm not a burden. I want a place where I'm not alone.\""
+  - key: cs07.choice
+    text: "Choose without timer pressure. The Door will wait for your decision."
+  - key: cs08.narration
+    text: "03:33. The Door decides what it keeps."
+  - key: cs08.knock
+    text: "Three knocks come from outside. Something has been knocking since 22:47."
+  - key: cs08.a
+    text: "{hero} destroys the last {yumeMochi}. The true morning returns."
+  - key: cs08.b
+    text: "{hero} gives the {yumeMochi} away. {companion} stays."
+  - key: cs08.c
+    text: "{hero} eats the last {yumeMochi}. Nowhere keeps him."
+  - key: cs08.d
+    text: "TOGETHER. Nowhere is released."
+  - key: ngplus.note
+    text: "You came back. They all come back. The Door remembers your earlier night."
+  - key: ngplus.reflection
+    text: "Your reflection lags behind you. The orchard is worse than before."
+  - key: ngplus.fifth
+    text: "A fifth {yumeMochi} is waiting. It was not here on the first night."
+  - key: part_one_end
+    text: "00:30 — The Door locks. Save."
+  - key: part_one_continue
+    text: "Continue in Part 2"
+  - key: previously
+    text: "Previously…"
   - key: call_box_limit
-    text: "The call box is spent for this chapter."
+    text: "This listening point has already been used in this chapter."
   - key: death_clock
-    text: "The Door clock advances four minutes."
+    text: "The Door clock moves forward."
+  - key: part_one_end_detail
+    text: "The Door is locked. Your checkpoint is saved. Part 2 continues toward 03:33."
+  - key: part_two_recap
+    text: "The Door is locked behind you. Find the school at 00:45, answer Kairo, and reach the Core at 02:15."

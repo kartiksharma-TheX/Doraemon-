@@ -16,9 +16,12 @@ namespace Nightpost.Core
         public readonly HashSet<string> Met = new HashSet<string>();
         public readonly HashSet<string> Items = new HashSet<string>();
         public readonly HashSet<string> Flags = new HashSet<string>();
-        /// <summary>The cutscenes watched to the end, and for each how many seconds of it were on the screen.</summary>
+        /// <summary>The cutscenes watched to the end in this run, and for each how many seconds of it were on the screen.</summary>
         public readonly HashSet<string> Seen = new HashSet<string>();
         public readonly Dictionary<string, float> SeenFor = new Dictionary<string, float>();
+        /// <summary>Scenes completed on this device in an earlier run. This grants skip permission and is
+        /// never current-run progress, except for the explicit legacy-save opening migration in SaveStore.</summary>
+        public readonly HashSet<string> DeviceSeen = new HashSet<string>();
         /// <summary>The cutscenes that were skipped rather than watched to the end. A skip gets the story past them and nothing else.</summary>
         public readonly HashSet<string> Skipped = new HashSet<string>();
         /// <summary>True when this story was filled from a save, rather than made for a new game.</summary>
@@ -31,6 +34,10 @@ namespace Nightpost.Core
         public double Minute => Math.Min(StoryClock.EndMinute, StoryClock.MinuteAt(Part, SecondsIntoPart) + Hardcore.doorClockPenaltyMinutes);
         public SkyPhase Sky => StoryClock.PhaseAt(Minute);
         public float YumeMochiSpeedBonus => Hardcore.YumeMochiSpeedBonus(Difficulty);
+        public DifficultyRules Rules => HardcoreRules.For(Difficulty);
+        public float SanityDrain(float baseDrain) => HardcoreRules.SanityDrain(Difficulty, baseDrain);
+        public bool CanUseCallBox(int chapter) => HardcoreRules.CanUseCallBox(Difficulty, chapter, Hardcore.callBoxChapters);
+        public bool CanHoldHealing(int held) => HardcoreRules.CanHoldHealing(Difficulty, held);
 
         public void RegisterDeath() => Hardcore.RegisterDeath(HardcoreRules.For(Difficulty));
         public bool EatYumeMochi(string futureObject) => Hardcore.EatYumeMochi(futureObject, HardcoreRules.For(Difficulty));

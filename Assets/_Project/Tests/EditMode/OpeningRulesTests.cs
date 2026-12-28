@@ -67,7 +67,7 @@ namespace Nightpost.Tests
         {
             string game = File.ReadAllText(Path.Combine(Folder, "..", "..", "Scripts", "Game", "GameRoot.cs"));
             Assert.IsTrue(game.Contains("Saves.RememberWatched("), "the game does not remember which scenes were watched to the end");
-            Assert.IsTrue(game.Contains("Saves.ReadSeen()"), "a new game is not told which scenes this machine has watched");
+            Assert.IsTrue(game.Contains("Saves.ReadSeen()"), "the game reads device memory without making it current-run progress");
         }
 
         [Test]
