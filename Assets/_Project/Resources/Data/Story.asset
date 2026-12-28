@@ -14,13 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   events:
   - id: M01
-    title: "The Last Car Down"
+    title: "The Step"
     side: 0
     district: D01
     x: 0
     z: 0
-    objective: "Find the lamp in the winding house"
-    card: "The funicular lets you off and climbs away empty. There are four letters in your satchel, all postmarked tonight. The town they are for has been under the reservoir since 1961."
+    objective: "Run to the {wishDoor}"
+    card: "At 22:47, {hero} types NOWHERE into the {wishDoor}. At 22:48, {hero} steps through; {companion} follows one second late and the {wishDoor} seals. Nowhere is a copy of {town} made from every wish to escape."
     play: ""
     unease: ""
     isPromise: 0

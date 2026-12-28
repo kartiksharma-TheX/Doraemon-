@@ -32,7 +32,7 @@ MonoBehaviour:
   - key: bas
     text: "Bas"
   - key: hero
-    text: "Ren"
+    text: "Ren Hayashi"
   - key: companion
     text: "Tobi"
   - key: shadow
@@ -41,6 +41,10 @@ MonoBehaviour:
     text: "Narration"
   - key: objective
     text: "Objective"
+  - key: wishDoor
+    text: "Wish Door"
+  - key: yumeMochi
+    text: "Yume-mochi"
   lines:
   - key: tagline
     text: "The last delivery to {town}"
@@ -49,7 +53,7 @@ MonoBehaviour:
   - key: loading_tip
     text: "He counts what he can see. Crouch by a low wall with your lamp out."
   - key: first_objective
-    text: "Look around the funicular halt"
+    text: "Find the {wishDoor} and survive until 03:33"
   - key: not_yet_main
     text: "Nothing here will answer to you yet."
   - key: not_yet_side
@@ -71,25 +75,25 @@ MonoBehaviour:
   - key: start_over
     text: "Start again from the first morning"
   - key: cs00.dark.001
-    text: "Nobody asked for the last round. Nobody would have noticed it stop."
+    text: "Rain enters through the broken window."
   - key: cs00.room.001
-    text: "One night. They'd not miss me."
+    text: "A pencil breaks. Then another."
   - key: cs00.room.002
-    text: "Do not carry post to a town that is not on the map."
+    text: "The room is quiet in the way a held breath is quiet."
   - key: cs01.dark.001
-    text: "The last car goes down at 22:47. It has not had a driver since 1961."
+    text: "22:47. The night begins to remember."
   - key: cs01.car.002
-    text: "You said that out loud. It heard you."
+    text: "The Door seals behind you."
   - key: cs01.car.003
-    text: "It built you a town. It built it out of how you meant it."
+    text: "Nowhere is a copy of {town}, made from every wish to escape."
   - key: cs01.car.004
-    text: "There's no wind in here."
+    text: "Nothing here is alive, but everything moves."
   - key: cs01.car.005
-    text: "There is now. Don't look at the back window."
+    text: "Light is borrowed. Do not look at the {shadow}."
   - key: cs01.car.006
-    text: "Get off. Find a lamp. Go, now."
+    text: "Run to the {wishDoor}."
   - key: arriving
-    text: "The last car is coming down"
+    text: "The Door is opening"
   - key: travelling
     text: "Putting you through"
   - key: use_call_box
@@ -117,7 +121,7 @@ MonoBehaviour:
   - key: choice_burn
     text: "Burn the ledger"
   - key: howto_1
-    text: "You carry the night post. Four letters, one town, and until 03:30 to deliver them."
+    text: "Find four {yumeMochi} and decide what the Door keeps before 03:33."
   - key: howto_2
     text: "Street lamps steady your nerve and mend you. Your own lamp helps you see, and helps him see you."
   - key: howto_3
@@ -145,28 +149,34 @@ MonoBehaviour:
   - key: cs00.narration
     text: "He was not brave. He was not strong. He was only tired of being a burden."
   - key: cs00.window
-    text: "I was alone in my room. I broke the window. I never told anyone that."
+    text: "{hero} whispers about the broken window he never told anyone about."
   - key: cs00.wish
     text: "If I just… disappeared for one night."
   - key: cs00.warning
-    text: "Don't go to a place you can't name."
+    text: "The {wishDoor} remembers: every wish is here, frozen at its worst moment."
   - key: cs00.door
-    text: "The Door opens. Then silence."
+    text: "The {wishDoor} opens. Then silence."
   - key: cs01.narration
-    text: "22:47. The Door is in his hand."
+    text: "22:47. {hero} types NOWHERE into the {wishDoor}."
   - key: cs01.type
-    text: "NOWHERE."
+    text: "NOWHERE"
   - key: cs01.step
-    text: "He steps through."
+    text: "22:48. {hero} steps through. {companion} follows one second late. The {wishDoor} seals."
   - key: cs01.companion
     text: "I know this street."
   - key: cs01.bell
-    text: "The bell is cold."
+    text: "{companion}'s chime cracks. A black line crosses his face."
   - key: cs01.run
     text: "NOW! Run!"
   - key: cs01.objective
-    text: "RUN TO THE WISH DOOR"
+    text: "RUN TO THE {wishDoor}"
+  - key: cs01.backwards
+    text: "A backwards chime sounds in the hallway."
+  - key: cs01.tallyman
+    text: "{shadow} stands in the doorway."
+  - key: cs01.chime
+    text: "{companion}'s chime is the only true sound; everything else can imitate it."
   - key: call_box_limit
     text: "The call box is spent for this chapter."
   - key: death_clock
-    text: "The Door clock advances four minutes."
+    text: "The {wishDoor} closes at 03:33. After that, Nowhere keeps you."

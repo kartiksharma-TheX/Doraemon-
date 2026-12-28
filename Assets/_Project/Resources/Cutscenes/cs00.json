@@ -417,7 +417,7 @@
     },
     {
       "line": "cs00.warning",
-      "speaker": "companion",
+      "speaker": "narration",
       "at": 17.8,
       "until": 21.8,
       "style": "line"

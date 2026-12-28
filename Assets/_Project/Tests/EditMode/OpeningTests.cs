@@ -266,7 +266,7 @@ namespace Nightpost.Tests
                 Assert.AreEqual(GateStatus.Fired, real.StatusOf("M01"));
                 Check.That(mine.Flags.Contains(StoryCatalogue.OpeningFlag));
                 Check.That(mine.Items.Contains("satchel"));
-                Assert.AreEqual("Find the lamp in the winding house", StoryCatalogue.Objective(real));
+                Assert.AreEqual("Run to the Wish Door", StoryCatalogue.Objective(real));
                 Assert.AreEqual(0, real.Refresh(mine), "and once");
                 Assert.AreEqual(0, real.CatchUp(mine), "nor does a save's catch-up fire it again");
                 if (watched) Assert.AreEqual(0, mine.Skipped.Count, "a scene watched to the end is not marked as skipped");
@@ -329,7 +329,7 @@ namespace Nightpost.Tests
             Assert.AreEqual(GateStatus.Fired, board.StatusOf("M01"));
             Check.That(s.Items.Contains("satchel"));
             Assert.AreEqual(0, s.Skipped.Count, "watched, not skipped");
-            Assert.AreEqual("Find the lamp in the winding house", StoryCatalogue.Objective(board));
+            Assert.AreEqual("Run to the Wish Door", StoryCatalogue.Objective(board));
         }
         
 
@@ -350,7 +350,7 @@ namespace Nightpost.Tests
             Assert.AreEqual(GateStatus.Fired, board.StatusOf("M01"));
             Check.That(s.Items.Contains("satchel"));
             Assert.AreEqual(0, s.Skipped.Count, "watched to the end, not left by the way out");
-            Assert.AreEqual("Find the lamp in the winding house", StoryCatalogue.Objective(board));
+            Assert.AreEqual("Run to the Wish Door", StoryCatalogue.Objective(board));
         }
 
         [Test]
@@ -487,7 +487,7 @@ namespace Nightpost.Tests
             var sEarlier = Loaded(earlier, out GateBoard boardEarlier, null, machineHasWatched: true);
             Assert.AreEqual(GateStatus.Fired, boardEarlier.StatusOf("M01"), "a save in which the scenes are over, by the machine's memory, knows the first beat");
             Check.That(sEarlier.Seen.Count == 2, "and remembers them as watched");
-            Assert.AreEqual("Find the lamp in the winding house", StoryCatalogue.Objective(boardEarlier), "and asks what the first beat asks");
+            Assert.AreEqual("Run to the Wish Door", StoryCatalogue.Objective(boardEarlier), "and asks what the first beat asks");
 
             // A save of a new game in which the satchel is listed, but not the scenes, on a machine that has watched nothing: the opening was never watched, so the first beat has not happened.
             var noScenes = new SaveData { chapter = 1, items = new List<string> { "satchel" } };
@@ -557,7 +557,7 @@ namespace Nightpost.Tests
             Assert.AreEqual(0, told, "no firing is announced: it is no news");
             Assert.IsEmpty(news, "and nothing is left to show as news");
             Assert.IsEmpty(board.OpenedByTheSave, "nor is it news in the board");
-            Assert.AreEqual("Find the lamp in the winding house", StoryCatalogue.Objective(board), "and the game asks what the first beat asks");
+            Assert.AreEqual("Run to the Wish Door", StoryCatalogue.Objective(board), "and the game asks what the first beat asks");
 
             // The same save, into a story that was told of nothing, as when nothing was ever watched on this machine.
             var empty = new StoryState(); var board2 = Board(); var news2 = new List<StoryEvent>();
@@ -598,7 +598,7 @@ namespace Nightpost.Tests
             Check.That(s.Items.Contains("satchel") && s.Flags.Contains(StoryCatalogue.OpeningFlag), "with all it gives");
             Assert.IsEmpty(news, "and no card for it");
             Assert.IsEmpty(board.OpenedByTheSave, "nor is it news");
-            Assert.AreEqual("Find the lamp in the winding house", StoryCatalogue.Objective(board));
+            Assert.AreEqual("Run to the Wish Door", StoryCatalogue.Objective(board));
         }
 
         [Test]
