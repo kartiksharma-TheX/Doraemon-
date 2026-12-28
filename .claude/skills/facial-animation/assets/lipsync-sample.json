@@ -1,0 +1,16 @@
+{
+  "metadata": {"soundFile": "vo/npc_01.wav", "duration": 1.80},
+  "mouthCues": [
+    {"start": 0.00, "end": 0.12, "value": "X"},
+    {"start": 0.12, "end": 0.26, "value": "F"},
+    {"start": 0.26, "end": 0.40, "value": "C"},
+    {"start": 0.40, "end": 0.54, "value": "B"},
+    {"start": 0.54, "end": 0.70, "value": "D"},
+    {"start": 0.70, "end": 0.84, "value": "B"},
+    {"start": 0.84, "end": 0.98, "value": "E"},
+    {"start": 0.98, "end": 1.12, "value": "A"},
+    {"start": 1.12, "end": 1.30, "value": "C"},
+    {"start": 1.30, "end": 1.46, "value": "B"},
+    {"start": 1.46, "end": 1.80, "value": "X"}
+  ]
+}

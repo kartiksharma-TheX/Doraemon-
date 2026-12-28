@@ -1,0 +1,40 @@
+ForjIA
+https://github.com/acpdk/forjia
+Copyright 2026 acpdk (https://github.com/acpdk) and the ForjIA contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Sponsors: None yet.
+
+Section 4(d) of the Apache License requires this NOTICE file to be kept, with its attribution
+notices, in every derivative work that is distributed, including closed-source ones.
+
+This product includes software and skills from awesome-gamedev-agent-skills
+(https://github.com/gamedev-skills/awesome-gamedev-agent-skills), licensed under the
+Apache License, Version 2.0, vendored at commit 70affc740b0922045f13f673e582c9605b3e7069.
+The skills listed with `source: upstream@...` in catalog.yaml come from that project, with the
+changes recorded in docs/UPSTREAM-REVIEW.md. Its NOTICE file reads:
+
+  Copyright 2026 Abhishek Barali and the awesome-gamedev-agent-skills contributors
+
+  This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+  All skills in this repository are original works. They were authored from primary
+  documentation (engine and framework docs, language references, and platform
+  specifications). Third-party sources and other skill collections were studied for
+  general patterns only; no text or code was copied from them.
+
+  Game engine, framework, and platform names referenced in this repository
+  (including but not limited to Godot, Unity, Unreal Engine, Phaser, PixiJS,
+  three.js, Babylon.js, Bevy, GameMaker, LÖVE, and MonoGame) are trademarks of
+  their respective owners and are used for identification and descriptive purposes
+  only. Their use does not imply any affiliation with or endorsement by those owners.
+
+Engine, tool and platform names in ForjIA (including Godot, Unity, Unreal Engine, Open 3D
+Engine, CRYENGINE, Blender, Krita, Steam and itch.io) are trademarks of their respective owners,
+used for identification only. ForjIA is not affiliated with or endorsed by any of them.
+
+The recordings in skills/audio-sfx/assets/recordings are dedicated to the public domain under
+CC0 1.0. They were made by rubberduck, Kenney, Team Forbidden (Warfork), Ben Burnes, The Motion
+Monkey, Versilian Studios, garsipal, Karoryfer Samples, Fugue State Audio and Freesound
+recordists, and cut and mastered for ForjIA; index.json there names the source of each one.

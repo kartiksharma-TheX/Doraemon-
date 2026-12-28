@@ -1,0 +1,23 @@
+{"name": "Elf",
+ "about": "A slender elf ranger with long ears, a braid and a bow.",
+ "height": 1.78,
+ "male": 0,
+ "age": 24,
+ "muscle": 0.5,
+ "weight": 0.3,
+ "proportions": 1,
+ "origin": "caucasian",
+ "shape": {"ears/ear-scale": 0.8, "ears/ear-shape": -1, "ears/ear-scale-vert": 1.2, "ears/ear-rot": 0.4, "cheek/cheek-bones": 0.8, "head/head-scale-vert": 0.3, "chin/chin-width": -0.5, "eyes/eye-scale": 0.4},
+ "eyes": "ice",
+ "hair": "elvs_reverse_french_braid_bun",
+ "hair_colour": "#e3d2a3",
+ "outfit": "wdg_mycenaean_tunic",
+ "outfit_colour": "leaf",
+ "palette": {"leaf": "#5c7048", "leather": "#5a3d26"},
+ "covers": [
+  {"area": "trousers", "colour": "#3f3a2f"},
+  {"area": "bracers", "colour": "leather", "surface": "leather", "out": 0.01},
+  {"area": "boots", "colour": "leather", "surface": "leather", "out": 0.012, "from": 0.25}],
+ "gear": [
+  {"note": "bow", "shape": "use", "model": "bow", "hold": "L"}],
+ "brow_colour": "#b59a63"}

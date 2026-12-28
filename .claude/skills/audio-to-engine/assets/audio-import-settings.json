@@ -1,0 +1,23 @@
+{
+  "_comment": "Import settings per engine and sound class, read by scripts/audio_import_plan.py. Classes: short (one-shot under 2 s), medium (2-10 s), long (music, ambience beds, dialogue over 10 s). Values from the engines' documentation; thresholds between classes are common practice.",
+  "godot": {
+    "short": {"format": "wav", "settings": "Compress Mode: Quite OK Audio (default) or IMA ADPCM; Loop Mode: Disabled (Forward for loops); Force Mono for 3D sources"},
+    "medium": {"format": "ogg", "settings": "Ogg Vorbis; Loop on only for loops"},
+    "long": {"format": "ogg", "settings": "Ogg Vorbis; Loop on for music, Loop Offset in seconds if an intro precedes the loop; BPM, Beat Count, Bar Beats for interactive music"}
+  },
+  "unity": {
+    "short": {"format": "wav", "settings": "Load Type: Decompress On Load; Compression Format: ADPCM (noisy, frequent: footsteps, impacts) or PCM (short, clean); Force To Mono for 3D; Preload Audio Data on"},
+    "medium": {"format": "wav", "settings": "Load Type: Compressed In Memory; Compression Format: Vorbis, Quality about 70 (common practice: lower until it sounds different); Force To Mono for 3D"},
+    "long": {"format": "wav", "settings": "Load Type: Streaming; Compression Format: Vorbis, Quality about 70 (common practice: lower until it sounds different); Load In Background on (streaming clips cost about 200 KB each even when idle)"}
+  },
+  "unreal": {
+    "short": {"format": "wav", "settings": "Import 16-bit WAV; Sound Wave Loading Behavior Override: Retain On Load for frequent sounds (with stream caching); Compression Quality: lower from the default until artefacts are audible (common practice); mono for 3D, attenuation in a Sound Attenuation asset"},
+    "medium": {"format": "wav", "settings": "Import 16-bit WAV; Loading Behavior: Prime On Load or Inherited; Compression Quality: lower from the default until artefacts are audible (common practice)"},
+    "long": {"format": "wav", "settings": "Import 16-bit WAV; Loading Behavior: Load On Demand; Looping on the Sound Wave or the playing component for music"}
+  },
+  "o3de": {
+    "short": {"format": "wav", "settings": "Audio through the Audio Translation Layer (Wwise or MiniAudio gem); follow the gem's import rules"},
+    "medium": {"format": "wav", "settings": "As above"},
+    "long": {"format": "wav", "settings": "As above; stream long files per the audio gem"}
+  }
+}

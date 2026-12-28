@@ -1,0 +1,434 @@
+{
+ "footstep_concrete": {
+  "group": "movement",
+  "about": "shoe on a hard dirty floor",
+  "space": "corridor",
+  "space_mix": 0.2,
+  "layers": [
+   {"type": "recording", "take": "step_stone", "gain": 1},
+   {"type": "recording", "take": "step_shoe", "gain": 0.4, "pitch": -1},
+   {"type": "recording", "take": "step_dirt", "gain": 0.15, "pitch": 2}
+  ]
+ },
+ "footstep_wood": {
+  "group": "movement",
+  "about": "shoe on boards",
+  "space": "room",
+  "space_mix": 0.25,
+  "layers": [
+   {"type": "recording", "take": "step_wood", "gain": 1, "pitch": -2},
+   {"type": "recording", "take": "step_stone", "gain": 0.35, "band": [40, 400]},
+   {"type": "recording", "take": "wood_crack", "gain": 0.06, "pitch": -4, "at": 0.05}
+  ]
+ },
+ "footstep_grass": {
+  "group": "movement",
+  "about": "step in grass",
+  "space": "outdoors",
+  "space_mix": 0.1,
+  "layers": [
+   {"type": "recording", "take": "step_grass", "gain": 1},
+   {"type": "recording", "take": "step_dirt", "gain": 0.35, "pitch": -3}
+  ]
+ },
+ "footstep_gravel": {
+  "group": "movement",
+  "about": "step on loose stones",
+  "space": "outdoors",
+  "space_mix": 0.1,
+  "layers": [
+   {"type": "recording", "take": "step_dirt", "gain": 1, "pitch": -1},
+   {"type": "recording", "take": "rubble", "gain": 0.35, "pitch": 5, "env": [0.002, 0.05, 0.15]}
+  ]
+ },
+ "footstep_metal": {
+  "group": "movement",
+  "about": "boot on a metal floor",
+  "space": "hall",
+  "space_mix": 0.2,
+  "layers": [
+   {"type": "recording", "take": "step_metal", "gain": 1},
+   {"type": "recording", "take": "metal_hit", "gain": 0.18, "pitch": -5, "at": 0.01}
+  ]
+ },
+ "footstep_snow": {
+  "group": "movement",
+  "about": "step that packs snow",
+  "space": "outdoors",
+  "space_mix": 0.05,
+  "layers": [
+   {"type": "recording", "take": "step_snow", "gain": 1, "pitch": -2},
+   {"type": "recording", "take": "step_grass", "gain": 0.2, "pitch": -4}
+  ]
+ },
+ "footstep_water": {
+  "group": "movement",
+  "about": "shoe on a flooded floor",
+  "space": "corridor",
+  "space_mix": 0.25,
+  "layers": [
+   {"type": "recording", "take": "step_stone", "gain": 0.8, "pitch": -1},
+   {"type": "recording", "take": "step_wet", "gain": 0.7, "vary": 1.2},
+   {"type": "recording", "take": "splash", "gain": 0.16, "pitch": 3, "at": 0.03, "env": [0.004, 0.06, 0.25]}
+  ]
+ },
+ "footstep_bare_wet": {
+  "group": "movement",
+  "about": "bare wet foot, for something that follows",
+  "space": "corridor",
+  "space_mix": 0.4,
+  "layers": [
+   {"type": "recording", "take": "step_wet", "gain": 1, "pitch": -3, "vary": 1.5},
+   {"type": "recording", "take": "punch", "gain": 0.22, "pitch": -7, "band": [40, 600]}
+  ]
+ },
+ "cloth": {
+  "group": "movement",
+  "about": "clothes moving",
+  "layers": [
+   {"type": "recording", "take": "cloth", "gain": 1}
+  ]
+ },
+ "land": {
+  "group": "movement",
+  "about": "body weight hitting the ground",
+  "space": "room",
+  "space_mix": 0.2,
+  "layers": [
+   {"type": "recording", "take": "step_stone", "gain": 1, "pitch": -4},
+   {"type": "recording", "take": "step_shoe", "gain": 0.5, "pitch": -3, "at": 0.03},
+   {"type": "recording", "take": "cloth", "gain": 0.25}
+  ]
+ },
+ "punch": {
+  "group": "combat",
+  "about": "fist on a body",
+  "space": "room",
+  "space_mix": 0.15,
+  "layers": [
+   {"type": "recording", "take": "punch", "gain": 1, "pitch": -1},
+   {"type": "recording", "take": "cloth", "gain": 0.25, "pitch": 2}
+  ]
+ },
+ "hit_flesh": {
+  "group": "combat",
+  "about": "weapon hitting a body",
+  "space": "room",
+  "space_mix": 0.15,
+  "layers": [
+   {"type": "recording", "take": "punch", "gain": 1, "pitch": -3},
+   {"type": "recording", "take": "step_wet", "gain": 0.35, "pitch": -2},
+   {"type": "recording", "take": "wood_crack", "gain": 0.14, "pitch": -2, "at": 0.01}
+  ]
+ },
+ "door_wood": {
+  "group": "objects",
+  "about": "old wooden door: latch, creak, stop",
+  "space": "corridor",
+  "space_mix": 0.35,
+  "layers": [
+   {"type": "recording", "take": "latch", "gain": 0.35},
+   {"type": "recording", "take": "door_creak", "gain": 1, "at": 0.35, "pitch": -2},
+   {"type": "recording", "take": "slam_wood", "gain": 0.4, "at": 3.1, "pitch": -3}
+  ]
+ },
+ "door_creak": {
+  "group": "objects",
+  "about": "door opening alone, very slowly",
+  "space": "corridor",
+  "space_mix": 0.5,
+  "layers": [
+   {"type": "recording", "take": "door_creak", "gain": 1, "pitch": -5, "vary": 1.5},
+   {"type": "recording", "take": "hinge_metal", "gain": 0.35, "pitch": -3, "part": [0.3, 3.4]},
+   {"type": "recording", "take": "squeak", "gain": 0.12, "pitch": -7, "at": 1.9}
+  ]
+ },
+ "door_slam": {
+  "group": "objects",
+  "about": "heavy door slamming in another room",
+  "space": "corridor",
+  "space_mix": 0.8,
+  "layers": [
+   {"type": "recording", "take": "slam_wood", "gain": 1, "pitch": -6},
+   {"type": "recording", "take": "slam_metal", "gain": 0.7, "pitch": -5},
+   {"type": "recording", "take": "door_close", "gain": 0.6, "pitch": -4, "at": 0.01},
+   {"type": "tone", "wave": "sine", "freq": [70, 38], "env": [0.004, 0.02, 0.35], "gain": 0.6, "at": 0}
+  ]
+ },
+ "door_metal": {
+  "group": "objects",
+  "about": "heavy metal door",
+  "space": "corridor",
+  "space_mix": 0.4,
+  "layers": [
+   {"type": "recording", "take": "latch", "gain": 0.4, "pitch": -3},
+   {"type": "recording", "take": "door_metal", "gain": 1, "at": 0.3, "pitch": -2},
+   {"type": "recording", "take": "slam_metal", "gain": 0.7, "at": 1.9, "pitch": -4}
+  ]
+ },
+ "metal_groan": {
+  "group": "objects",
+  "about": "pipes and beams bending far away",
+  "space": "corridor",
+  "space_mix": 0.9,
+  "layers": [
+   {"type": "recording", "take": "drum_rub", "gain": 1, "pitch": -2, "vary": 3},
+   {"type": "recording", "take": "hinge_metal", "gain": 0.25, "pitch": -12, "at": 0.3, "band": [80, 2500]}
+  ]
+ },
+ "metal_far": {
+  "group": "objects",
+  "about": "something metal falls somewhere",
+  "space": "corridor",
+  "space_mix": 1,
+  "layers": [
+   {"type": "recording", "take": "metal_fall", "gain": 1, "pitch": -4, "vary": 3, "band": [90, 3500]},
+   {"type": "recording", "take": "metal_clang", "gain": 0.4, "pitch": -5, "at": 0.1, "band": [90, 2500]}
+  ]
+ },
+ "glass_break": {
+  "group": "objects",
+  "about": "window or bottle breaking",
+  "space": "room",
+  "space_mix": 0.25,
+  "layers": [
+   {"type": "recording", "take": "glass_break", "gain": 1},
+   {"type": "recording", "take": "glass_fall", "gain": 0.5, "at": 0.12},
+   {"type": "recording", "take": "glass_fall", "gain": 0.3, "at": 0.42, "pitch": 2}
+  ]
+ },
+ "crate_break": {
+  "group": "objects",
+  "about": "wooden crate smashed",
+  "space": "room",
+  "space_mix": 0.2,
+  "layers": [
+   {"type": "recording", "take": "wood_break", "gain": 1, "pitch": -2},
+   {"type": "recording", "take": "wood_hit", "gain": 0.6, "pitch": -4},
+   {"type": "recording", "take": "wood_crack", "gain": 0.4, "at": 0.09},
+   {"type": "recording", "take": "wood_hit", "gain": 0.3, "at": 0.22}
+  ]
+ },
+ "stone_drop": {
+  "group": "objects",
+  "about": "heavy stone landing",
+  "space": "room",
+  "space_mix": 0.3,
+  "layers": [
+   {"type": "recording", "take": "step_stone", "gain": 1, "pitch": -9},
+   {"type": "recording", "take": "rubble", "gain": 0.6, "pitch": -4, "at": 0.03},
+   {"type": "recording", "take": "rubble", "gain": 0.3, "at": 0.3}
+  ]
+ },
+ "splash": {
+  "group": "objects",
+  "about": "something falling in water",
+  "space": "room",
+  "space_mix": 0.2,
+  "layers": [
+   {"type": "recording", "take": "splash", "gain": 1, "pitch": -3},
+   {"type": "recording", "take": "splash", "gain": 0.4, "at": 0.12, "pitch": 2}
+  ]
+ },
+ "water_drop": {
+  "group": "objects",
+  "about": "one drop falling in a flooded place",
+  "space": "corridor",
+  "space_mix": 0.5,
+  "layers": [
+   {"type": "recording", "take": "drop", "gain": 1, "vary": 3, "env": [0, 0.06, 1.1]}
+  ]
+ },
+ "lamp_buzz": {
+  "group": "machines",
+  "about": "failing lamp: a burst of current",
+  "space": "corridor",
+  "space_mix": 0.2,
+  "layers": [
+   {"type": "recording", "take": "electric", "gain": 0.5, "pitch": -5, "part": [0, 0.35], "band": [90, 7000]},
+   {"type": "recording", "take": "latch", "gain": 0.12, "pitch": 9}
+  ]
+ },
+ "lamp_dies": {
+  "group": "machines",
+  "about": "lamp that crackles, bursts and drops its glass",
+  "space": "corridor",
+  "space_mix": 0.45,
+  "layers": [
+   {"type": "recording", "take": "electric", "gain": 0.35, "pitch": -4, "band": [90, 7000]},
+   {"type": "recording", "take": "electric", "gain": 0.3, "pitch": -2, "at": 0.42, "band": [90, 8000]},
+   {"type": "recording", "take": "metal_hit", "gain": 0.5, "pitch": -4, "at": 0.84},
+   {"type": "recording", "take": "glass_break", "gain": 0.75, "pitch": -1, "at": 0.85},
+   {"type": "recording", "take": "glass_fall", "gain": 0.35, "at": 1.15},
+   {"type": "recording", "take": "glass_fall", "gain": 0.22, "at": 1.6, "pitch": 2},
+   {"type": "recording", "take": "glass_fall", "gain": 0.1, "at": 2.15, "pitch": 4}
+  ]
+ },
+ "breath_calm": {
+  "group": "body",
+  "about": "a person breathing through the mouth: in, out",
+  "layers": [
+   {"type": "recording", "take": "breath_in", "gain": 0.3, "pitch": -7, "band": [200, 7000], "vary": 1},
+   {"type": "recording", "take": "breath_out", "gain": 0.5, "pitch": -6, "at": 0.85, "band": [150, 6000], "vary": 1}
+  ]
+ },
+ "breath_scared": {
+  "group": "body",
+  "about": "fast frightened breath: in, out",
+  "layers": [
+   {"type": "recording", "take": "breath_in", "gain": 0.75, "pitch": -1, "vary": 1.5, "band": [250, 9000]},
+   {"type": "recording", "take": "breath_out", "gain": 0.8, "pitch": -1, "vary": 1.5, "at": 0.38, "band": [200, 8000]}
+  ]
+ },
+ "breath_close": {
+  "group": "body",
+  "about": "slow hoarse breath behind the ear",
+  "layers": [
+   {"type": "recording", "take": "breath_in", "gain": 0.7, "pitch": -10, "vary": 1.5, "band": [90, 6000]},
+   {"type": "recording", "take": "breath_out", "gain": 1, "pitch": -10, "vary": 1.5, "at": 0.85, "band": [80, 6000]},
+   {"type": "recording", "take": "growl", "gain": 0.2, "pitch": -4, "at": 0.8, "part": [0.4, 1.6], "band": [60, 2500], "env": [0.2, 0.3, 1.2]}
+  ]
+ },
+ "gasp": {
+  "group": "body",
+  "about": "sudden breath of a man",
+  "space": "corridor",
+  "space_mix": 0.15,
+  "layers": [
+   {"type": "recording", "take": "gasp_man", "gain": 1, "pitch": -1, "part": [0, 0.75]}
+  ]
+ },
+ "heartbeat": {
+  "group": "body",
+  "about": "one heartbeat from inside",
+  "layers": [
+   {"type": "recording", "take": "drum_deep", "gain": 1, "pitch": -9, "part": [0, 0.3], "band": [25, 160], "vary": 0.1},
+   {"type": "recording", "take": "drum_deep", "gain": 0.65, "pitch": -7, "part": [0, 0.25], "band": [25, 160], "at": 0.24, "vary": 0.1}
+  ]
+ },
+ "scream": {
+  "group": "body",
+  "about": "human scream, torn",
+  "space": "corridor",
+  "space_mix": 0.35,
+  "layers": [
+   {"type": "recording", "take": "scream_woman", "gain": 1, "pitch": 1},
+   {"type": "recording", "take": "scream_creature", "gain": 0.35, "pitch": -2}
+  ]
+ },
+ "horror_scare": {
+  "group": "body",
+  "about": "the fright: scream, blow and metal at the same instant",
+  "space": "corridor",
+  "space_mix": 0.3,
+  "drive": 0.35,
+  "layers": [
+   {"type": "recording", "take": "scream_woman", "gain": 0.9, "pitch": 2, "vary": 0.3},
+   {"type": "recording", "take": "scream_woman", "gain": 0.55, "pitch": -5, "vary": 0.3},
+   {"type": "recording", "take": "scream_creature", "gain": 0.8, "pitch": -5, "vary": 0.3},
+   {"type": "recording", "take": "roar", "gain": 0.5, "pitch": -4, "vary": 0.3, "part": [0, 2]},
+   {"type": "recording", "take": "slam_metal", "gain": 0.9, "pitch": -7},
+   {"type": "recording", "take": "gong", "gain": 0.55, "pitch": -7, "part": [0, 4], "env": [0.001, 0.4, 3.4]},
+   {"type": "recording", "take": "metal_sheet", "gain": 0.4, "pitch": -6},
+   {"type": "tone", "wave": "sine", "freq": [82, 27], "env": [0.004, 0.02, 1.3], "gain": 1, "at": 0}
+  ]
+ },
+ "horror_rise": {
+  "group": "body",
+  "about": "the seconds before the fright; cut it at the blow",
+  "space": "corridor",
+  "space_mix": 0.15,
+  "layers": [
+   {"type": "recording", "take": "cymbal_swell", "gain": 1, "pitch": -3, "part": [2.7, 7.2], "vary": 0},
+   {"type": "recording", "take": "drum_rub", "gain": 0.4, "at": 0.3, "pitch": -5, "vary": 0, "part": [0, 3.4]},
+   {"type": "recording", "take": "scream_woman", "gain": 0.14, "reverse": true, "pitch": -8, "vary": 0, "at": 2.7}
+  ],
+  "length": 5.35
+ },
+ "creature_growl": {
+  "group": "body",
+  "about": "low growl, near",
+  "space": "corridor",
+  "space_mix": 0.3,
+  "layers": [
+   {"type": "recording", "take": "growl", "gain": 1, "pitch": -4, "vary": 1.5},
+   {"type": "recording", "take": "moan", "gain": 0.3, "pitch": -7, "at": 0.1}
+  ]
+ },
+ "creature_moan": {
+  "group": "body",
+  "about": "long moan far away",
+  "space": "corridor",
+  "space_mix": 1,
+  "layers": [
+   {"type": "recording", "take": "moan", "gain": 1, "pitch": -5, "vary": 2, "band": [90, 3000]}
+  ]
+ },
+ "rain": {
+  "group": "ambience",
+  "about": "rain outside",
+  "length": 24,
+  "loop": true,
+  "stereo": true,
+  "layers": [
+   {"type": "recording", "take": "rain", "gain": 1, "vary": 0},
+   {"type": "recording", "take": "rain", "gain": 0.6, "pitch": -7, "vary": 0},
+   {"type": "recording", "take": "thunder", "gain": 0.35, "per_minute": 2, "band": [25, 900], "pitch": -3}
+  ]
+ },
+ "wind": {
+  "group": "ambience",
+  "about": "wind through a building",
+  "length": 24,
+  "loop": true,
+  "stereo": true,
+  "layers": [
+   {"type": "recording", "take": "eerie_wind", "gain": 1, "vary": 0, "band": [60, 5000]},
+   {"type": "recording", "take": "air_vent", "gain": 0.3, "vary": 0, "swell": [0.8, 7]}
+  ]
+ },
+ "cave": {
+  "group": "ambience",
+  "about": "deep empty air with falling drops",
+  "length": 24,
+  "loop": true,
+  "stereo": true,
+  "space": "cave",
+  "space_mix": 0.35,
+  "layers": [
+   {"type": "recording", "take": "ominous_bed", "gain": 0.168, "vary": 0, "band": [30, 900]},
+   {"type": "recording", "take": "room_tone", "gain": 0.21, "vary": 0},
+   {"type": "recording", "take": "drop", "gain": 0.8, "per_minute": 22, "vary": 3, "env": [0, 0.06, 1.1]},
+   {"type": "recording", "take": "rubble", "gain": 0.05, "per_minute": 3}
+  ]
+ },
+ "abandoned_building": {
+  "group": "ambience",
+  "about": "empty corridor at night: air, water, a building that moves",
+  "length": 30,
+  "loop": true,
+  "stereo": true,
+  "space": "corridor",
+  "space_mix": 0.4,
+  "layers": [
+   {"type": "recording", "take": "air_vent", "gain": 0.231, "vary": 0, "pitch": -4, "band": [35, 2500]},
+   {"type": "recording", "take": "room_tone", "gain": 0.21, "vary": 0, "pitch": -2},
+   {"type": "recording", "take": "eerie_bed", "gain": 0.092, "vary": 0, "pitch": -3, "band": [40, 1800]},
+   {"type": "recording", "take": "water_flow", "gain": 0.021, "vary": 0, "band": [300, 6000]},
+   {"type": "recording", "take": "drop", "gain": 0.8, "per_minute": 20, "vary": 3, "env": [0, 0.06, 1.1]},
+   {"type": "recording", "take": "metal_fall", "gain": 0.1, "pitch": -7, "vary": 4, "per_minute": 4, "band": [80, 1500]},
+   {"type": "recording", "take": "wood_crack", "gain": 0.12, "pitch": -6, "vary": 4, "per_minute": 6, "band": [80, 2500]}
+  ]
+ },
+ "dread": {
+  "group": "ambience",
+  "about": "the threat itself: rises with danger, over the place's own ambience",
+  "length": 30,
+  "loop": true,
+  "stereo": true,
+  "layers": [
+   {"type": "recording", "take": "ominous_bed", "gain": 1, "vary": 0, "pitch": -3, "band": [28, 1200]},
+   {"type": "recording", "take": "eerie_bed", "gain": 0.5, "vary": 0, "pitch": -7, "band": [40, 1500]}
+  ]
+ }
+}

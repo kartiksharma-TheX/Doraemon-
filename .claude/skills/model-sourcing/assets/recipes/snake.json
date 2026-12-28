@@ -1,0 +1,15 @@
+{"name": "Snake", "about": "Slithering body of any length (seg0, seg1... from the middle of the body outwards to the tail).", "height": 0.42, "rig": "chain",
+ "palette": {"main": "#6a9a3e", "accent": "#c9542f", "light": "#ead98f"},
+ "materials": {"main": "scales", "accent": "scales", "light": "scales", "dark": "plain"},
+ "joints": {"seg0": [0, 0.08, 0.45], "head": {"at": [0, 0.36, 0.62], "parent": "seg0"},
+  "seg1": {"at": [0, 0.08, 0.2], "parent": "seg0"}, "seg2": {"at": [0, 0.08, -0.05], "parent": "seg1"}, "seg3": {"at": [0, 0.08, -0.3], "parent": "seg2"},
+  "seg4": {"at": [0, 0.07, -0.55], "parent": "seg3"}, "seg5": {"at": [0, 0.06, -0.8], "parent": "seg4"}, "seg6": {"at": [0, 0.045, -1.05], "parent": "seg5"}},
+ "parts": [
+  {"note": "body", "shape": "tube", "colour": "main", "sides": 8, "shading": "smooth", "joints": ["head", "head", "seg0", "seg0", "seg0", "seg1", "seg2", "seg3", "seg4", "seg5", "seg6", "seg6"],
+   "path": [[0, 0.39, 0.64, 0.055], [0, 0.32, 0.6, 0.06], [0, 0.22, 0.56, 0.07], [0, 0.12, 0.5, 0.08], [0, 0.088, 0.36, 0.088], [0, 0.092, 0.12, 0.092], [0, 0.092, -0.12, 0.092], [0, 0.088, -0.38, 0.088], [0, 0.076, -0.64, 0.076], [0, 0.058, -0.9, 0.058], [0, 0.036, -1.12, 0.036], [0, 0.014, -1.36, 0.008]],
+   "paint": [{"below": 0.045, "colour": "light"}]},
+  {"note": "back marks", "shape": "blob", "colour": "accent", "joint": "auto", "radii": [0.05, 0.02, 0.07], "at": [0, 0.175, 0.3], "repeat": {"count": 5, "step": [0, -0.005, -0.22], "scale": 0.93}},
+  {"note": "head", "shape": "blob", "colour": "main", "joint": "head", "radii": [0.085, 0.06, 0.12], "at": [0, 0.41, 0.7]},
+  {"note": "eyes", "shape": "blob", "colour": "light", "joint": "head", "radii": [0.018, 0.022, 0.024], "at": [0.06, 0.44, 0.74], "mirror": true},
+  {"note": "pupils", "shape": "box", "colour": "dark", "joint": "head", "size": [0.012, 0.03, 0.008], "at": [0.074, 0.441, 0.752], "mirror": true},
+  {"note": "tongue", "shape": "extrude", "colour": "accent", "joint": "head", "depth": 0.008, "rot": [90, 0, 0], "at": [0, 0.39, 0.8], "points": [[-0.008, 0], [0.008, 0], [0.01, 0.06], [0.035, 0.11], [0, 0.075], [-0.035, 0.11], [-0.01, 0.06]]}]}

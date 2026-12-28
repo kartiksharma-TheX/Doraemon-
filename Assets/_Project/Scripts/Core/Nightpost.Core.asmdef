@@ -1,0 +1,7 @@
+{
+    "name": "Nightpost.Core",
+    "rootNamespace": "Nightpost.Core",
+    "references": [],
+    "autoReferenced": true,
+    "noEngineReferences": true
+}

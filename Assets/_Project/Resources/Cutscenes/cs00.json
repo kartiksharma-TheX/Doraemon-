@@ -1,0 +1,457 @@
+{
+  "id": "cs00",
+  "model": "CS00_Prologue",
+  "_units": "Unity space: metres, x right, y up, z forward. fov is vertical degrees of the full 16:9 frame; the bars crop it to 2.39:1.",
+  "skip": "onceWatched",
+  "skipHint": "cut_seen_skip",
+  "skipKey": "cut_skip_key",
+  "skipTap": "cut_skip_tap",
+  "pauseHint": "cut_pause",
+  "paused": "cut_paused",
+  "seconds": 40,
+  "shots": [
+    {
+      "shot": 1,
+      "start": 0.0,
+      "end": 5.0,
+      "from": [
+        -1.8,
+        1.65,
+        -1.35
+      ],
+      "to": [
+        -1.65,
+        1.6,
+        -1.2
+      ],
+      "lookFrom": [
+        0.0,
+        1.0,
+        0.4
+      ],
+      "lookTo": [
+        0.0,
+        1.0,
+        0.4
+      ],
+      "fovFrom": 46,
+      "fovTo": 43,
+      "dutchFrom": 0,
+      "dutchTo": 0
+    },
+    {
+      "shot": 2,
+      "start": 5.0,
+      "end": 11.0,
+      "from": [
+        1.25,
+        1.45,
+        1.45
+      ],
+      "to": [
+        1.1,
+        1.4,
+        1.25
+      ],
+      "lookFrom": [
+        -0.25,
+        1.25,
+        0.25
+      ],
+      "lookTo": [
+        -0.25,
+        1.25,
+        0.25
+      ],
+      "fovFrom": 38,
+      "fovTo": 35,
+      "dutchFrom": 0,
+      "dutchTo": 0
+    },
+    {
+      "shot": 3,
+      "start": 11.0,
+      "end": 17.0,
+      "from": [
+        0.15,
+        1.3,
+        1.35
+      ],
+      "to": [
+        0.05,
+        1.25,
+        1.2
+      ],
+      "lookFrom": [
+        -0.8,
+        0.7,
+        0.35
+      ],
+      "lookTo": [
+        -0.8,
+        0.65,
+        0.35
+      ],
+      "fovFrom": 32,
+      "fovTo": 29,
+      "dutchFrom": 0,
+      "dutchTo": 0
+    },
+    {
+      "shot": 4,
+      "start": 17.0,
+      "end": 22.0,
+      "from": [
+        -0.65,
+        1.3,
+        1.85
+      ],
+      "to": [
+        -0.75,
+        1.25,
+        1.7
+      ],
+      "lookFrom": [
+        -1.85,
+        0.9,
+        1.15
+      ],
+      "lookTo": [
+        -1.85,
+        0.9,
+        1.15
+      ],
+      "fovFrom": 30,
+      "fovTo": 27,
+      "dutchFrom": 0,
+      "dutchTo": 0
+    },
+    {
+      "shot": 5,
+      "start": 22.0,
+      "end": 27.0,
+      "from": [
+        1.45,
+        1.35,
+        0.15
+      ],
+      "to": [
+        1.4,
+        1.3,
+        0.05
+      ],
+      "lookFrom": [
+        1.5,
+        0.84,
+        -1.48
+      ],
+      "lookTo": [
+        1.5,
+        0.84,
+        -1.48
+      ],
+      "fovFrom": 27,
+      "fovTo": 24,
+      "dutchFrom": 0,
+      "dutchTo": 0
+    },
+    {
+      "shot": 6,
+      "start": 27.0,
+      "end": 34.0,
+      "from": [
+        -0.75,
+        1.5,
+        1.25
+      ],
+      "to": [
+        -0.65,
+        1.48,
+        1.1
+      ],
+      "lookFrom": [
+        1.5,
+        1.1,
+        -1.9
+      ],
+      "lookTo": [
+        1.5,
+        1.1,
+        -1.9
+      ],
+      "fovFrom": 38,
+      "fovTo": 35,
+      "dutchFrom": 0,
+      "dutchTo": 0
+    },
+    {
+      "shot": 7,
+      "start": 34.0,
+      "end": 40.0,
+      "from": [
+        -1.6,
+        1.6,
+        1.35
+      ],
+      "to": [
+        -1.45,
+        1.55,
+        1.15
+      ],
+      "lookFrom": [
+        1.5,
+        1.1,
+        -1.9
+      ],
+      "lookTo": [
+        1.5,
+        1.1,
+        -1.9
+      ],
+      "fovFrom": 44,
+      "fovTo": 40,
+      "dutchFrom": 0,
+      "dutchTo": 0
+    }
+  ],
+  "lights": [
+    {
+      "name": "Window spill",
+      "shots": [
+        1,
+        2,
+        4
+      ],
+      "at": [
+        0.0,
+        1.8,
+        1.7
+      ],
+      "colour": [
+        0.55,
+        0.68,
+        1.0
+      ],
+      "power": 25,
+      "size": 0.35,
+      "shadow": true
+    },
+    {
+      "name": "Room fill",
+      "shots": [
+        1,
+        2,
+        3,
+        5,
+        6,
+        7
+      ],
+      "at": [
+        -1.2,
+        2.1,
+        -0.5
+      ],
+      "colour": [
+        0.45,
+        0.58,
+        1.0
+      ],
+      "power": 12,
+      "size": 0.5,
+      "shadow": false
+    },
+    {
+      "name": "Bell dim",
+      "shots": [
+        3,
+        5
+      ],
+      "at": [
+        -1.85,
+        1.0,
+        1.15
+      ],
+      "colour": [
+        0.8,
+        0.55,
+        0.25
+      ],
+      "power": 3,
+      "size": 0.15,
+      "shadow": false
+    },
+    {
+      "name": "Door warning",
+      "shots": [
+        5,
+        6,
+        7
+      ],
+      "at": [
+        1.5,
+        1.2,
+        -1.7
+      ],
+      "colour": [
+        0.35,
+        0.5,
+        1.0
+      ],
+      "power": 15,
+      "size": 0.25,
+      "shadow": true
+    }
+  ],
+  "moves": [
+    {
+      "node": "Door",
+      "what": "yaw",
+      "times": [
+        0,
+        33.5,
+        36,
+        40
+      ],
+      "values": [
+        0,
+        0,
+        72,
+        72
+      ]
+    },
+    {
+      "node": "Bell",
+      "what": "roll",
+      "times": [
+        0,
+        17,
+        18,
+        19,
+        22,
+        40
+      ],
+      "values": [
+        0,
+        0,
+        4,
+        -3,
+        0,
+        0
+      ]
+    }
+  ],
+  "sounds": [
+    {
+      "clip": "amb_rain",
+      "at": 0.2,
+      "until": 38.8,
+      "volume": 0.45,
+      "fadeIn": 1.5,
+      "fadeOut": 0.2
+    },
+    {
+      "clip": "amb_room",
+      "at": 0.5,
+      "until": 38.8,
+      "volume": 0.5,
+      "fadeIn": 1.0,
+      "fadeOut": 0.2
+    },
+    {
+      "clip": "cs00_pencil",
+      "at": 3.4,
+      "volume": 0.8
+    },
+    {
+      "clip": "breath",
+      "at": 6.0,
+      "volume": 0.35
+    },
+    {
+      "clip": "cs00_sleep",
+      "at": 12.0,
+      "volume": 0.45
+    },
+    {
+      "clip": "cs00_door",
+      "at": 35.0,
+      "volume": 0.8
+    },
+    {
+      "clip": "cs00_voice_window",
+      "at": 5.8,
+      "volume": 0.65
+    },
+    {
+      "clip": "cs00_voice_wish",
+      "at": 11.8,
+      "volume": 0.65
+    },
+    {
+      "clip": "cs00_voice_warning",
+      "at": 17.8,
+      "volume": 0.65
+    }
+  ],
+  "captions": [
+    {
+      "line": "cs00.narration",
+      "speaker": "narration",
+      "at": 0.8,
+      "until": 4.8,
+      "style": "title"
+    },
+    {
+      "line": "cs00.window",
+      "speaker": "hero",
+      "at": 5.8,
+      "until": 10.6,
+      "style": "line"
+    },
+    {
+      "line": "cs00.wish",
+      "speaker": "hero",
+      "at": 11.8,
+      "until": 16.6,
+      "style": "line"
+    },
+    {
+      "line": "cs00.warning",
+      "speaker": "companion",
+      "at": 17.8,
+      "until": 21.8,
+      "style": "line"
+    },
+    {
+      "line": "cs00.door",
+      "speaker": "narration",
+      "at": 34.5,
+      "until": 37.5,
+      "style": "title"
+    }
+  ],
+  "whiteTimes": [
+    0,
+    40
+  ],
+  "whiteValues": [
+    0,
+    0
+  ],
+  "blackTimes": [
+    0,
+    0.4,
+    1.0,
+    38.8,
+    39.2,
+    40
+  ],
+  "blackValues": [
+    1,
+    1,
+    0,
+    0,
+    1,
+    1
+  ]
+}

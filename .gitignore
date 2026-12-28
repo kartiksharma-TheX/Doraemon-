@@ -1,0 +1,34 @@
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+*.csproj
+*.sln
+*.slnx
+.vs/
+.idea/
+.vscode/
+*.apk
+*.aab
+*.keystore
+
+# Local copies of the design documents
+/google_drive/
+*.fountain~
+
+# Installed skills that have no licence file, so this repository must not republish them. Tools/install-skills.sh fetches them.
+/.claude/skills/genny/
+/.claude/skills/blender-pro-modeling/
+/.claude/skills/finding-bugs/
+# Promotion pictures, 8 MB, not used by the skill
+/.claude/skills/reproduce-my-bug/assets/
+__pycache__/
+
+# Fetched by Tools/get-assets.py
+/Assets/_Project/Art/Downloaded/
+/Assets/_Project/Art/Downloaded.meta
+/Assets/_Project/Resources/Props/
+/Assets/_Project/Resources/Props.meta

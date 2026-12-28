@@ -1,0 +1,6 @@
+id,speaker,text,context,duration_s
+<scene>.<part>.001,<character id>,<the line in this character's voice>,<who hears it and where; the emotion under it>,
+<scene>.<part>.002,player,<the choice as the player says it>,<Player choice A; the flag it sets>,
+bark.<character id>.<trigger>.01,<character id>,<a short line that tells the player something>,<Combat bark; what triggers it>,
+bark.<character id>.<trigger>.02,<character id>,<the same news in other words>,<Variation>,
+bark.<character id>.<trigger>.03,<character id>,<another variation>,<Variation>,

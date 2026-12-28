@@ -1,0 +1,61 @@
+{
+  "_comment": "Channel layouts and import settings per engine, read by scripts/engine_pack.py. Colour space: srgb for colour maps, linear for data. normal_y: the green-channel convention the engine expects.",
+  "godot": {
+    "layout": "separate",
+    "normal_y": "+Y (OpenGL)",
+    "maps": {
+      "basecolor": {"colour_space": "srgb", "import": "Compress: VRAM Compressed; Mipmaps on"},
+      "normal": {"colour_space": "linear", "import": "Normal Map: Enable (BC5/RG on desktop); Mipmaps on"},
+      "roughness": {"colour_space": "linear", "import": "StandardMaterial3D roughness_texture_channel = Red (or the channel used)"},
+      "metallic": {"colour_space": "linear", "import": "StandardMaterial3D metallic_texture_channel = Red"},
+      "ao": {"colour_space": "linear", "import": "StandardMaterial3D ao_texture_channel = Red"},
+      "emission": {"colour_space": "srgb", "import": "default"}
+    }
+  },
+  "godot-orm": {
+    "layout": "orm",
+    "normal_y": "+Y (OpenGL)",
+    "maps": {
+      "basecolor": {"colour_space": "srgb", "import": "default"},
+      "normal": {"colour_space": "linear", "import": "Normal Map: Enable"},
+      "orm": {"colour_space": "linear", "import": "ORMMaterial3D orm_texture (R occlusion, G roughness, B metallic)"}
+    }
+  },
+  "gltf": {
+    "layout": "orm",
+    "normal_y": "+Y (OpenGL)",
+    "maps": {
+      "basecolor": {"colour_space": "srgb", "import": "baseColorTexture"},
+      "normal": {"colour_space": "linear", "import": "normalTexture"},
+      "orm": {"colour_space": "linear", "import": "occlusionTexture reads R; metallicRoughnessTexture reads G (roughness) and B (metallic)"}
+    }
+  },
+  "unreal": {
+    "layout": "orm",
+    "normal_y": "-Y (DirectX): set Flip Green Channel on OpenGL normal maps",
+    "maps": {
+      "basecolor": {"colour_space": "srgb", "import": "Compression Settings: Default (DXT1/5, BC1/3); sRGB on"},
+      "normal": {"colour_space": "linear", "import": "Compression Settings: Normalmap (BC5); sRGB off; Flip Green Channel on for OpenGL maps"},
+      "orm": {"colour_space": "linear", "import": "Compression Settings: Masks (no sRGB); sRGB off"}
+    }
+  },
+  "unity-urp": {
+    "layout": "metal_smoothness",
+    "normal_y": "+Y (OpenGL)",
+    "maps": {
+      "basecolor": {"colour_space": "srgb", "import": "Texture Type Default; sRGB (Color Texture) on"},
+      "normal": {"colour_space": "linear", "import": "Texture Type Normal map"},
+      "metal_smoothness": {"colour_space": "linear", "import": "sRGB (Color Texture) off; Lit shader Smoothness Source: Metallic Alpha"},
+      "ao": {"colour_space": "linear", "import": "sRGB off; Occlusion Map slot (reads G)"}
+    }
+  },
+  "unity-hdrp": {
+    "layout": "maskmap",
+    "normal_y": "+Y (OpenGL)",
+    "maps": {
+      "basecolor": {"colour_space": "srgb", "import": "sRGB (Color Texture) on"},
+      "normal": {"colour_space": "linear", "import": "Texture Type Normal map"},
+      "maskmap": {"colour_space": "linear", "import": "sRGB off; Lit Mask Map (R metallic, G occlusion, B detail mask, A smoothness)"}
+    }
+  }
+}

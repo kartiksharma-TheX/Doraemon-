@@ -1,0 +1,6 @@
+key,context,max_chars,en,es
+menu.play,Main menu button,24,Play,Jugar
+menu.settings,Main menu button,24,Settings,Ajustes
+hud.ammo,"HUD counter, {count} is a number",28,Ammo: {count},Munición: {count}
+pickup.item,"Toast when picking up; {item} is an item name",60,You picked up {item}.,Has recogido {item}.
+quest.reward,"Quest log line; {gold} is a number",60,Reward: {gold} gold,Recompensa: {gold} de oro

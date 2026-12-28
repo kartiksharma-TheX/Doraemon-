@@ -1,0 +1,17 @@
+{"name": "Knight", "about": "Humanoid body with armour, helmet, cape, sword and shield: how to dress and arm a base.", "height": 1.8,
+ "base": {"kind": "humanoid", "head": 1.35, "build": 1.1},
+ "palette": {"main": "#35589a", "accent": "#b8342f", "hair": "#5b3b28", "steel": "#aab4c0"},
+ "joints": {"cape1": {"at": [0, 0.74, -0.09], "parent": "chest"}, "cape2": {"at": [0, 0.45, -0.13], "parent": "cape1"}},
+ "parts": [
+  {"note": "breastplate", "shape": "tube", "colour": "steel", "joints": ["hips", "spine", "chest", "chest"], "caps": "flat", "path": [[0, 0.5, 0, 0.1, 0.08], [0, 0.57, 0.004, 0.102, 0.086], [0, 0.68, 0.01, 0.132, 0.1], [0, 0.775, 0, 0.095, 0.075]]},
+  {"note": "skirt", "shape": "lathe", "colour": "main", "joint": "hips", "sides": 8, "at": [0, 0.35, 0], "profile": [[0, 0.135], [0.1, 0.11], [0.16, 0.1]], "scale": [1, 1, 0.85]},
+  {"note": "shoulders", "shape": "blob", "colour": "steel+", "anchor": "upperarm_L", "mirror": true, "radii": [0.062, 0.05, 0.066], "at": [0.012, 0.006, 0]},
+  {"note": "helmet", "shape": "blob", "colour": "steel", "anchor": "head", "radii": [0.092, 0.104, 0.1], "at": [0, 0.095, -0.004]},
+  {"note": "visor slit", "shape": "box", "colour": "dark", "anchor": "head", "size": [0.12, 0.016, 0.05], "at": [0, 0.1, 0.076]},
+  {"note": "visor ridge", "shape": "box", "colour": "steel-", "anchor": "head", "size": [0.014, 0.12, 0.03], "at": [0, 0.075, 0.094]},
+  {"note": "plume", "shape": "extrude", "colour": "accent", "anchor": "head", "depth": 0.028, "bevel": 0.01, "rot": [0, -90, 0], "at": [0, 0.17, 0], "points": [[0.06, 0], [0.05, 0.055], [-0.03, 0.085], [-0.12, 0.05], [-0.17, -0.05], [-0.1, -0.02], [-0.06, 0]]},
+  {"note": "cape", "shape": "tube", "colour": "accent", "sides": 6, "caps": "flat", "joints": ["chest", "cape1", "cape2", "cape2"], "path": [[0, 0.79, -0.07, 0.09, 0.014], [0, 0.66, -0.115, 0.12, 0.014], [0, 0.42, -0.135, 0.145, 0.014], [0, 0.17, -0.165, 0.165, 0.012]]},
+  {"note": "gauntlets", "shape": "lathe", "colour": "steel", "joint": "forearm_L", "anchor": "hand_L", "mirror": true, "sides": 6, "at": [0, 0, 0], "profile": [[0, 0.03], [0.07, 0.04], [0.09, 0.034]]},
+  {"note": "greaves", "shape": "lathe", "colour": "steel", "joint": "shin_L", "anchor": "foot_L", "mirror": true, "sides": 6, "at": [0, 0.03, 0.002], "profile": [[0, 0.046], [0.1, 0.052], [0.17, 0.05]]},
+  {"note": "sword", "shape": "use", "model": "sword", "anchor": "hand_R", "rot": [82, 0, 0], "at": [0, -0.035, 0.015], "scale": 0.62},
+  {"note": "shield", "shape": "use", "model": "shield", "joint": "forearm_L", "anchor": "hand_L", "rot": [0, 75, 0], "at": [0.02, 0.05, 0.01], "scale": 0.5}]}

@@ -1,0 +1,5 @@
+scene,shot,duration_s,size,axis_side,player_control,skippable,handoff,notes
+<scene id>,1,<seconds>,ews,-,partial,yes,,<establish the place>
+<scene id>,2,3.0,ots,L,none,yes,,<who speaks; over whose shoulder>
+<scene id>,3,2.5,mcu,L,none,yes,,<whose reaction>
+<scene id>,4,3.0,ws,L,none,yes,<blend 0.5s to the gameplay camera>,<last shot>

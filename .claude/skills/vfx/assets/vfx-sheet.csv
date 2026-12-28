@@ -1,0 +1,7 @@
+effect,role,owner,anticipation_ms,impact_ms,dissipation_ms,max_particles,max_instances,colour_key,notes
+brute_slam_telegraph,telegraph,enemy,800,0,100,60,2,enemy-red,Ground ring grows over the wind-up
+brute_slam_hit,hit,enemy,0,100,400,120,2,enemy-red,Dust burst and shock ring
+sword_hit,hit,player,0,50,200,40,4,player-cyan,Spark burst on contact
+health_pickup,pickup,world,0,0,300,30,6,pickup-green,Pulse while idle
+harbour_fog,ambient,world,0,0,0,200,1,ambient-grey,Slow drifting sheets
+torch_fire,environment,world,0,0,0,40,8,fire-orange,Flipbook flame

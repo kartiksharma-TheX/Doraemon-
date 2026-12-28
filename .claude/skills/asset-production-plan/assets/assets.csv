@@ -1,0 +1,6 @@
+id,name,type,owner_tool,state,milestone,budget,source,licence,author,url,ai_tool,references,notes
+A-001,SM_Lantern_01,mesh,blender,verified,vertical-slice,triangles=4000;texture=1024,original,original,,,,refs/lantern/,Hero prop
+A-002,T_Lantern_BaseColor,texture,blender,integrated,vertical-slice,texture=1024,original,original,,,,refs/lantern/,
+A-003,SFX_Wave_Crash_01,sfx,sox,final,vertical-slice,duration_s=3,external,CC0-1.0,,https://example.org/sounds/wave-crash,,,Trimmed and normalised
+A-004,MUS_Harbour_Night,music,external,brief,alpha,loudness_lufs=-16,external,CC-BY-4.0,Example Composer,https://example.org/music/harbour-night,,,Credit in THIRD_PARTY_NOTICES.md
+A-005,T_Storm_Sky_BaseColor,texture,imagemagick,blockout,alpha,texture=2048,ai-generated,original,,,Example image model 2 (local),refs/sky/,Painted over by hand

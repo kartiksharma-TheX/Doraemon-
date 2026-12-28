@@ -1,0 +1,43 @@
+{
+  "game": "Your Game",
+  "build": "0.6.0 release, 2026-12-15",
+  "budgets": {
+    "time_to_menu_s": 15,
+    "time_to_gameplay_s": 30,
+    "max_hitch_ms": 67
+  },
+  "platforms": [
+    {
+      "id": "pc-min-spec",
+      "storage": "hdd",
+      "notes": "4-core CPU, 8 GB RAM, 7200 rpm hard drive; reboot before each cold run",
+      "runs": [
+        {"start": "cold", "shader_cache_cleared": true, "time_to_menu_s": 12.8, "time_to_gameplay_s": 27.1},
+        {"start": "cold", "shader_cache_cleared": false, "time_to_menu_s": 11.9, "time_to_gameplay_s": 25.4},
+        {"start": "cold", "shader_cache_cleared": false, "time_to_menu_s": 12.2, "time_to_gameplay_s": 25.9},
+        {"start": "warm", "time_to_menu_s": 6.1, "time_to_gameplay_s": 11.8},
+        {"start": "warm", "time_to_menu_s": 5.9, "time_to_gameplay_s": 11.2},
+        {"start": "warm", "time_to_menu_s": 6.3, "time_to_gameplay_s": 12.0}
+      ],
+      "hitches": [
+        {"at_s": 3.4, "ms": 850, "cause": "shader", "loading_screen": true, "note": "preparing shaders screen"},
+        {"at_s": 41.2, "ms": 240, "cause": "instantiation", "loading_screen": true, "note": "level load"},
+        {"at_s": 96.5, "ms": 62, "cause": "streaming", "loading_screen": false, "note": "entering the market cell"}
+      ]
+    },
+    {
+      "id": "steam-deck",
+      "storage": "sd_card",
+      "notes": "game installed on a microSD card, the slowest storage players use",
+      "runs": [
+        {"start": "cold", "shader_cache_cleared": true, "time_to_menu_s": 13.5, "time_to_gameplay_s": 28.7},
+        {"start": "cold", "shader_cache_cleared": true, "time_to_menu_s": 13.1, "time_to_gameplay_s": 28.0},
+        {"start": "cold", "shader_cache_cleared": false, "time_to_menu_s": 12.6, "time_to_gameplay_s": 26.9},
+        {"start": "warm", "time_to_menu_s": 7.0, "time_to_gameplay_s": 14.2},
+        {"start": "warm", "time_to_menu_s": 6.8, "time_to_gameplay_s": 13.9},
+        {"start": "warm", "time_to_menu_s": 7.1, "time_to_gameplay_s": 14.5}
+      ],
+      "hitches": []
+    }
+  ]
+}

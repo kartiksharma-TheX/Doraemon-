@@ -1,0 +1,68 @@
+Run 51584905432, commit e3c5104, both launch checks red. Builds and unit tests were green.
+FAIL  the player ran from a chase, hid and got away
+FAIL  the catches were heard at [-19, -25, -25] dB (Android), [-26, -32, -30] dB (PC), the later ones well below the first
+
+PC, from the player log. The clock moves in steps of 0.33 s: three pictures a second.
+728.34 Listen > Chase at 6.8 m, warned 1.67 s ago
+728.34 runs 46 m to hide
+737.67 caught, loud, in front
+
+A. Not getting away. Possible causes, likeliest first:
+ 1. The scripted player stands still 6.8 m from him until the chase starts, so he sees them duck behind the wall (seen from nearer than 9 m, it does not count as hiding).
+ 2. At three pictures a second each step is 2 m, so the player overshoots the hiding place.
+ 3. The first leg of the way leads towards him.
+B. The loudness. Possible causes, likeliest first:
+ 1. Loudness() is asked once per picture, 21 ms at a time, so at three pictures a second it misses the peak.
+ 2. The mix really has too small a gap.
+
+Red commands, seconds each: Tools/OfflineCheck/run.sh (test SeenFromFarEnoughOffTheOpenRoadCanBeSurvived plays this very chase), and the recordings measured from the files.
+A. Cause 1, made worse by 2 and 3. From 6.8 m, a clean run at 60 pictures a second reaches the wall with him 11 m behind: hidden. A tenth of the way lost in bends leaves 6 m: he watches the player duck.
+   At three pictures a second even the clean run fails. The rules are as the brief asks; the scripted player was too near. Now it waits at 16 m with the lamp on, never starts towards him, and does not overshoot a corner.
+B. Cause 1. The loud catch really peaks at -11 dB and the quiet ones at -22. Asked three times a second the loud one reads anything from -50 to -11.
+   Now a meter beside the listener hears every block of sound.
+
+Run 51596084236, commit bf28ad9. PC green: "goes behind the wall with him 16.6 m away", six seconds later Chase > Hunt. Android: escape and loudness ok, but
+FAIL  three catches inside ten minutes, the last after loading that save: quiet, quiet, loud
+C. By the clock they were loud at 882 s, quiet at 908 s, quiet at 934 s. The folder holds the log twice, and one copy had lost its beginning, so the first catch was read last.
+   Red command: check-tour.py on a folder with one whole log and one short one. Now the lines are put in order by their own clock.
+
+Run 51604492153, commit b8ba683. PC green, Android red once more: "found nowhere to hide" at the start of the chase. Fails or passes by where he happens to walk.
+D. Only possible cause, from that line: the trial met him where no low wall was 14 to 50 m off, away from him. If the way back is not clear the player stands still and is caught.
+   Now the trial looks for a wall before it lights the lamp, and if there is none begins again from a place 13 to 23 m from him that has one.
+
+Run 51612454309, commit 7bf84ee: all green. Because D came and went, the same build was launched again (run 51620251994): PC green, Android red.
+886.44 caught, loud, in front, 1.5 m. The player had been behind the wall for 2.3 s, so he was some 14 m off when they ducked. That counts as hidden, yet they were caught.
+E. Possible causes, likeliest first:
+ 1. The spot is too far from the wall. The script took any walkable ground within 1.5 m of its mark, so up to 3.5 m from the wall. The game counts cover within 2.2 m.
+ 2. The lamp was still on. Ruled out: the script puts it out in every frame of the flight.
+   Now the spot must be within 1.4 m of the wall, the log says so if it is not, and the trial must escape three times in each run instead of once.
+
+Run 51626460198, commit 65eb7c0. PC green, 3 escapes of 3. Android 1 of 3; E did not come back.
+F. 775.57 "is met again 15.0 m away", 794.72 noticed at 5.0 m, 796.39 chase at 4.3 m, 804.95 behind the wall with him 6.2 m away, caught. For 19 s he searched with his back turned,
+   then the script's limit of 20 s ran out and it walked the player up to him. From so near the way is lost, as GetsAway says. Now the trial never walks up to him before an escape:
+   after 6 s unnoticed, or if he comes nearer than 11 m, it meets him again 14 to 15 m ahead of where he looks.
+
+Run 51635284022, commit 9155755: all green. Android 3 escapes of 3, PC 3 of 3. The same build is launched twice more before this is called fixed.
+
+Launched twice more (runs 51644611906 and 51644670024, same build): PC red both times, 0 escapes of 3. Android 3 of 3 in the first, the second was still running when this was written.
+G. 811.17 chase at 12.9 m, "runs 49 m to hide", 819.83 "goes behind the wall with him 8.0 m away", 821.17 caught.
+   Nearer than 9 m he watches the player duck, so the game did as designed. The script chose badly: the shortest way that did not start towards him, even if it bent back past him later.
+   Red command: Tools/OfflineCheck/run.sh, test AWallWithEnoughLeadIsAlwaysReachedUnseen (20,000 random ways at 60 and at 3 pictures a second).
+   Now the script takes the wall it reaches with him farthest behind, and lights the lamp only when that is at least 10 m by the worst reckoning. The hunter himself is unchanged.
+
+Run 51644670024 in full: PC 764.80 "goes behind the wall with him 8.7 m away", caught: cause G again. Android 3 of 3 (11.1, 13.1 and 17.8 m), but the job was stopped at its limit of 75 minutes.
+H. The log ends with NIGHTPOST TOUR END at 19:04:35 and the script had written it out, yet the emulator step went on to 19:48:24. The emulator hung while shutting down. Not the game.
+   Now launch-check.sh kills it a minute after everything is written. (Tried here on two stand-in processes: both gone. The first form of the command also killed itself.)
+
+Run 51655061151, commit fbf16b2. Android green, 3 of 3. PC 1 of 3. All four flights with a wall chosen by lead got away: 13.4 to 15.6 m. G did not come back.
+I. PC 944.07 he listens, the player slips away; 962.07 Hunt > Wander, he loses interest with no chase; 1097.07 he listens again at 3.8 m and the player stands there; 1098.74 chase at 3.5 m.
+   "fled" was cleared only by an escape, so the player slipped away once and never again. Now it is cleared whenever he goes back to wandering without a chase.
+   Red command: only the launch check itself. The trial needs Unity, and no quicker one was found.
+
+Run 51663266459, commit e76e543, all green, and the same build twice more (51667089743, 51667109659): 18 escapes of 18, three in each of six launches. I did not come back.
+One of the six was red for another reason: see 2026-12-24-loud-catch-hits-late.log.
+
+Build of commit ba8cd2c launched four times on each platform (51673622959, 51677395760, 51677412650, 51677429988): seven green, one PC red (51677429988).
+J. 752.04 "runs 15 m to hide, at least 8.0 m ahead at the end", 754.71 "goes behind the wall with him 8.2 m away", caught. The reckoning was right, and nearer than 9 m he sees the player duck.
+   The wall was picked with him 16 m off and more than 10 m of lead, but he came to 13.3 m before he noticed the lamp. Now the trial asks for 13 m of lead when it picks,
+   and if the place it stands has less it takes the best of 48 places around him. Only the script changed, not the hunter.

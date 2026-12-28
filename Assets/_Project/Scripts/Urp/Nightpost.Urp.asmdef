@@ -1,0 +1,7 @@
+{
+    "name": "Nightpost.Urp",
+    "rootNamespace": "Nightpost.Urp",
+    "references": ["Nightpost.Core", "Nightpost.Game", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
+    "includePlatforms": ["Android", "Editor"],
+    "autoReferenced": true
+}

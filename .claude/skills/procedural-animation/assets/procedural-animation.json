@@ -1,0 +1,10 @@
+{
+  "_about": "Procedural springs for a fox-like creature. Copy to docs/procedural-animation.json; checked by scripts/spring_check.py at the lowest frame rate.",
+  "min_fps": 20,
+  "springs": [
+    {"name": "tail", "frequency_hz": 3.0, "damping": 0.5, "response": 0, "max_settle_s": 1.0},
+    {"name": "ears", "frequency_hz": 3.0, "damping": 0.25, "response": 0},
+    {"name": "body-lean", "frequency_hz": 2.0, "damping": 0.8, "response": 0, "max_settle_s": 0.6},
+    {"name": "camera-follow", "frequency_hz": 1.5, "damping": 1.0, "response": 0}
+  ]
+}

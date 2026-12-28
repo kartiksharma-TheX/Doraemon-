@@ -1,0 +1,7 @@
+{"name": "Rocks", "about": "Realistic group of boulders with moss.", "height": 1.1, "finish": "realistic",
+ "palette": {"stone": "#8b857b", "moss": "#6f7f45"},
+ "materials": {"moss": "fur"},
+ "parts": [
+  {"note": "big", "shape": "blob", "colour": "stone", "radii": [0.85, 0.62, 0.7], "detail": 4, "at": [0, 0.42, 0], "rot": [0, 20, 8], "bump": [0.2, 0.55], "paint": [{"facing": [0, 1, 0], "above": 0.72, "colour": "moss"}]},
+  {"note": "middle", "shape": "blob", "colour": "stone-", "radii": [0.5, 0.36, 0.45], "detail": 4, "at": [0.85, 0.2, 0.35], "rot": [0, 70, -10], "bump": [0.13, 0.35]},
+  {"note": "small", "shape": "blob", "colour": "stone", "radii": [0.3, 0.2, 0.26], "detail": 4, "at": [-0.6, 0.1, 0.62], "bump": [0.08, 0.2]}]}

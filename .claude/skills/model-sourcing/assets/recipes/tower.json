@@ -1,0 +1,13 @@
+{"name": "Tower", "about": "Round stone watchtower with battlements, a door and a flag.", "height": 9,
+ "palette": {"accent": "#b8342f", "light": "#ffd98a", "stone": "#9a9ea4"},
+ "materials": {"hair": "wood", "stone": "blocks"},
+ "parts": [
+  {"note": "shaft", "shape": "lathe", "colour": "stone", "sides": 12, "profile": [[0, 2.1], [0.5, 1.95], [0.55, 1.75], [5.3, 1.45], [5.9, 1.85], [6.5, 1.85]]},
+  {"note": "stone bands", "shape": "torus", "colour": "stone-", "radius": 1.62, "thickness": 0.1, "sides": 12, "at": [0, 2.6, 0]},
+  {"note": "battlements", "shape": "box", "colour": "stone+", "size": [0.55, 0.7, 0.3], "bevel": 0.04, "at": [0, 6.8, 0], "ring": {"count": 8, "radius": 1.66}},
+  {"note": "door", "shape": "extrude", "colour": "hair", "depth": 0.3, "bevel": 0.03, "at": [0, 0.35, 1.72], "points": [[-0.5, 0], [0.5, 0], [0.5, 1.1], [0.3, 1.5], [0, 1.65], [-0.3, 1.5], [-0.5, 1.1]]},
+  {"note": "door arch", "shape": "torus", "colour": "stone-", "radius": 0.58, "thickness": 0.1, "arc": 180, "sides": 8, "rot": [-90, 0, 0], "at": [0, 1.42, 1.75]},
+  {"note": "windows", "shape": "box", "colour": "light", "glow": true, "size": [0.28, 0.75, 0.2], "at": [0, 4.2, 0], "ring": {"count": 4, "radius": 1.5}},
+  {"note": "window sills", "shape": "box", "colour": "stone-", "size": [0.5, 0.12, 0.3], "at": [0, 3.78, 0], "ring": {"count": 4, "radius": 1.56}},
+  {"note": "pole", "shape": "tube", "colour": "hair", "sides": 5, "path": [[0, 6.3, 0, 0.06], [0, 9.2, 0, 0.04]]},
+  {"note": "flag", "shape": "extrude", "colour": "accent", "depth": 0.06, "at": [0, 8.2, 0], "points": [[0, 0], [0, 0.9], [0.5, 0.82], [1.1, 0.9], [1.5, 0.84], [1.2, 0.45], [1.5, 0.05], [1.1, 0.0], [0.5, 0.08]]}]}

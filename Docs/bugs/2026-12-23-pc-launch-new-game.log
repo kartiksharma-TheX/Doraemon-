@@ -1,0 +1,63 @@
+PC launch: New game fixed-coordinate activation
+Date: 23 Dec 2026 UTC
+
+Scope
+Only the PC launch-check activation of the title's New game button is in scope. The display title remains NOWHERE — The Wish Door. Story beats, cutscenes, mechanics, autosave behavior, Town Plan V2, and the Android launcher are unchanged.
+
+Evidence before the fix
+- CI run 51977079688 for c3a14f0e625ec65b49b075d836e8eca464841a6f finished completed/failure.
+- PC job 160723847867 (Launch the PC version) failed its launch step with: The opening did not finish. Process completed with exit code 1.
+- The same run's Android launch passed cs01 END after 94 s and completed 64 tour stops.
+- Comparison with 5f50231086c47a010bba281c1d310d2d470024e3: the earlier PC launch passed cs01 END after 111 s and completed 62 tour stops. Saved check-run output and decoded screenshots are under .arena/ in the working evidence area.
+- Tools/launch-check.ps1 line 49 used Click 100 268 for New game. The title is UI Toolkit, so a pixel coordinate is not a stable activation seam when the title wraps or the menu moves.
+
+Ranked hypotheses before changing code
+1. The fixed click misses New game after the longer title changes the title/menu layout. Prediction: replacing the coordinate with activation of the actual named button will let the opening start. This is the leading hypothesis, supported by the title-only PC captures and the unchanged GameUi/Cutscene/GameRoot between the compared commits; it is not yet proven by a fixed PC launch.
+2. The title was not ready when the click was sent. Prediction: waiting for a named, invokable button will also fix this timing case. The existing ready wait plus 60-second delay makes this less likely, but the new named-button wait tests it without assuming it away.
+3. The opening itself regressed. Prediction: named activation alone will not produce cs01 END if this is the cause. GameUi, Cutscene, and GameRoot were unchanged between the compared commits and Android passed in the same run, so this is lower ranked but remains open until PC CI proves it.
+
+Red reproduction
+The isolated HEAD candidate first received Tools/pc_launcher_regression_test.py without the fix. Command:
+  python3 Tools/pc_launcher_regression_test.py
+Result: exit 1; 4 tests ran, 3 failed. The failures were the old Click 100 268 line, missing named UI Automation activation, and missing launch-check accessibility seam. The canonical-title test passed. The red output is preserved as .arena/pc-launcher-red.log in the working evidence area.
+
+Minimum fix
+- Pass -launch-check only to the first PC launch-check process.
+- In GameUi, only in that mode, expose the existing New game button as an AccessibilityRole.Button node named New game. Its frameGetter follows the button's actual worldBound; NavigationSubmitEvent invokes the existing button callback. Normal play does not create this test node.
+- Replace only the New game coordinate click with Tools/invoke-pc-button.ps1. That helper runs in Windows PowerShell, finds the game window's descendant by NameProperty = New game, and calls InvokePattern.Invoke(). It retries briefly while the accessibility hierarchy is being laid out.
+- Leave the later Go on click, opening wait, tour launch, screenshots, and all story/autosave code unchanged. No layout resize was needed for this fix.
+
+Initial offline results after the first fix
+- python3 Tools/pc_launcher_regression_test.py: 4 passed, 0 failed.
+- bash Tools/OfflineCheck/compile.sh: COMPILE OK; Stubs, Core, Game, Urp, Hdrp, Editor, and Tests each reported 0 errors.
+- bash Tools/OfflineCheck/run.sh: 114 passed, 0 failed.
+- python3 Tools/check_forbidden_terms.py: NAME MIGRATION OK, 1733 files or their paths.
+- python3 Tools/check_forbidden_grep.py for Assets, Docs, StreamingAssets, and ProjectSettings: NAME MIGRATION GREP OK after the exact repository-identifier allowlist.
+- python3 Tools/offline-policy.py: OFFLINE POLICY OK.
+- bash Tools/check-skills.sh: 180 skills, 0 cannot be loaded.
+
+Real CI attempt 1 (d43f0a3)
+- Automatic push run 51988940973 built both players successfully. The PC Windows job passed; its player log contained `NIGHTPOST LAUNCH CHECK New game button ready` and `NIGHTPOST READY after 12 s on Direct3D11, High`.
+- PC launch job 160751237531 failed with `The New game button could not be activated by name.` The full CI log showed the actual earlier error: Windows PowerShell 5.1 could not convert the decimal string `"393704"` to the helper's `[IntPtr]$WindowHandle` parameter (`ParameterArgumentTransformationError`). The helper body, including UIAutomationClient lookup, was never reached.
+- Ranked hypotheses after that evidence: (1) confirmed—cross-PowerShell parameter binding prevented the named UIA attempt; (2) node exposure/name matching remains untested because binding failed first; (3) an assembly-load failure is not supported by the log because the failure was argument transformation, not Add-Type.
+
+Minimum correction after CI
+- Change only `Tools/invoke-pc-button.ps1`: accept the handle as decimal text, explicitly construct `[IntPtr]::new([long]$WindowHandle)`, and pass that handle to `AutomationElement.FromHandle`. This preserves 64-bit handles and avoids the Windows PowerShell 5.1 binder conversion. No Unity, story, layout, autosave, Android, or Town Plan V2 code changed.
+- Added a source-contract regression for this cross-PowerShell handle conversion. Before the correction, 5 tests ran with 1 failure; after it, 5 passed.
+- Follow-up offline results: regression 5/5, `COMPILE OK`, 114/114 tests, name migration for 1734 files, fixed-string grep OK, offline policy OK, and 180 skills loaded. These remain offline stand-in/rule results, not Unity playback proof.
+
+Real CI attempt 2 (402596b)
+- Automatic push run 51996115266 completed with failure. PC launch job 160771918357 ran the corrected helper; the earlier IntPtr argument-transformation error is gone.
+- The Report check run `Log: Launch the PC version` (160784017978) shows the helper reached Windows UIA but ended with `No invokable UI Automation button named 'New game' was found.` The player log contains `NIGHTPOST LAUNCH CHECK New game button ready` and `NIGHTPOST READY after 11 s`; it contains no PC cs01 END or tour-completion result.
+- The same run's APK launch job 160769051718 succeeded. Its Build report records `NIGHTPOST CUTSCENE cs01 END after 118 s` and `Tour finished, 65 stops`, and its player log ends with `NIGHTPOST TOUR END`. This is Android evidence only, not PC proof.
+- The helper still hides the specific UIA failure behind a catch block. The next change is diagnostic-only: retain the same lookup and invocation behavior, but report the window handle/root, descendant names and count, match/InvokePattern state, and caught exception in the final error. This will distinguish node exposure, name matching, and invocation in the next real CI log without claiming a fix.
+- Candidate offline checks after the diagnostic change: regression 5/5, compile OK, 114 offline tests, name migration and fixed-string grep, offline policy, and 180 skills loaded. These are not Windows playback proof.
+
+Still required / not claimed
+A new automatic CI run must execute the diagnostic helper and provide the missing UIA detail, then prove named Windows UIA activation and PC cs01 END plus tour completion. Do not claim the bug fixed until that real PC run passes. If named activation still fails, preserve the evidence and do not broaden into story or Town Plan V2 changes. Upload the resulting CI report and SHIFT_REPORT to Drive and verify their returned file IDs.
+
+Option A — direct code start (owner approved)
+- Replace the named-UIA approach entirely. `GameRoot` detects `-launch-check` and calls `NewGame()` after the title is ready; the normal title button and all story, cutscene, mechanics, autosave, and Android launcher code remain unchanged.
+- Remove `Tools/invoke-pc-button.ps1`, its launcher invocation, the GameUi accessibility nodes, the accessibility package module, and their offline stubs. The PC launcher now waits for the opening's own completion log instead of clicking New game.
+- Red before the Option A fix: 5 regression tests ran with 4 failures (`.arena/option-a-red.log`). Green after the fix: 5/5 passed; compile OK; 114 offline tests passed; name migration, fixed-string grep, offline policy, and 180 skills checks passed (`.arena/option-a-offline.log`).
+- Real PC and Android launch CI is still required. Do not claim PC cs01 END, tour completion, or a resolved bug until those jobs pass.

@@ -1,0 +1,12 @@
+{
+  "_about": "Streaming plan for an 8 km island crossed by car at up to 108 km/h. Load time and memory per cell are measured on the slowest target. Copy to docs/streaming.json; checked by scripts/stream_plan.py.",
+  "world_size_m": 8000,
+  "cell_size_m": 128,
+  "loading_range_m": 256,
+  "max_speed_mps": 30,
+  "cell_load_s": 1.5,
+  "parallel_loads": 4,
+  "cell_memory_mb": 40,
+  "memory_budget_mb": 2000,
+  "precision": "single"
+}

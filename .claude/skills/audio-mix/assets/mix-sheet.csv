@@ -1,0 +1,8 @@
+bus,parent,contents,default_gain_db,ducked_by,duck_db,attack_ms,release_ms,variations,notes
+master,,everything,0,,,,,,Measured against the platform loudness target
+music,master,music stems and stingers,-6,dialogue,-6,100,400,,Starting values; tune by ear
+sfx,master,gameplay and world sounds,-3,,,,,,
+sfx_player,sfx,player actions and footsteps,0,,,,,4+ takes with pitch and volume randomisation,Repeated sounds
+sfx_world,sfx,ambience and environment,-6,dialogue,-3,100,400,,
+dialogue,master,voice and barks,0,,,,,,Anchor of the mix
+ui,master,menus and HUD,-6,,,,,,

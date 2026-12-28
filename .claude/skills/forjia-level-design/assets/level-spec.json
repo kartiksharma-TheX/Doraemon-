@@ -1,0 +1,18 @@
+{
+  "_comment": "Blank: one file per level. Room ids are yours; every number comes from the player's measured movement.",
+  "level": "<level id>",
+  "metrics": {"unit": "m", "measured": false, "jump_reach": null, "jump_height": null,
+              "corridor_min_width": null, "door_height": null},
+  "start": "<room id>",
+  "goal": "<room id>",
+  "saves": ["<room id>"],
+  "rooms": {
+    "<room id>": {"exits": [{"to": "<room id>", "needs": "<item id, only when locked>"}], "grants": "<item id, only when it gives one>"}
+  },
+  "beats": [
+    {"room": "<room id>", "type": "<teach, develop, twist, rest or climax>", "intensity": null, "mechanic": "<mechanic_id>"}
+  ],
+  "traversals": [
+    {"room": "<room id>", "kind": "<gap or ledge>", "size": null, "required": true}
+  ]
+}

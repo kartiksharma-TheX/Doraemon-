@@ -1,0 +1,4 @@
+{"name": "Man", "about": "A plain man in shirt and jeans: the start for most male characters.",
+ "height": 1.8, "male": 1, "age": 32, "muscle": 0.65, "weight": 0.5, "origin": "caucasian",
+ "shape": {"chin/chin-prominent": 0.3, "nose/nose-hump": 0.3, "cheek/cheek-bones": 0.4},
+ "eyes": "darkbrown", "hair": "short04", "outfit": "male_casualsuit03", "shoes": "shoes01"}

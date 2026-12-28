@@ -1,0 +1,12 @@
+{"name": "Shield", "about": "Kite shield facing +Z with a rim, a boss and a chevron; handle at the origin.", "height": 0.8,
+ "palette": {"main": "#35589a", "accent": "#e5b84a", "steel": "#b9c4cf"},
+ "materials": {"hair": "wood", "accent": "metal", "main": "paint"},
+ "parts": [
+  {"note": "rim", "shape": "extrude", "colour": "steel", "depth": 0.05, "bevel": 0.012, "at": [0, 0, 0.05],
+   "points": [[0, -0.47], [0.17, -0.22], [0.25, 0.06], [0.25, 0.27], [0.12, 0.31], [0, 0.34], [-0.12, 0.31], [-0.25, 0.27], [-0.25, 0.06], [-0.17, -0.22]]},
+  {"note": "face", "shape": "extrude", "colour": "main", "depth": 0.05, "bevel": 0.012, "at": [0, 0, 0.066], "scale": [0.86, 0.88, 1],
+   "points": [[0, -0.47], [0.17, -0.22], [0.25, 0.06], [0.25, 0.27], [0.12, 0.31], [0, 0.34], [-0.12, 0.31], [-0.25, 0.27], [-0.25, 0.06], [-0.17, -0.22]]},
+  {"note": "chevron", "shape": "extrude", "colour": "accent", "depth": 0.05, "bevel": 0.008, "at": [0, 0, 0.076],
+   "points": [[0, 0.02], [0.19, 0.17], [0.19, 0.08], [0, -0.08], [-0.19, 0.08], [-0.19, 0.17]]},
+  {"note": "boss", "shape": "blob", "colour": "steel+", "radii": [0.055, 0.055, 0.045], "at": [0, -0.02, 0.1]},
+  {"note": "handle", "shape": "torus", "colour": "hair", "radius": 0.06, "thickness": 0.012, "arc": 180, "sides": 6, "rot": [0, 0, 90], "at": [0, 0, 0.03], "scale": [1, 1, -1]}]}

@@ -1,0 +1,10 @@
+{"name": "Axe", "about": "Battle or wood axe; grip at the origin, head up.", "height": 0.9,
+ "palette": {"steel": "#b9c4cf"},
+ "materials": {"hair": "wood", "accent": "leather"},
+ "parts": [
+  {"note": "handle", "shape": "tube", "colour": "hair", "sides": 6, "path": [[0, -0.2, 0.01, 0.02], [0, 0.1, 0, 0.017], [0, 0.4, 0.004, 0.019], [0, 0.68, 0, 0.022]]},
+  {"note": "blade", "shape": "extrude", "colour": "steel", "depth": 0.045, "bevel": 0.02,
+   "points": [[0.02, 0.5], [0.1, 0.48], [0.2, 0.38], [0.245, 0.52], [0.24, 0.66], [0.19, 0.76], [0.1, 0.65], [0.02, 0.63]]},
+  {"note": "back spike", "shape": "extrude", "colour": "steel-", "depth": 0.04, "bevel": 0.015, "points": [[-0.02, 0.62], [-0.02, 0.52], [-0.11, 0.56]]},
+  {"note": "collar", "shape": "box", "colour": "dark", "size": [0.07, 0.17, 0.07], "at": [0, 0.565, 0]},
+  {"note": "wrap", "shape": "tube", "colour": "accent", "sides": 6, "caps": "flat", "path": [[0, -0.1, 0.006, 0.025], [0, 0.06, 0.002, 0.024]]}]}

@@ -1,0 +1,4 @@
+id,speaker,text,voice,file,voice_licence,placeholder,cloned_from,consent_ref,context,emotion,intensity,pronunciation,notes
+<character>.<scene>.001,<character>,<the line>,actor,<character>.<scene>.001.wav,,no,,,<who hears it and why it is said>,<emotion>,,<hard word = HOW IT SOUNDS>,
+<character>.<scene>.002,player,<the player's choice>,none,,,no,,,<Player choice A; text only>,,,,
+bark.<character>.<trigger>.01,<character>,<a short line>,actor,bark.<character>.<trigger>.01.wav,,no,,,<Combat bark; what triggers it>,<emotion>,,,<variation 1 of 3>
