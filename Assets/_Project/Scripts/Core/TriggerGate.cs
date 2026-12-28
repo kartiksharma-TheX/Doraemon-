@@ -13,8 +13,6 @@ namespace Nightpost.Core
         public string[] Flags = Array.Empty<string>();
         public SkyPhase? Sky;
         public float? NerveBelow;
-        /// <summary>Earliest Door-clock minute; -1 leaves the legacy event gates unchanged.</summary>
-        public float MinMinute = -1;
         /// <summary>Scenes the player must have watched to the end first. A skip does not stand in for them.</summary>
         public string[] Watched = Array.Empty<string>();
         /// <summary>Scenes that must have been watched to the end, or skipped by the player, before this event may fire.</summary>
@@ -27,7 +25,6 @@ namespace Nightpost.Core
         {
             if (s.Chapter < MinChapter) return "chapter:" + MinChapter;
             if (s.Chapter > MaxChapter) return "expired";
-            if (MinMinute >= 0 && (double.IsNaN(s.Minute) || s.Minute < MinMinute)) return "time:" + MinMinute;
             foreach (var m in Met) if (!s.Met.Contains(m)) return "met:" + m;
             foreach (var i in Items) if (!s.Items.Contains(i)) return "item:" + i;
             foreach (var f in Flags) if (!s.Flags.Contains(f)) return "flag:" + f;
@@ -43,7 +40,7 @@ namespace Nightpost.Core
         public bool IsOpen(StoryState s) => Blocker(s) == null;
 
         /// <summary>True when the event asks for something besides its scenes.</summary>
-        public bool AsksForAnythingElse => MinChapter > 1 || MaxChapter < 99 || MinMinute >= 0 || Met.Length > 0 || Items.Length > 0 || Flags.Length > 0 || Sky.HasValue || NerveBelow.HasValue || Watched.Length > 0;
+        public bool AsksForAnythingElse => MinChapter > 1 || MaxChapter < 99 || Met.Length > 0 || Items.Length > 0 || Flags.Length > 0 || Sky.HasValue || NerveBelow.HasValue || Watched.Length > 0;
     }
 
     public enum GateStatus { Untouched, Pending, Fired }
@@ -94,9 +91,6 @@ namespace Nightpost.Core
             var e = events[id];
             if (status[id] == GateStatus.Fired) return false;
             string why = e.Gate.OpensWhenTheyAreOver ? "scenes" : e.Gate.Blocker(s);
-            // Walking to a scene's marker is not a substitute for watching the
-            // scene. The scene itself carries this event when it ends.
-            if (why == null && !SceneIsOver(e, s)) why = "scene:" + e.Scene;
             if (why == null) { Fire(e, s); return true; }
             if (why == "expired" || why == "scenes") return false;
             bool first = status[id] != GateStatus.Pending;
@@ -109,10 +103,6 @@ namespace Nightpost.Core
         /// Call when state changes. Fires every event that fires anywhere and whose conditions now hold, whether or not the player has been to its place first.
         /// (Only an event that does not wait for scenes used to need a first visit.) Returns how many fired.
         /// </summary>
-        /// <summary>True when an event has no scene, or its own scene is watched/skipped.</summary>
-        public static bool SceneIsOver(StoryEvent e, StoryState s)
-            => e == null || string.IsNullOrEmpty(e.Scene) || s != null && (s.Seen.Contains(e.Scene) || s.Skipped.Contains(e.Scene));
-
         public int Refresh(StoryState s)
         {
             state = s;
@@ -122,7 +112,7 @@ namespace Nightpost.Core
             {
                 StoryEvent next = null;
                 foreach (var e in events.Values)
-                    if ((e.FiresAnywhere || !string.IsNullOrEmpty(e.Scene)) && SceneIsOver(e, s) && status[e.Id] != GateStatus.Fired && e.Gate.IsOpen(s) && (next == null || string.CompareOrdinal(e.Id, next.Id) < 0)) next = e;
+                    if (e.FiresAnywhere && status[e.Id] != GateStatus.Fired && e.Gate.IsOpen(s) && (next == null || string.CompareOrdinal(e.Id, next.Id) < 0)) next = e;
                 if (next == null) return count;
                 Fire(next, s);
                 count++;
@@ -174,14 +164,8 @@ namespace Nightpost.Core
         /// </summary>
         public int SceneOver(string scene, StoryState s)
         {
-            if (string.IsNullOrEmpty(scene) || s == null) return 0;
             // The scene is over, however it ended. If it was not watched to the end, it was skipped.
-            if (!s.Seen.Contains(scene) || s.Skipped.Contains(scene))
-            {
-                s.Skipped.Add(scene);
-                s.Seen.Remove(scene);
-                s.SeenFor.Remove(scene);
-            }
+            if (!s.Seen.Contains(scene)) s.Skipped.Add(scene);
             state = s;
             var ready = new List<StoryEvent>();
             foreach (var e in events.Values)
@@ -197,12 +181,7 @@ namespace Nightpost.Core
         public int CutsceneOver(string scene, StoryState s)
         {
             if (string.IsNullOrEmpty(scene) || s == null) return 0;
-            if (!s.Seen.Contains(scene) || s.Skipped.Contains(scene))
-            {
-                s.Skipped.Add(scene);
-                s.Seen.Remove(scene);
-                s.SeenFor.Remove(scene);
-            }
+            if (!s.Seen.Contains(scene)) s.Skipped.Add(scene);
             state = s;
             int count = SceneOver(scene, s);
             var own = StoryCatalogue.EventOf(scene);
@@ -223,7 +202,7 @@ namespace Nightpost.Core
             {
                 StoryEvent next = null;
                 foreach (var e in events.Values)
-                    if (status[e.Id] != GateStatus.Fired && SceneIsOver(e, s) && (e.FiresAnywhere || e.Gate.OpensWhenTheyAreOver || !string.IsNullOrEmpty(e.Scene)) && e.Gate.IsOpen(s) && (next == null || string.CompareOrdinal(e.Id, next.Id) < 0)) next = e;
+                    if (status[e.Id] != GateStatus.Fired && (e.FiresAnywhere || e.Gate.OpensWhenTheyAreOver) && e.Gate.IsOpen(s) && (next == null || string.CompareOrdinal(e.Id, next.Id) < 0)) next = e;
                 if (next == null) return count;
                 Fire(next, s);
                 count++;
@@ -253,7 +232,7 @@ namespace Nightpost.Core
             // what it gives was given, or it has not, in which case what it gives is taken back.
             foreach (var e in events.Values)
             {
-                if (!e.Gate.OpensWhenTheyAreOver && string.IsNullOrEmpty(e.Scene)) continue;
+                if (!e.Gate.OpensWhenTheyAreOver) continue;
                 // Its scenes are written in the story table and nowhere in a save. A save without them is from before it waited for them, or from before it existed.
                 // An event that carries on from a scene has fired once that scene is over, watched or skipped: its autosave was made then. Whatever else it asks of the player, it is done.
                 if (!string.IsNullOrEmpty(e.Scene) && (s.Seen.Contains(e.Scene) || s.Skipped.Contains(e.Scene)) && status[e.Id] != GateStatus.Fired)
@@ -286,7 +265,7 @@ namespace Nightpost.Core
                 {
                     StoryEvent next = null;
                     foreach (var e in events.Values)
-                        if ((e.FiresAnywhere || !string.IsNullOrEmpty(e.Scene)) && SceneIsOver(e, s) && status[e.Id] != GateStatus.Fired && e.Gate.IsOpen(s) && (next == null || string.CompareOrdinal(e.Id, next.Id) < 0)) next = e;
+                        if (e.FiresAnywhere && status[e.Id] != GateStatus.Fired && e.Gate.IsOpen(s) && (next == null || string.CompareOrdinal(e.Id, next.Id) < 0)) next = e;
                     if (next == null) break;
                     Fire(next, s, false);
                     openingByItself.Add(next);

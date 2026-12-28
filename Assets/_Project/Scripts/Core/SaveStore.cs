@@ -10,8 +10,6 @@ namespace Nightpost.Core
 
     public sealed class SaveData
     {
-        public const int CurrentVersion = 2;
-        /// <summary>Version 1 saves without scene entries use the legacy opening migration.</summary>
         public int version = 1;
         public int chapter = 1;
         public double playedSeconds, secondsIntoPart;
@@ -33,8 +31,6 @@ namespace Nightpost.Core
         public List<string> skippedScenes = new List<string>();
         /// <summary>Drive 23 progress is saved locally with the story; older saves simply use the defaults.</summary>
         public int difficulty = 0, deaths = 0, dreadLevel = 0, yumeMochiEaten = 0;
-        public float battery = 100;
-        public int healingItems = 1;
         public double doorClockPenaltyMinutes;
         public List<int> callBoxChapters = new List<int>();
         public List<string> deletedFutureObjects = new List<string>();
@@ -43,7 +39,6 @@ namespace Nightpost.Core
         {
             return new SaveData
             {
-                version = CurrentVersion,
                 chapter = s.Chapter, playedSeconds = s.PlayedSeconds, secondsIntoPart = s.SecondsIntoPart,
                 health = s.Vitals.Health, nerve = s.Vitals.Nerve, stamina = s.Vitals.Stamina,
                 met = new List<string>(s.Met), items = new List<string>(s.Items), flags = new List<string>(s.Flags),
@@ -53,7 +48,6 @@ namespace Nightpost.Core
                 lastScareAt = double.IsInfinity(scares.LastAt) ? 0 : scares.LastAt,
                 difficulty = (int)s.Difficulty, deaths = s.Hardcore.deaths, dreadLevel = s.Hardcore.dreadLevel,
                 yumeMochiEaten = s.Hardcore.yumeMochiEaten, doorClockPenaltyMinutes = s.Hardcore.doorClockPenaltyMinutes,
-                battery = s.Hardcore.battery, healingItems = s.Hardcore.healingItems,
                 callBoxChapters = new List<int>(s.Hardcore.callBoxChapters), deletedFutureObjects = new List<string>(s.Hardcore.deletedFutureObjects),
                 seenScenes = new List<string>(scenesSeen ?? Array.Empty<string>())
             };
@@ -63,70 +57,36 @@ namespace Nightpost.Core
         /// Puts the story back as the save has it. If openingByItself is given, whatever opens by itself now, as it would have in the game, is put there for the caller to show.
         /// firstBeatHasHappened: the town begins with the first beat, and the story has been told that its opening is over, so the first beat has happened whatever the save lists. The game says it
         /// through SaveStore.Restore, and so says nothing else.
-        /// Scene history is replaced before the save's other state is applied. A version 1 save with no scene entries is a legacy save: its opening progress is migrated
-        /// explicitly from the device's remembered opening scenes, never from stale scenes in the reused run. Current empty lists stay empty.
+        /// The caller must have told the story of the scenes watched to the end on this machine before this, as a new game is told of them: the town begins with the first beat.
         /// </summary>
         public void Apply(StoryState s, GateBoard board, ScareBudget budget, List<StoryEvent> openingByItself = null, bool firstBeatHasHappened = false)
         {
             Fill(s, board, budget, openingByItself, firstBeatHasHappened);
         }
 
-        /// <summary>True when this save has the current scene-list schema or any usable scene history.</summary>
-        public bool HasSceneHistory()
-        {
-            if (version >= CurrentVersion) return true;
-            foreach (var id in seenScenes ?? new List<string>()) if (!string.IsNullOrEmpty(id)) return true;
-            foreach (var e in sceneSeconds ?? new List<SeenScene>()) if (e != null && !string.IsNullOrEmpty(e.id)) return true;
-            foreach (var id in skippedScenes ?? new List<string>()) if (!string.IsNullOrEmpty(id)) return true;
-            return false;
-        }
-
-        /// <summary>
-        /// Replaces this run's scene history with the save's history. DeviceSeen is kept as device-only skip permission. Only a version 1 save with no
-        /// scene entries uses it to migrate the two opening scenes; current empty lists and later device memories never become current-story progress.
-        /// </summary>
-        public void RestoreSceneHistory(StoryState s)
-        {
-            if (s == null) return;
-            s.Seen.Clear();
-            s.SeenFor.Clear();
-            s.Skipped.Clear();
-            if (!HasSceneHistory())
-            {
-                foreach (string id in StoryCatalogue.OpeningScenes)
-                    if (s.DeviceSeen.Contains(id)) s.Seen.Add(id); // no seconds are invented for device-only memory
-                return;
-            }
-            foreach (var id in skippedScenes ?? new List<string>()) if (!string.IsNullOrEmpty(id)) { s.Skipped.Add(id); s.Seen.Remove(id); s.SeenFor.Remove(id); }
-            var listed = new HashSet<string>();
-            foreach (var id in seenScenes ?? new List<string>()) if (!string.IsNullOrEmpty(id) && !s.Skipped.Contains(id)) listed.Add(id);
-            foreach (var e in sceneSeconds ?? new List<SeenScene>())
-                if (e != null && !string.IsNullOrEmpty(e.id) && !s.Skipped.Contains(e.id)) { listed.Add(e.id); s.SeenFor[e.id] = e.seconds; }
-            foreach (var id in listed) { s.Seen.Add(id); if (!s.SeenFor.ContainsKey(id)) s.SeenFor[id] = float.MaxValue; }
-        }
-
         // The save itself laid into the story: scenes first, then everything else, then the events, because whether an event has fired can depend on which scenes were watched or skipped.
         void Fill(StoryState s, GateBoard board, ScareBudget budget, List<StoryEvent> openingByItself, bool firstBeatHasHappened)
         {
             s.LoadedFromSave = true;
-            RestoreSceneHistory(s);
+            // A save says which scenes were skipped, so what the story was told of skips before is laid aside. A save does not have to say which scenes were watched:
+            // it need only list the ones that were watched. So what the story was told of watching is kept, and added to by what the save lists.
+            s.Skipped.Clear();
+            // A save says which scenes were skipped. A scene it lists and does not call skipped was watched. One it does not list at all was watched whole.
+            foreach (var id in skippedScenes ?? new List<string>()) if (!string.IsNullOrEmpty(id)) { s.Skipped.Add(id); s.Seen.Remove(id); }
+            var listed = new HashSet<string>();
+            foreach (var id in seenScenes ?? new List<string>()) if (!string.IsNullOrEmpty(id) && !s.Skipped.Contains(id)) listed.Add(id);
+            foreach (var e in sceneSeconds ?? new List<SeenScene>()) if (!string.IsNullOrEmpty(e.id) && !s.Skipped.Contains(e.id)) { listed.Add(e.id); s.SeenFor[e.id] = e.seconds; }
+            foreach (var id in listed) { s.Seen.Add(id); if (!s.SeenFor.ContainsKey(id)) s.SeenFor[id] = float.MaxValue; }
             s.Chapter = chapter; s.PlayedSeconds = playedSeconds; s.SecondsIntoPart = secondsIntoPart;
             s.Difficulty = (DifficultyTier)difficulty;
             s.Hardcore.deaths = deaths; s.Hardcore.dreadLevel = dreadLevel; s.Hardcore.yumeMochiEaten = yumeMochiEaten;
             s.Hardcore.doorClockPenaltyMinutes = doorClockPenaltyMinutes;
-            s.Hardcore.battery = battery; s.Hardcore.healingItems = healingItems;
             s.Hardcore.callBoxChapters.Clear(); foreach (int chapter in callBoxChapters ?? new List<int>()) s.Hardcore.callBoxChapters.Add(chapter);
             s.Hardcore.deletedFutureObjects.Clear(); foreach (string future in deletedFutureObjects ?? new List<string>()) s.Hardcore.deletedFutureObjects.Add(future);
             // Older saves already record eaten futures here; retain that progress if the counter was renamed.
             s.Hardcore.yumeMochiEaten = Math.Max(s.Hardcore.yumeMochiEaten, s.Hardcore.deletedFutureObjects.Count);
             s.Vitals.Health = health; s.Vitals.Nerve = nerve; s.Vitals.Stamina = stamina;
             Fill(s.Met, met); Fill(s.Items, items); Fill(s.Flags, flags);
-            fired ??= new List<string>();
-            NowhereStory.MigrateLegacySave(s, fired);
-            // The opening is over only after the save and its legacy migration
-            // have supplied the state used by this gate. This also prevents a
-            // reused run's flags or rewards from deciding the first beat.
-            firstBeatHasHappened = firstBeatHasHappened || StoryCatalogue.TownBeginsWithTheFirstBeat(s);
             board.Restore(fired, pending, s, openingByItself, firstBeatHasHappened);
             budget.Restore(scares, scaresPart1, scaresPart2, lastScareAt);
         }
@@ -157,15 +117,18 @@ namespace Nightpost.Core
         public SaveStore(string folder, ISaveCodec codec) { this.folder = folder; this.codec = codec; }
 
         /// <summary>
-        /// Makes a story of its own from the save. Scene history is replaced by SaveData.Apply; a version 1 save without scene entries migrates opening
-        /// progress from DeviceSeen, while current empty lists remain authoritative. If openingByItself is given, whatever the save opens that it does not list, or that opens by itself on loading,
-        /// is put there for the caller to show. Never more than once each. The first beat is never in it: the town begins with it.
+        /// Makes a story of its own from the save. The scenes watched to the end on this machine are told to it first, as GameRoot does it when a new game begins,
+        /// because the town begins with the first beat and a save does not list scenes.
+        /// If openingByItself is given, whatever the save opens that it does not list, or that opens by itself on loading, as it would have in the game, is put there
+        /// for the caller to show. Never more than once each. The first beat is never in it: the town begins with it.
         /// </summary>
         public void Restore(SaveData data, StoryState s, GateBoard board, ScareBudget budget, List<StoryEvent> openingByItself = null)
         {
             if (data == null || s == null || board == null || budget == null) return;
             if (openingByItself != null) openingByItself.Clear();
-            data.Apply(s, board, budget, openingByItself);
+            // The town begins with the first beat, so in a story whose opening is over the first beat has happened, and the save need not say so. It happens first, so that it is no news.
+            bool firstBeatHasHappened = StoryCatalogue.TownBeginsWithTheFirstBeat(s);
+            data.Apply(s, board, budget, openingByItself, firstBeatHasHappened);
         }
 
         /// <summary>The folder the saves are kept in.</summary>

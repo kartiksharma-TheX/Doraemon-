@@ -16,8 +16,7 @@ sealed class AssetReader
     readonly List<string> lines;
     int at;
 
-    AssetReader(string path) => lines = File.ReadAllLines(path).SkipWhile(l => l != "MonoBehaviour:").Skip(1)
-        .Where(l => l.Trim().Length > 0 && !l.TrimStart().StartsWith("#", StringComparison.Ordinal)).ToList();
+    AssetReader(string path) => lines = File.ReadAllLines(path).SkipWhile(l => l != "MonoBehaviour:").Skip(1).Where(l => l.Trim().Length > 0).ToList();
 
     public static GameData ReadAll(string dir)
     {
@@ -25,20 +24,11 @@ sealed class AssetReader
         GameData.SourceFolder = dir;
         foreach (string name in new[] { "Town", "Story", "Names" }) new AssetReader(Path.Combine(dir, name + ".asset")).Map(data, 2, true);
         data.OpeningScenes ??= Array.Empty<string>();
-        data.Hints ??= Array.Empty<ExpansionHintRow>();
-        foreach (var h in data.Hints)
-        {
-            h.needsFlags ??= Array.Empty<string>(); h.needsItems ??= Array.Empty<string>();
-        }
         foreach (var e in data.Events)
         {
             e.needsSeen ??= Array.Empty<string>(); e.needsSeenOver ??= Array.Empty<string>(); e.needsMet ??= Array.Empty<string>(); e.needsItems ??= Array.Empty<string>();
             e.needsFlags ??= Array.Empty<string>(); e.givesMet ??= Array.Empty<string>(); e.givesItems ??= Array.Empty<string>();
             e.givesFlags ??= Array.Empty<string>();
-        }
-        foreach (var trigger in data.CutsceneTriggers ?? Array.Empty<CutsceneTriggerRow>())
-        {
-            trigger.requiresFlags ??= Array.Empty<string>(); trigger.choices ??= Array.Empty<string>();
         }
         return data;
     }

@@ -24,15 +24,9 @@ namespace Nightpost.Core
         public float huntWindowSeconds = 40;
         public float huntWindowMinimumSeconds = 12;
         public float huntWindowMultiplier = 1;
-        public int bellBaseNotes = 3;
-        public int nowhereBellBonus = 2;
-        public int antiFrustrationFailures = 3;
         public float mapDriftDegrees = 15;
         public float mapDriftSeconds = 10;
         public float footstepEchoSeconds = 0.5f;
-        public float batteryDrainPerSecond = 1.2f;
-        public float batteryRechargePerSecond = 0.35f;
-        public float healingPerSecond = 0.25f;
     }
 
     /// <summary>Drive 23's local, data-tunable hardcore rules. No networking or paid service is involved.</summary>
@@ -43,17 +37,11 @@ namespace Nightpost.Core
             var r = new DifficultyRules();
             if (tier == DifficultyTier.HARD)
             {
-                r.batterySpawnMultiplier = 0.75f;
-                r.sanityDrainMultiplier = 1.2f;
-                r.callBoxUsesPerChapter = 2;
                 r.yumeMochiSpeedStep = 0.0375f;
                 r.yumeMochiSpeedCap = 0.15f;
                 r.chaseSpeedPerChapter = 0.06f;
                 r.listenSecondsPerChapter = 0.5f;
                 r.huntWindowMultiplier = 1.1f;
-                r.batteryDrainPerSecond = 1.0f;
-                r.batteryRechargePerSecond = 0.5f;
-                r.healingPerSecond = 0.5f;
             }
             if (tier == DifficultyTier.STORY)
             {
@@ -65,9 +53,6 @@ namespace Nightpost.Core
                 r.chaseSpeedPerChapter = 0.04f;
                 r.listenSecondsPerChapter = 0.25f;
                 r.huntWindowMultiplier = 1.25f;
-                r.batteryDrainPerSecond = 0.5f;
-                r.batteryRechargePerSecond = 0.8f;
-                r.healingPerSecond = 1.2f;
             }
             return r;
         }
@@ -77,15 +62,6 @@ namespace Nightpost.Core
 
         public static float YumeMochiSpeedBonus(DifficultyTier tier, int eaten)
             => Math.Min(For(tier).yumeMochiSpeedCap, Math.Max(0, eaten) * For(tier).yumeMochiSpeedStep);
-
-        public static float BatterySpawnChance(DifficultyTier tier, float baseChance)
-            => Clamp01(baseChance * For(tier).batterySpawnMultiplier);
-
-        public static float SanityDrain(DifficultyTier tier, float baseDrain)
-            => Math.Max(0, baseDrain) * For(tier).sanityDrainMultiplier;
-
-        public static bool CanHoldHealing(DifficultyTier tier, int held)
-            => held >= 0 && held < For(tier).maxHealingItems;
 
         public static float ListenSeconds(DifficultyTier tier, int chapter)
         {
@@ -101,19 +77,6 @@ namespace Nightpost.Core
             float seconds = (r.huntWindowSeconds * (1 - 0.25f * progress) - Math.Max(0, chapter - 1) * 1.5f) * r.huntWindowMultiplier;
             return Math.Max(r.huntWindowMinimumSeconds, seconds);
         }
-
-        public static int BellPatternLength(DifficultyTier tier, int chapter)
-        {
-            var r = For(tier);
-            return Math.Min(12, r.bellBaseNotes + Math.Max(0, chapter - 1) + (tier == DifficultyTier.NOWHERE ? r.nowhereBellBonus : 0));
-        }
-
-        public static bool TimeWindowOpen(double minute, double opens, double closes)
-            => !double.IsNaN(minute) && !double.IsNaN(opens) && !double.IsNaN(closes) && minute >= opens && minute < closes;
-
-        /// <summary>A diegetic teaching hint key, not a difficulty softening or a story gate.</summary>
-        public static string HintKey(int failures)
-            => failures >= new DifficultyRules().antiFrustrationFailures ? "hardcore_hint" : "";
 
         public static bool CanUseCallBox(DifficultyTier tier, int chapter, IEnumerable<int> usedChapters)
         {
@@ -160,8 +123,6 @@ namespace Nightpost.Core
         public double doorClockPenaltyMinutes;
         public List<int> callBoxChapters = new List<int>();
         public List<string> deletedFutureObjects = new List<string>();
-        public float battery = 100;
-        public int healingItems = 1;
 
         public void RegisterDeath(DifficultyRules rules)
         {
@@ -189,84 +150,5 @@ namespace Nightpost.Core
         }
 
         public float YumeMochiSpeedBonus(DifficultyTier tier) => HardcoreRules.YumeMochiSpeedBonus(tier, yumeMochiEaten);
-
-        public float DrainBattery(float amount)
-        {
-            if (amount > 0) battery = Math.Max(0, battery - amount);
-            return battery;
-        }
-
-        public void RechargeBattery(float amount)
-        {
-            if (amount > 0) battery = Math.Min(100, battery + amount);
-        }
-
-        public bool UseHealing(DifficultyRules rules)
-        {
-            if (rules == null || healingItems <= 0 || healingItems > rules.maxHealingItems) return false;
-            healingItems--;
-            return true;
-        }
-
-        public bool AddHealing(DifficultyRules rules)
-        {
-            if (rules == null || healingItems < 0 || healingItems >= rules.maxHealingItems) return false;
-            healingItems++;
-            return true;
-        }
-
-        /// <summary>A death can reload an older autosave without erasing the cost of that death.</summary>
-        public HardcoreProgress Snapshot()
-        {
-            var copy = new HardcoreProgress
-            {
-                deaths = deaths, dreadLevel = dreadLevel, yumeMochiEaten = yumeMochiEaten,
-                doorClockPenaltyMinutes = doorClockPenaltyMinutes, battery = battery, healingItems = healingItems
-            };
-            copy.callBoxChapters.AddRange(callBoxChapters ?? new List<int>());
-            copy.deletedFutureObjects.AddRange(deletedFutureObjects ?? new List<string>());
-            return copy;
-        }
-
-        /// <summary>
-        /// Restores a snapshot without letting an older autosave erase permanent progress.
-        /// Death, dread, the Door-clock cost and eaten futures only move forward. Call-box
-        /// entries keep the greatest number of uses for each chapter, including STORY-tier
-        /// repeat uses. Battery and carried healing are snapshot values, as before.
-        /// </summary>
-        public void Restore(HardcoreProgress saved)
-        {
-            if (saved == null) throw new ArgumentNullException(nameof(saved));
-            var savedCallBoxes = new List<int>(saved.callBoxChapters ?? new List<int>());
-            var savedDeleted = new List<string>(saved.deletedFutureObjects ?? new List<string>());
-
-            deaths = Math.Max(deaths, saved.deaths);
-            dreadLevel = Math.Min(10, Math.Max(dreadLevel, saved.dreadLevel));
-            yumeMochiEaten = Math.Max(yumeMochiEaten, saved.yumeMochiEaten);
-            doorClockPenaltyMinutes = Math.Max(doorClockPenaltyMinutes, saved.doorClockPenaltyMinutes);
-            battery = saved.battery; healingItems = saved.healingItems;
-
-            var currentCounts = CountChapters(callBoxChapters);
-            var savedCounts = CountChapters(savedCallBoxes);
-            foreach (var pair in savedCounts)
-                currentCounts[pair.Key] = Math.Max(currentCounts.TryGetValue(pair.Key, out int count) ? count : 0, pair.Value);
-            callBoxChapters = new List<int>();
-            foreach (var pair in currentCounts)
-                for (int i = 0; i < pair.Value; i++) callBoxChapters.Add(pair.Key);
-
-            if (deletedFutureObjects == null) deletedFutureObjects = new List<string>();
-            var deleted = new HashSet<string>(deletedFutureObjects, StringComparer.Ordinal);
-            foreach (string future in savedDeleted)
-                if (!string.IsNullOrEmpty(future) && deleted.Add(future)) deletedFutureObjects.Add(future);
-            yumeMochiEaten = Math.Max(yumeMochiEaten, deletedFutureObjects.Count);
-        }
-
-        static Dictionary<int, int> CountChapters(IEnumerable<int> chapters)
-        {
-            var counts = new Dictionary<int, int>();
-            foreach (int chapter in chapters ?? new List<int>())
-                counts[chapter] = counts.TryGetValue(chapter, out int count) ? count + 1 : 1;
-            return counts;
-        }
     }
 }

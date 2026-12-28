@@ -9,16 +9,13 @@ namespace Nightpost.Core
     public enum ScareVerdict { Allowed, TooSoon, BudgetSpent, AlreadyUsed, WrongMoment }
 
     /// <summary>
-    /// Drive 24's budget: five in Part 1, seven in Part 2, ten minutes apart,
+    /// The hard limit on jumpscares: six per part, twelve in total, ten minutes apart,
     /// and no scare is ever used twice. Callers that are refused must use a quiet beat.
     /// </summary>
     public sealed class ScareBudget
     {
         public const int PerPart = 6;
-        public const int PartOneLimit = 5, PartTwoLimit = 7;
         public const double MinGapSeconds = 600;
-
-        public static int Limit(int part) => part == 1 ? PartOneLimit : part == 2 ? PartTwoLimit : PerPart;
 
         readonly HashSet<string> used = new HashSet<string>();
         readonly int[] spent = new int[3];
@@ -37,7 +34,7 @@ namespace Nightpost.Core
         {
             if (context != SceneContext.None) return ScareVerdict.WrongMoment;
             if (used.Contains(id)) return ScareVerdict.AlreadyUsed;
-            if (spent[part] >= Limit(part)) return ScareVerdict.BudgetSpent;
+            if (spent[part] >= PerPart) return ScareVerdict.BudgetSpent;
             if (playedSeconds - lastAt < MinGapSeconds) return ScareVerdict.TooSoon;
             return ScareVerdict.Allowed;
         }

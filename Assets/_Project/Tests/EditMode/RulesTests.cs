@@ -11,36 +11,6 @@ namespace Nightpost.Tests
     {
         static StoryEvent Find(string id) => StoryCatalogue.All.First(e => e.Id == id);
 
-        static void SetMinute(StoryState s, double minute)
-        {
-            int part = minute > NowhereStory.PartOneEndMinute ? 2 : 1;
-            if (part == 2) Assert.AreEqual(2, s.Part, "Part 2 must be entered by the 00:30 boundary");
-            double start = part == 1 ? StoryClock.StartMinute : StoryClock.PartTwoMinute;
-            double end = part == 1 ? StoryClock.PartTwoMinute : StoryClock.EndMinute;
-            s.SecondsIntoPart = (minute - start) / (end - start) * StoryClock.PartSeconds;
-        }
-
-        static void CompleteCanonicalBeat(GateBoard board, StoryState s, StoryEvent e)
-        {
-            if (board.StatusOf(e.Id) == GateStatus.Fired) return;
-            if (e.Gate.MinMinute >= 0) SetMinute(s, e.Gate.MinMinute);
-            // B is an ordinary Core choice; the True ending's four-Heart-Event
-            // quota is tested separately rather than fabricated in this flow.
-            if (e.Id == "M12") Assert.IsTrue(NowhereStory.TryChooseCore(s, "B", out _));
-            Assert.AreEqual(null, e.Gate.Blocker(s), e.Id);
-            if (!string.IsNullOrEmpty(e.Scene))
-            {
-                s.Seen.Add(e.Scene); // simulate a completed viewing; skipping is covered by opening tests
-                board.CutsceneOver(e.Scene, s);
-            }
-            else Assert.IsTrue(board.Arrive(e.Id, s) || board.StatusOf(e.Id) == GateStatus.Fired, e.Id);
-        }
-
-        static void FinishCanonicalStory(GateBoard board, StoryState s)
-        {
-            foreach (var e in StoryCatalogue.Main) CompleteCanonicalBeat(board, s, e);
-        }
-
         [Test]
         public void NothingButTheFirstBeatIsOpenAtTheStart()
         {
@@ -108,12 +78,13 @@ namespace Nightpost.Tests
         {
             var s = OpeningDone();
             var board = new GateBoard(StoryCatalogue.All);
-            var order = new List<string>();
-            board.Fired += e => order.Add(e.Id);
             board.CatchUp(s); // the opening is over, so the first beat has fired as it does in the game
-            FinishCanonicalStory(board, s);
-            Assert.AreEqual(StoryCatalogue.Main.Select(e => e.Id).ToArray(), order.Take(StoryCatalogue.Main.Length).ToArray());
-            Assert.AreEqual(StoryCatalogue.Main.Length, order.Count);
+            foreach (var e in StoryCatalogue.Main)
+            {
+                if (e.Id == "M13") s.SecondsIntoPart = StoryClock.PartSeconds * 0.7;
+                Assert.AreEqual(null, e.Gate.Blocker(s), e.Id);
+                Assert.IsTrue(board.Arrive(e.Id, s) || board.StatusOf(e.Id) == GateStatus.Fired, e.Id);
+            }
             Assert.AreEqual(6, s.Chapter);
             foreach (var e in StoryCatalogue.Side) Assert.IsTrue(board.Arrive(e.Id, s), e.Id + " is unreachable");
         }
@@ -121,16 +92,21 @@ namespace Nightpost.Tests
         [Test]
         public void MainBeatsCannotBeSkipped()
         {
-            // Visiting every marker early cannot bypass a scene, a fixed time,
-            // or the 00:30 boundary. Only the canonical sequence may fire.
-            var s = OpeningDone();
+            // With every place visited each round, only the scripted order may unlock beats. The first waits for the opening to be over.
+            var s = new StoryState { SecondsIntoPart = 0 };
             var board = new GateBoard(StoryCatalogue.Main);
             var order = new List<string>();
             board.Fired += e => order.Add(e.Id);
-            board.CatchUp(s);
-            foreach (var e in StoryCatalogue.Main.Reverse()) board.Arrive(e.Id, s);
-            Assert.AreEqual(1, order.Count, "only the opening beat may fire before its successors");
-            FinishCanonicalStory(board, s);
+            for (int round = 0; round < 20; round++)
+            {
+                if (round == 1)
+                {
+                    s.Seen.UnionWith(StoryCatalogue.OpeningScenes); // the opening is over
+                    board.SceneOver(StoryCatalogue.OpeningScenes[StoryCatalogue.OpeningScenes.Length - 1], s);
+                }
+                foreach (var e in StoryCatalogue.Main.Reverse()) board.Arrive(e.Id, s);
+                if (s.Chapter == 6) s.SecondsIntoPart = StoryClock.PartSeconds * 0.7;
+            }
             Assert.AreEqual(StoryCatalogue.Main.Select(e => e.Id).ToArray(), order.ToArray());
         }
 
@@ -237,12 +213,11 @@ namespace Nightpost.Tests
     {
         sealed class FakeCodec : ISaveCodec
         {
-            public string Encode(SaveData d) => d.version + "|" + d.chapter + "|" + d.playedSeconds + "|" + string.Join(",", d.flags) + "|" + string.Join(",", d.fired) + "|" + string.Join(",", d.scares) + "|" + d.scaresPart1 + "|" + d.lastScareAt;
+            public string Encode(SaveData d) => d.chapter + "|" + d.playedSeconds + "|" + string.Join(",", d.flags) + "|" + string.Join(",", d.fired) + "|" + string.Join(",", d.scares) + "|" + d.scaresPart1 + "|" + d.lastScareAt;
             public SaveData Decode(string t)
             {
                 var p = t.Split('|');
-                if (p.Length == 7) return new SaveData { chapter = int.Parse(p[0]), playedSeconds = double.Parse(p[1]), flags = L(p[2]), fired = L(p[3]), scares = L(p[4]), scaresPart1 = int.Parse(p[5]), lastScareAt = double.Parse(p[6]) };
-                return new SaveData { version = int.Parse(p[0]), chapter = int.Parse(p[1]), playedSeconds = double.Parse(p[2]), flags = L(p[3]), fired = L(p[4]), scares = L(p[5]), scaresPart1 = int.Parse(p[6]), lastScareAt = double.Parse(p[7]) };
+                return new SaveData { chapter = int.Parse(p[0]), playedSeconds = double.Parse(p[1]), flags = L(p[2]), fired = L(p[3]), scares = L(p[4]), scaresPart1 = int.Parse(p[5]), lastScareAt = double.Parse(p[6]) };
             }
             static List<string> L(string s) => s.Length == 0 ? new List<string>() : s.Split(',').ToList();
         }
@@ -260,9 +235,7 @@ namespace Nightpost.Tests
             s.Seen.UnionWith(StoryCatalogue.OpeningScenes); // the opening is over
             board.SceneOver(StoryCatalogue.OpeningScenes[StoryCatalogue.OpeningScenes.Length - 1], s); // and its last scene opens the first beat
             Assert.AreEqual(GateStatus.Fired, board.StatusOf("M01"));
-            s.Seen.Add("cs02");
-            board.CutsceneOver("cs02", s); // the first street is carried by its scene
-            Assert.AreEqual(GateStatus.Fired, board.StatusOf("M02"));
+            board.Arrive("M02", s);
             s.PlayedSeconds = 700; scares.TrySpend("lamp_dies", 1, 650, SceneContext.None);
             store.Write(SaveStore.AutoSlot, SaveData.Capture(s, board, scares));
 

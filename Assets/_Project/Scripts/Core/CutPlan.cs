@@ -5,21 +5,6 @@ using System.Text.RegularExpressions;
 
 namespace Nightpost.Core
 {
-    /// <summary>How one cutscene playback ended. An interruption is not a skip or a viewing.</summary>
-    public enum CutscenePlaybackResult { Interrupted, Completed, Skipped }
-
-    /// <summary>Pure outcome rule shared by Unity playback and offline rule tests.</summary>
-    public static class CutscenePlayback
-    {
-        public static CutscenePlaybackResult Resolve(bool skipped, double seconds, double duration)
-        {
-            if (skipped) return CutscenePlaybackResult.Skipped;
-            bool reachedEnd = duration > 0 && !double.IsNaN(duration) && !double.IsInfinity(duration)
-                && !double.IsNaN(seconds) && !double.IsInfinity(seconds) && seconds >= duration - 0.02;
-            return reachedEnd ? CutscenePlaybackResult.Completed : CutscenePlaybackResult.Interrupted;
-        }
-    }
-
     [Serializable] public sealed class CutShot
     {
         public int shot;
@@ -43,13 +28,13 @@ namespace Nightpost.Core
     /// <summary>Someone who stands in the scene. He changes from one of his movements to the other at turnAt, over turnSeconds, and stops turnHold seconds into it.</summary>
     [Serializable] public sealed class CutFigure { public string model, clip, turnClip; public float[] at; public float yaw, from, until, turnAt, turnSeconds, turnHold; }
     [Serializable] public sealed class CutSound { public string clip; public float at, until, volume, fadeIn, fadeOut; }
-    [Serializable] public sealed class CutCaption { public string line, speaker, style, ending; public float at, until; }
+    [Serializable] public sealed class CutCaption { public string line, speaker, style; public float at, until; }
 
     /// <summary>One cutscene as data: Resources/Cutscenes/*.json. The game plays it and Tools/models draws its storyboard from the same file.</summary>
     [Serializable]
     public sealed class CutPlan
     {
-        public string id, model, ending;
+        public string id, model;
         public float seconds;
         /// <summary>How far the eye reaches through the haze, in metres. 0 leaves the night as it is.</summary>
         public float fogMetres;
@@ -106,41 +91,8 @@ namespace Nightpost.Core
 
         public CutCaption CaptionAt(float t)
         {
-            if (captions == null) return null;
             foreach (var c in captions) if (t >= c.at && t < c.until) return c;
             return null;
-        }
-
-        /// <summary>
-        /// The CS-08 plan for one stored Core choice. The scene and its 60-second
-        /// timeline stay shared; only the ending's own caption is delivered.
-        /// </summary>
-        public CutPlan ForEnding(string choice)
-        {
-            if (id != "cs08" || string.IsNullOrWhiteSpace(choice)) return null;
-            string word = choice.Trim().ToUpperInvariant();
-            if (word == "TOGETHER") word = "D";
-            if (word == "DESTROY") word = "A";
-            if (word == "GIVE") word = "B";
-            if (word == "EAT") word = "C";
-            if (word != "A" && word != "B" && word != "C" && word != "D") return null;
-            var selected = (CutPlan)MemberwiseClone();
-            selected.id = id + "." + word.ToLowerInvariant();
-            selected.ending = word;
-            var lines = new List<CutCaption>();
-            foreach (var caption in captions ?? new CutCaption[0])
-            {
-                // New plans tag each variant explicitly. The key fallback keeps
-                // older cs08 JSON readable without guessing from a filename.
-                string captionEnding = caption.ending ?? "";
-                if (captionEnding.Length == 0 && caption.line != null && caption.line.Length == "cs08.x".Length
-                    && caption.line.StartsWith("cs08.", StringComparison.Ordinal)
-                    && "abcd".IndexOf(char.ToLowerInvariant(caption.line[caption.line.Length - 1])) >= 0)
-                    captionEnding = char.ToUpperInvariant(caption.line[caption.line.Length - 1]).ToString();
-                if (captionEnding.Length == 0 || captionEnding.Equals(word, StringComparison.OrdinalIgnoreCase)) lines.Add(caption);
-            }
-            selected.captions = lines.ToArray();
-            return selected;
         }
 
         /// <summary>The height of each letterbox bar, in pixels of a screen of the given size: the picture between the bars is 2.39 to 1. The owner's number of 25 December.</summary>
@@ -232,7 +184,7 @@ namespace Nightpost.Core
 
         static void ReadInto(CutPlan plan, string json)
         {
-            plan.id = Word(json, "id"); plan.model = Word(json, "model"); plan.ending = Word(json, "ending"); plan.skip = Word(json, "skip");
+            plan.id = Word(json, "id"); plan.model = Word(json, "model"); plan.skip = Word(json, "skip");
             plan.skipHint = Word(json, "skipHint"); plan.pauseHint = Word(json, "pauseHint"); plan.paused = Word(json, "paused");
             plan.skipKey = Word(json, "skipKey"); plan.skipTap = Word(json, "skipTap");
             plan.seconds = Number(json, "seconds"); plan.fogMetres = Number(json, "fogMetres");
@@ -242,30 +194,7 @@ namespace Nightpost.Core
                 dutchFrom = Number(p, "dutchFrom"), dutchTo = Number(p, "dutchTo"), from = Numbers(p, "from"), to = Numbers(p, "to"), lookFrom = Numbers(p, "lookFrom"), lookTo = Numbers(p, "lookTo"),
                 look = Number(p, "look"), shake = Number(p, "shake")
             }).ToArray();
-            plan.captions = Pieces(json, "captions").Select(p => new CutCaption { line = Word(p, "line"), speaker = Word(p, "speaker"), style = Word(p, "style"), ending = Word(p, "ending"), at = Number(p, "at"), until = Number(p, "until") }).ToArray();
-            // Read the animated set as well as the cameras. The offline reader and Unity's
-            // JsonUtility must see the same scene, otherwise a scene can look valid while
-            // its lights, moving props, figures and sounds are silently absent.
-            plan.lights = Pieces(json, "lights").Select(p => new CutLight
-            {
-                name = Word(p, "name"), shots = Integers(p, "shots"), at = Numbers(p, "at"), colour = Numbers(p, "colour"),
-                power = Number(p, "power"), size = Number(p, "size"), shadow = Boolean(p, "shadow")
-            }).ToArray();
-            plan.moves = Pieces(json, "moves").Select(p => new CutMove
-            {
-                node = Word(p, "node"), what = Word(p, "what"), times = Numbers(p, "times"), values = Numbers(p, "values"), every = Number(p, "every")
-            }).ToArray();
-            plan.figures = Pieces(json, "figures").Select(p => new CutFigure
-            {
-                model = Word(p, "model"), clip = Word(p, "clip"), turnClip = Word(p, "turnClip"), at = Numbers(p, "at"),
-                yaw = Number(p, "yaw"), from = Number(p, "from"), until = Number(p, "until"), turnAt = Number(p, "turnAt"),
-                turnSeconds = Number(p, "turnSeconds"), turnHold = Number(p, "turnHold")
-            }).ToArray();
-            plan.sounds = Pieces(json, "sounds").Select(p => new CutSound
-            {
-                clip = Word(p, "clip"), at = Number(p, "at"), until = Number(p, "until"), volume = Number(p, "volume"),
-                fadeIn = Number(p, "fadeIn"), fadeOut = Number(p, "fadeOut")
-            }).ToArray();
+            plan.captions = Pieces(json, "captions").Select(p => new CutCaption { line = Word(p, "line"), speaker = Word(p, "speaker"), style = Word(p, "style"), at = Number(p, "at"), until = Number(p, "until") }).ToArray();
             plan.blackTimes = Numbers(json, "blackTimes"); plan.blackValues = Numbers(json, "blackValues");
             plan.whiteTimes = Numbers(json, "whiteTimes"); plan.whiteValues = Numbers(json, "whiteValues");
         }
@@ -289,17 +218,6 @@ namespace Nightpost.Core
             var list = new List<float>();
             foreach (var part in m.Groups[1].Value.Split(',')) { float v; if (float.TryParse(part.Trim(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out v)) list.Add(v); }
             return list.ToArray();
-        }
-
-        static int[] Integers(string json, string key)
-        {
-            return Numbers(json, key).Select(v => (int)v).ToArray();
-        }
-
-        static bool Boolean(string json, string key)
-        {
-            var m = Regex.Match(json, "\"" + key + "\"\\s*:\\s*(true|false)");
-            return m.Success && m.Groups[1].Value == "true";
         }
 
         // The objects of a file that begins with an array: each as the text between its own braces.
@@ -394,11 +312,7 @@ namespace Nightpost.Core
                 Check(m.every == 0 || m.every >= m.times[m.times.Length - 1] - m.times[0], m.node + " starts over before it is done");
             }
             foreach (var f in figures ?? new CutFigure[0]) Check(f.at != null && f.at.Length == 3 && f.until > f.from && f.turnAt >= f.from && f.turnSeconds > 0, "the figure " + f.model + " is not set up");
-            foreach (var c in captions ?? new CutCaption[0])
-            {
-                Check(c.until - c.at >= 1.5f && c.until <= seconds, "caption " + c.line + " is too short or too late");
-                Check(string.IsNullOrEmpty(c.ending) || c.ending == "A" || c.ending == "B" || c.ending == "C" || c.ending == "D", "caption " + c.line + " has an unknown ending");
-            }
+            foreach (var c in captions ?? new CutCaption[0]) Check(c.until - c.at >= 1.5f && c.until <= seconds, "caption " + c.line + " is too short or too late");
             foreach (var s in sounds ?? new CutSound[0]) Check(s.at < seconds && (s.until == 0 || s.until > s.at), "sound " + s.clip + " never plays");
             return bad;
         }

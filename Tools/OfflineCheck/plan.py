@@ -39,7 +39,7 @@ for r in rows:
         px, py = P(x - sx / 2, z + sz / 2)
         d.text((px + 2, py - 24), f"{r[1]} {r[2]}", font=font, fill="white", stroke_width=3, stroke_fill=(20, 20, 30))
 d.rectangle([14, 1290, 520, 1386], fill=(20, 20, 30, 215))
-d.text((26, 1298), "Hanamori  1400 x 1400 m, north up", font=font, fill="white")
+d.text((26, 1298), "HOLLOWMERE  1400 x 1400 m, north up", font=font, fill="white")
 d.text((26, 1328), "Orange outline: Part 1 district.  Blue outline: Part 2 district.", font=small, fill="white")
 d.text((26, 1346), "White dot: main beat.  Green dot: side event.  Red: landmark.", font=small, fill="white")
 d.text((26, 1364), "Pink: cherry tree.  Yellow: street lamp.  Brown: bridge.", font=small, fill="white")
