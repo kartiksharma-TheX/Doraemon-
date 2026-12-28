@@ -131,10 +131,7 @@ namespace Nightpost.Game
                 if (state != shown)
                 {
                     shown = state; since = Time.time; ready = false;
-                    if (state == TallyState.Wander && !ran)
-                    {
-                        fled = false; planned = null; walled = false; // a new wander starts with a new route plan
-                    }
+                    if (state == TallyState.Wander && !ran) fled = false; // he lost interest without a chase, so the next time he listens the player must slip away again
                     if (him.Present) Debug.Log("NIGHTPOST TOUR live-" + state); // the launch script takes a picture
                 }
                 if (caught == 2 && !loaded && state == TallyState.Reset && game.Mode == GameMode.Playing)
@@ -149,21 +146,10 @@ namespace Nightpost.Game
                 float yaw = Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg;
                 if (state == TallyState.Chase && !ran)
                 {
-                    route = HidingPlace(player.transform.position, him.transform.position, out float lead);
-                    if (route == null || lead <= Enough)
-                    {
-                        // An old plan is not evidence of an escape from this position.
-                        // Abort this tour-only chase and plan again instead of taking an unsafe fallback.
-                        Say("found nowhere to hide");
-                        route = null; planned = null; walled = false; ran = fled = false;
-                        player.Drive = Vector2.zero; player.DriveFast = false; player.Extinguish();
-                        him.Release();
-                        yield return null;
-                        continue;
-                    }
                     ran = true; next = 1;
+                    route = HidingPlace(player.transform.position, him.transform.position, out float lead) ?? planned; // he has moved since it was planned
                     game.Story.Vitals.Rest(100); // it is the hiding that is on trial, not the breath spent on walking up to him
-                    Say("runs " + Length(route).ToString("0") + " m to hide, at least " + lead.ToString("0.0") + " m ahead at the end");
+                    Say(route == null ? "found nowhere to hide" : "runs " + Length(route).ToString("0") + " m to hide, at least " + lead.ToString("0.0") + " m ahead at the end");
                 }
                 if (route != null && state != TallyState.Chase)
                 {
