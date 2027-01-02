@@ -15,7 +15,6 @@ namespace Nightpost.Game
         // The speed each clip was made for. Played at the speed he really moves, his feet do not slide.
         public const float WalkClip = 1.4f, SearchClip = 2.6f, RunClip = 6;
         const float NoiseThroughWall = 3, NearestAppearance = 8;
-        const int RunSeed = 1961;
 
         public readonly TallymanBrain Brain = new TallymanBrain();
         public bool Hunting => Brain.State == TallyState.Chase || Brain.State == TallyState.Jumpscare;
@@ -39,8 +38,6 @@ namespace Nightpost.Game
         bool seenHiding, wasHidden;
         TallyState last;
         string playing;
-        System.Random rng = new System.Random(RunSeed);
-        bool touring;
 
         public void Setup(GameRoot root)
         {
@@ -91,11 +88,7 @@ namespace Nightpost.Game
 
         void Update()
         {
-            if (game == null) return;
-            // Tour.Run sets Touring before its first frame. Reset only on that edge: loading a save must not restart the run's random sequence.
-            if (game.Touring && !touring) rng = new System.Random(RunSeed);
-            touring = game.Touring;
-            if (posed || staged) return;
+            if (game == null || posed || staged) return;
             if (game.Mode != GameMode.Playing) { if (agent != null && agent.enabled && agent.isOnNavMesh) agent.isStopped = true; return; }
             if (game.Story.Met.Contains("tallyman")) Brain.Wake();
             if (Brain.State == TallyState.Dormant) return;
@@ -185,50 +178,33 @@ namespace Nightpost.Game
                 case TallyState.Listen: agent.ResetPath(); return; // he stops dead
                 case TallyState.Chase: Go(lastKnown); return;
                 case TallyState.Hunt:
-                    if (there || !agent.hasPath) { var r = InsideUnitCircle() * 9; Go(lastKnown + (there ? new Vector3(r.x, 0, r.y) : Vector3.zero)); }
+                    if (there || !agent.hasPath) { var r = Random.insideUnitCircle * 9; Go(lastKnown + (there ? new Vector3(r.x, 0, r.y) : Vector3.zero)); }
                     return;
                 case TallyState.Stalk:
                     // A place at the edge of what the player sees, never nearer than StalkDistance. He moves only when it has been left behind.
                     if (distance >= TallymanBrain.StalkDistance && distance < 20 && agent.hasPath == false) return;
                     if (agent.hasPath && !there) return;
                     if (distance >= TallymanBrain.StalkDistance && distance < 20) { agent.ResetPath(); return; }
-                    float side = NextValue < 0.5f ? -1 : 1;
+                    float side = Random.value < 0.5f ? -1 : 1;
                     for (int i = 0; i < 6; i++)
                     {
-                        var spot = player + Quaternion.Euler(0, yaw + side * NextRange(42f, 70f), 0) * Vector3.forward * NextRange(TallymanBrain.StalkDistance + 1, 16);
+                        var spot = player + Quaternion.Euler(0, yaw + side * Random.Range(42f, 70f), 0) * Vector3.forward * Random.Range(TallymanBrain.StalkDistance + 1, 16);
                         if (Go(spot)) return;
                         side = -side;
                     }
                     return;
                 default:
                     if (agent.hasPath && !there) return;
-                    if (pauseUntil == 0) { pauseUntil = Time.time + NextRange(4f, 9f); stareAt = transform.position + InsideUnitSphere() * 9; agent.ResetPath(); return; }
+                    if (pauseUntil == 0) { pauseUntil = Time.time + Random.Range(4f, 9f); stareAt = transform.position + Random.insideUnitSphere * 9; agent.ResetPath(); return; }
                     if (Time.time < pauseUntil) return;
                     pauseUntil = 0;
-                    if (Patrol.Next(player.x, player.z, transform.position.x, transform.position.z, Patrol.Near, Patrol.Far, n => NextRange(0, n), out float x, out float z))
+                    if (Patrol.Next(player.x, player.z, transform.position.x, transform.position.z, Patrol.Near, Patrol.Far, n => Random.Range(0, n), out float x, out float z))
                         Go(new Vector3(x, game.World.Surface(x, z), z));
                     return;
             }
         }
 
         bool Go(Vector3 goal) => NavMesh.SamplePosition(goal, out var hit, 6, NavMesh.AllAreas) && agent.SetDestination(hit.position);
-
-        float NextValue => (float)rng.NextDouble();
-        float NextRange(float min, float max) => min + (float)rng.NextDouble() * (max - min);
-        int NextRange(int min, int max) => rng.Next(min, max);
-
-        Vector2 InsideUnitCircle()
-        {
-            float angle = NextRange(0f, Mathf.PI * 2), radius = Mathf.Sqrt(NextValue);
-            return new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
-        }
-
-        Vector3 InsideUnitSphere()
-        {
-            float z = NextRange(-1f, 1f), angle = NextRange(0f, Mathf.PI * 2), radius = Mathf.Sqrt(NextValue);
-            float ring = Mathf.Sqrt(Mathf.Max(0f, 1f - z * z));
-            return new Vector3(ring * Mathf.Cos(angle) * radius, ring * Mathf.Sin(angle) * radius, z * radius);
-        }
 
         // Only ever somewhere the player cannot see at that moment, and never close.
         void TryAppear(PlayerRig player)
@@ -238,9 +214,9 @@ namespace Nightpost.Game
             if (game.Truce) return;
             var p = player.transform.position;
             float from = Brain.AppearFrom;
-            var near = p + Quaternion.Euler(0, NextRange(0f, 360f), 0) * Vector3.forward * from;
+            var near = p + Quaternion.Euler(0, Random.Range(0f, 360f), 0) * Vector3.forward * from;
             Vector3 want;
-            if (NextValue < 0.6f && Patrol.Next(p.x, p.z, near.x, near.z, from, from + 20, n => NextRange(0, n), out float x, out float z)) want = new Vector3(x, game.World.Surface(x, z), z);
+            if (Random.value < 0.6f && Patrol.Next(p.x, p.z, near.x, near.z, from, from + 20, n => Random.Range(0, n), out float x, out float z)) want = new Vector3(x, game.World.Surface(x, z), z);
             else { want = near; want.y = game.World.Surface(want.x, want.z); }
             if (!NavMesh.SamplePosition(want, out var hit, 6, NavMesh.AllAreas)) return;
             float distance = World.Flat(hit.position, p);
@@ -250,7 +226,7 @@ namespace Nightpost.Game
             if (Vector3.Dot(player.View.transform.forward, (head - eye).normalized) > 0.4f && !Physics.Linecast(head, eye)) return;
             if (NavMesh.SamplePosition(p, out var mine, 3, NavMesh.AllAreas) && !CanWalk(hit.position, mine.position)) return; // inside a locked house, or over the river
             if (!Stand(hit.position)) return;
-            transform.rotation = Quaternion.LookRotation(Quaternion.Euler(0, NextRange(0f, 360f), 0) * Vector3.forward);
+            transform.rotation = Quaternion.LookRotation(Quaternion.Euler(0, Random.Range(0f, 360f), 0) * Vector3.forward);
             lastKnown = p; stareAt = transform.position + transform.forward; pauseUntil = 0;
             Tell?.Invoke("appears at " + distance.ToString("0.0") + " m");
         }
